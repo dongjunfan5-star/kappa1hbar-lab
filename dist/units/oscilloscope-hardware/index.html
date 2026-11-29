@@ -4513,6 +4513,489 @@ body::before, body::after { content: none !important; animation: none !important
     }
   });
 })();&lt;/script&gt;
+&lt;style id=&quot;instrument-part-styles&quot;&gt;[data-part-source] { display: none !important; }
+.rig-tools:not(:has(&gt; :not([data-part-source],[hidden]))) { display: none; }
+[data-instrument-part] { cursor: pointer; touch-action: manipulation; outline: none; }
+[data-instrument-part].instrument-part-drag { cursor: ew-resize; touch-action: none; }
+[data-instrument-part].instrument-part-hidden { display: none; }
+.instrument-part-area { fill: transparent; pointer-events: all; }
+.instrument-part-dot {
+  fill: var(--lab-signal, var(--accent, #a9efce));
+  fill-opacity: .8;
+  stroke: var(--anatomy-card, var(--lab-ink, #10232a));
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+[data-instrument-part]:is(:hover,:focus-visible) :is(.rig-hit-area,.instrument-part-area) {
+  fill: var(--lab-signal, var(--accent, #a9efce));
+  fill-opacity: .22;
+  stroke: var(--lab-signal, var(--accent, #a9efce));
+  stroke-opacity: .76;
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+.instrument-part-engaged :is(.rig-hit-marker,.instrument-part-dot) { fill-opacity: 1; stroke-width: 2; }
+.instrument-controls:popover-open {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  width: min(18rem, calc(100vw - 16px));
+  max-height: min(23rem, calc(100dvh - 16px));
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--lab-control-line, #60737f);
+  border-radius: 8px;
+  background: var(--lab-panel, Canvas);
+  color: var(--lab-ink, CanvasText);
+  box-shadow: 0 6px 22px #07101644;
+}
+.instrument-controls &gt; strong { font-size: .92rem; }
+.instrument-controls label { display: grid; gap: 4px; font-size: .87rem; }
+.instrument-controls :is(input, select, button) { width: 100%; min-width: 0; min-height: 38px; font-size: .94rem; }
+@media (max-width: 600px) {
+  .instrument-controls :is(input,select,button) { min-height: 44px; }
+}
+
+
+/* Leave the rendered apparatus and its readouts across the full working width. */
+#spectrometer-lab .sp-studio { grid-template-columns: minmax(0,1fr); }
+#spectrometer-lab .sp-studio &gt; * { grid-column: 1; }
+#spectrometer-lab :is([data-sp=&quot;parts&quot;],[data-sp=&quot;controls&quot;],[data-sp=&quot;actions&quot;]) { display: none !important; }
+#spectrometer-lab .sp-operations:not(:has([data-sp=&quot;status&quot;]:not(:empty))) { display: none; }
+#spectrometer-lab .sp-section-link[aria-controls=&quot;sp-operation-section&quot;] { display: none; }
+#spectrometer-lab [data-part]:focus-visible .iso-edge { stroke: var(--lab-signal); stroke-width: 2; }
+#digital-scope-course :is(.scope-quick-actions,[data-ds=&quot;stage-buttons&quot;],[data-ds=&quot;motion&quot;],[data-ds=&quot;front-parameters&quot;],[data-ds=&quot;front-softkeys&quot;],[data-ds=&quot;front-tools&quot;] .viz-controls) { display: none !important; }
+#digital-scope-course #scope-chapter-guide .ds-buttons:has([data-starter-scene]) { display: none; }
+#scope-textbook :is([data-play],[data-next],[data-to-panel]) { display: none; }
+.scope-accessory { min-width: 0; overflow: auto; }
+.scope-accessory svg { width: 100%; height: auto; display: block; touch-action: pan-x pan-y; }
+@media (max-width: 660px) {
+  #digital-scope-course [data-front-host], #scope-textbook [data-scope-art] { overflow: auto; }
+  #digital-scope-course.scope-whole-panel [data-panel-illustration] { min-width: 670px; }
+  .scope-accessory svg { min-width: 470px; }
+}
+&lt;/style&gt;
+&lt;script id=&quot;instrument-part-runtime&quot;&gt;const instrumentParts = new WeakMap();
+
+function rigPartFor(control) {
+  return instrumentParts.get(control) || (control.matches(&#x27;label&#x27;) ? instrumentParts.get(control.control) : undefined);
+}
+
+function mountPartControls(host, groups, {scene = &#x27;.rig-scene svg&#x27;} = {}) {
+  const svgNamespace = &#x27;http://www.w3.org/2000/svg&#x27;;
+  const selector = &#x27;[data-instrument-part]&#x27;;
+  const panel = document.createElement(&#x27;div&#x27;);
+  panel.className = &#x27;instrument-controls&#x27;;
+  panel.setAttribute(&#x27;popover&#x27;,&#x27;manual&#x27;);
+  host.append(panel);
+
+  const states = groups.map(group=&gt;({group, controls:[], marker:null, svg:null}));
+  const existing = new Map(states.map(state=&gt;[state.group.id,state]));
+  let opened;
+  let drag;
+  let restoreFocus;
+  let lastDrag = -Infinity;
+  let scheduled = false;
+
+  function numberControl(control) {
+    return control?.matches(&#x27;input[type=&quot;range&quot;], input[type=&quot;number&quot;]&#x27;);
+  }
+
+  function labelOf(control) {
+    const label = control.labels?.[0]?.cloneNode(true);
+    label?.querySelectorAll(&#x27;input,select,button,output&#x27;).forEach(node=&gt;node.remove());
+    return control.getAttribute(&#x27;aria-label&#x27;) || label?.textContent.trim() || control.title || control.textContent.trim();
+  }
+
+  function visible(control) {
+    return !control.closest(&#x27;[hidden]&#x27;);
+  }
+
+  function activeControls(state) {
+    return state.controls.filter(visible);
+  }
+
+  function drawing() {
+    const figure=host.querySelector(scene);
+    return figure?.matches(&#x27;svg&#x27;) ? figure : figure?.querySelector(&#x27;svg&#x27;);
+  }
+
+  function makeMarker(svg, state) {
+    const {at, id, label} = state.group;
+    if (typeof at===&#x27;string&#x27;) {
+      return Array.from(svg.querySelectorAll(&#x27;[data-rig-hit]&#x27;)).find(element=&gt;element.dataset.rigHit===at);
+    }
+    if (state.svg===svg &amp;&amp; svg.contains(state.marker)) return state.marker;
+    const marker=document.createElementNS(svgNamespace,&#x27;g&#x27;);
+    marker.setAttribute(&#x27;tabindex&#x27;,&#x27;0&#x27;);
+    marker.setAttribute(&#x27;role&#x27;,&#x27;button&#x27;);
+    marker.setAttribute(&#x27;aria-label&#x27;,label);
+    marker.dataset.instrumentPart=id;
+    const title=document.createElementNS(svgNamespace,&#x27;title&#x27;);
+    title.textContent=label;
+    for (const [name,radius] of [[&#x27;instrument-part-area&#x27;,22],[&#x27;instrument-part-dot&#x27;,7]]) {
+      const ring=document.createElementNS(svgNamespace,&#x27;circle&#x27;);
+      ring.setAttribute(&#x27;class&#x27;,name);
+      ring.setAttribute(&#x27;r&#x27;,radius);
+      marker.append(ring);
+    }
+    marker.prepend(title);
+    svg.append(marker);
+    return marker;
+  }
+
+  function sync() {
+    scheduled=false;
+    const svg=drawing();
+    if (!svg) return;
+    for (const state of states) {
+      const {group} = state;
+      state.controls=Array.from(host.querySelectorAll(group.controls.join(&#x27;,&#x27;)));
+      for (const control of state.controls) {
+        control.dataset.partSource=&#x27;&#x27;;
+        if (control.labels) for (const label of control.labels) label.dataset.partSource=&#x27;&#x27;;
+      }
+      const marker=makeMarker(svg,state);
+      state.marker=marker;
+      state.svg=svg;
+      if (!marker) continue;
+      marker.dataset.instrumentPart=group.id;
+      if (typeof group.at!==&#x27;string&#x27;) {
+        const point=typeof group.at===&#x27;function&#x27; ? group.at(svg) : group.at;
+        marker.setAttribute(&#x27;transform&#x27;,`translate(${point.join(&#x27; &#x27;)})`);
+        const bounds=svg.getBoundingClientRect();
+        if (bounds.width&gt;0) {
+          const radius=Math.min(42,Math.max(22,14*svg.viewBox.baseVal.width/bounds.width));
+          marker.querySelector(&#x27;.instrument-part-area&#x27;).setAttribute(&#x27;r&#x27;,radius);
+        }
+      }
+      const controls=activeControls(state);
+      const available=controls.length&gt;0 &amp;&amp; (!group.when || group.when());
+      marker.classList.toggle(&#x27;instrument-part-hidden&#x27;,!available);
+      const single=controls.length===1 ? controls[0] : undefined;
+      marker.classList.toggle(&#x27;instrument-part-drag&#x27;,numberControl(single));
+      marker.classList.toggle(&#x27;instrument-part-engaged&#x27;,single?.getAttribute(&#x27;aria-pressed&#x27;)===&#x27;true&#x27; || single?.checked===true);
+      marker.setAttribute(&#x27;aria-label&#x27;,group.label);
+      marker.setAttribute(&#x27;aria-disabled&#x27;,String(!available || controls.every(control=&gt;control.disabled)));
+      if (single &amp;&amp; numberControl(single)) {
+        marker.setAttribute(&#x27;aria-description&#x27;,`${labelOf(single)} ${single.value}。拖动或用方向键调节，按 Enter 可精确输入。`);
+      } else {
+        marker.removeAttribute(&#x27;aria-description&#x27;);
+      }
+      for (const control of state.controls) instrumentParts.set(control,marker);
+    }
+    if (opened) {
+      if (!opened.marker?.isConnected || opened.marker.classList.contains(&#x27;instrument-part-hidden&#x27;)) closePanel();
+      else placePanel();
+    }
+    if (restoreFocus) {
+      restoreFocus.marker?.focus({preventScroll:true});
+      restoreFocus=undefined;
+    }
+  }
+
+  function schedule() {
+    if (!scheduled) {
+      scheduled=true;
+      requestAnimationFrame(sync);
+    }
+  }
+
+  function setValue(control, value) {
+    control.value=value;
+    control.dispatchEvent(new Event(&#x27;input&#x27;,{bubbles:true}));
+    control.dispatchEvent(new Event(&#x27;change&#x27;,{bubbles:true}));
+    schedule();
+  }
+
+  function adjust(control, change, initial = Number(control.value)) {
+    const minimum=control.min===&#x27;&#x27; ? -Infinity : Number(control.min);
+    const maximum=control.max===&#x27;&#x27; ? Infinity : Number(control.max);
+    const step=Number(control.step) || 1;
+    const origin=Number.isFinite(minimum) ? minimum : 0;
+    const value=origin + Math.round((initial + change - origin)/step)*step;
+    setValue(control, Number(Math.max(minimum,Math.min(maximum,value)).toPrecision(11)));
+  }
+
+  function placePanel() {
+    const box=opened.marker.getBoundingClientRect();
+    const width=panel.offsetWidth;
+    const height=panel.offsetHeight;
+    const left=Math.max(8,Math.min(innerWidth-width-8,box.left+box.width/2-width/2));
+    const above=box.top-height-8;
+    const top=above&gt;8 ? above : Math.max(8,Math.min(innerHeight-height-8,box.bottom+8));
+    panel.style.left=`${left}px`;
+    panel.style.top=`${top}px`;
+  }
+
+  function closePanel(returnFocus=false) {
+    if (!opened) return;
+    const previous=opened;
+    opened=undefined;
+    panel.hidePopover();
+    if (returnFocus) previous.marker?.focus({preventScroll:true});
+  }
+
+  function openPanel(state) {
+    if (opened===state) return closePanel(true);
+    closePanel();
+    opened=state;
+    const heading=document.createElement(&#x27;strong&#x27;);
+    heading.textContent=state.group.label;
+    panel.setAttribute(&#x27;aria-label&#x27;,state.group.label);
+    panel.replaceChildren(heading);
+    for (const control of activeControls(state)) {
+      const name=labelOf(control) || state.group.label;
+      const copy=control.cloneNode(true);
+      for (const attribute of Array.from(copy.attributes)) {
+        if (/^(?:data-|on|id$|class$|style$|name$|form$)/.test(attribute.name)) copy.removeAttribute(attribute.name);
+      }
+      copy.value=control.value;
+      if (&#x27;checked&#x27; in copy) copy.checked=control.checked;
+      copy.disabled=control.disabled;
+      if (copy.matches(&#x27;button&#x27;)) {
+        copy.type=&#x27;button&#x27;;
+        copy.addEventListener(&#x27;click&#x27;,()=&gt;{
+          if (visible(control) &amp;&amp; !control.disabled) control.click();
+          closePanel(true);
+          schedule();
+        });
+        panel.append(copy);
+      } else {
+        const label=document.createElement(&#x27;label&#x27;);
+        label.append(name,copy);
+        panel.append(label);
+        copy.addEventListener(&#x27;input&#x27;,()=&gt;{
+          if (!visible(control) || control.disabled) return;
+          if (copy.type===&#x27;checkbox&#x27; || copy.type===&#x27;radio&#x27;) control.checked=copy.checked;
+          setValue(control,copy.value);
+          if (copy.matches(&#x27;select&#x27;)) closePanel(true);
+        });
+      }
+    }
+    panel.showPopover();
+    placePanel();
+    panel.querySelector(&#x27;button:not(:disabled),input:not(:disabled),select:not(:disabled)&#x27;)?.focus({preventScroll:true});
+  }
+
+  function stateAt(event) {
+    let marker=event.target.closest(selector);
+    if (!marker) return;
+    if ((event.type===&#x27;pointerdown&#x27; || event.type===&#x27;click&#x27;&amp;&amp;event.detail&gt;0) &amp;&amp; marker.ownerSVGElement) {
+      let shortest=Infinity;
+      for (const candidate of marker.ownerSVGElement.querySelectorAll(selector)) {
+        const state=existing.get(candidate.dataset.instrumentPart);
+        if (state?.marker!==candidate || candidate.classList.contains(&#x27;instrument-part-hidden&#x27;)) continue;
+        const area=candidate.querySelector(&#x27;.rig-hit-area,.instrument-part-area&#x27;);
+        const box=area?.getBoundingClientRect();
+        if (!box?.width || !box.height) continue;
+        const dx=event.clientX-(box.left+box.width/2);
+        const dy=event.clientY-(box.top+box.height/2);
+        const distance=dx*dx+dy*dy;
+        if (distance&lt;shortest &amp;&amp; (2*dx/box.width)**2+(2*dy/box.height)**2&lt;=1) {
+          marker=candidate;
+          shortest=distance;
+        }
+      }
+    }
+    const state=existing.get(marker.dataset.instrumentPart);
+    return state?.marker===marker ? state : undefined;
+  }
+
+  function activate(event) {
+    const state=stateAt(event);
+    if (!state || state.group.nativeDrag || state.marker.classList.contains(&#x27;instrument-part-hidden&#x27;)) return;
+    const controls=activeControls(state);
+    const single=controls.length===1 ? controls[0] : undefined;
+    if (event.type===&#x27;keydown&#x27; &amp;&amp; numberControl(single) &amp;&amp; /^Arrow/.test(event.key)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!single.disabled) adjust(single,(Number(single.step)||1)*([&#x27;ArrowUp&#x27;,&#x27;ArrowRight&#x27;].includes(event.key)?1:-1));
+      return;
+    }
+    if (event.type===&#x27;keydown&#x27; &amp;&amp; (event.repeat || ![&#x27; &#x27;,&#x27;Enter&#x27;].includes(event.key))) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (performance.now()-lastDrag&lt;240 || !controls.some(control=&gt;!control.disabled)) return;
+    if (single?.matches(&#x27;button&#x27;)) {
+      closePanel();
+      single.click();
+      if (event.type===&#x27;keydown&#x27;) restoreFocus=state;
+      schedule();
+    } else openPanel(state);
+  }
+
+  host.addEventListener(&#x27;click&#x27;,activate,true);
+  host.addEventListener(&#x27;keydown&#x27;,activate,true);
+  host.addEventListener(&#x27;pointerdown&#x27;,event=&gt;{
+    const state=stateAt(event);
+    const controls=state &amp;&amp; activeControls(state);
+    const control=controls?.length===1 ? controls[0] : undefined;
+    if (event.button!==0 || !numberControl(control) || state.group.nativeDrag || control.disabled || state.marker.classList.contains(&#x27;instrument-part-hidden&#x27;)) return;
+    event.stopImmediatePropagation();
+    drag={id:event.pointerId,control,x:event.clientX,y:event.clientY,initial:Number(control.value),moving:false};
+  },true);
+  host.addEventListener(&#x27;pointermove&#x27;,event=&gt;{
+    if (drag?.id!==event.pointerId) return;
+    const dx=event.clientX-drag.x;
+    const dy=drag.y-event.clientY;
+    const distance=Math.abs(dx)&gt;=Math.abs(dy) ? dx : dy;
+    if (!drag.moving &amp;&amp; Math.abs(distance)&lt;5) return;
+    if (!drag.moving) {
+      drag.moving=true;
+      host.setPointerCapture(event.pointerId);
+      closePanel();
+    }
+    const {control,initial}=drag;
+    const span=control.max!==&#x27;&#x27; &amp;&amp; control.min!==&#x27;&#x27; ? Number(control.max)-Number(control.min) : NaN;
+    const increment=Number.isFinite(span) ? span/170 : (Number(control.step)||1)/3;
+    adjust(control,distance*increment,initial);
+  });
+  for (const action of [&#x27;pointerup&#x27;,&#x27;pointercancel&#x27;,&#x27;lostpointercapture&#x27;]) host.addEventListener(action,event=&gt;{
+    if (drag?.id!==event.pointerId) return;
+    if (drag.moving) lastDrag=performance.now();
+    drag=undefined;
+  });
+  document.addEventListener(&#x27;pointerdown&#x27;,event=&gt;{
+    if (opened &amp;&amp; !panel.contains(event.target) &amp;&amp; !stateAt(event)) closePanel();
+  });
+  host.addEventListener(&#x27;keydown&#x27;,event=&gt;{
+    if (event.key===&#x27;Escape&#x27; &amp;&amp; opened) closePanel(true);
+  });
+  window.addEventListener(&#x27;scroll&#x27;,()=&gt;{ if (opened) placePanel(); },{passive:true});
+  host.addEventListener(&#x27;input&#x27;,schedule);
+  host.addEventListener(&#x27;change&#x27;,schedule);
+  window.addEventListener(&#x27;resize&#x27;,schedule,{passive:true});
+  new MutationObserver(schedule).observe(host,{subtree:true,childList:true,attributes:true,attributeFilter:[&#x27;disabled&#x27;,&#x27;hidden&#x27;,&#x27;aria-pressed&#x27;]});
+  sync();
+}
+
+(() =&gt; {
+  const root=document.querySelector(&#x27;#digital-scope-course&#x27;);
+  if (!root) return;
+  const front=root.querySelector(&#x27;[data-panel-illustration]&#x27;);
+  const digital=root.querySelector(&#x27;#ds-digital&#x27;);
+  const slot=root.querySelector(&#x27;[data-ds=&quot;screen-area&quot;]&#x27;);
+  const field=key=&gt;`[data-field=&quot;${key}&quot;]`;
+  const keys=(values,prefix)=&gt;values.split(&#x27; &#x27;).filter(Boolean).map(key=&gt;prefix ? `${prefix}.${key}` : key);
+  const center=(query,x=0,y=0)=&gt;svg=&gt;{
+    const part=svg.querySelector(query);
+    const shape=part?.querySelector(&#x27;[data-panel-hit], .scope-knob-hit&#x27;) || part;
+    const box=shape?.getBBox();
+    const from=shape?.getScreenCTM();
+    const to=svg.getScreenCTM();
+    if (!box || !from || !to) return [x,y];
+    const point=new DOMPoint(box.x+box.width/2,box.y+box.height/2).matrixTransform(from).matrixTransform(to.inverse());
+    return [point.x+x,point.y+y];
+  };
+  const action=key=&gt;`[data-action=&quot;${key}&quot;]`;
+  const visibleFront=()=&gt;front?.getClientRects().length&gt;0 &amp;&amp; !front.closest(&#x27;[hidden]&#x27;);
+  const accessible=()=&gt;!visibleFront();
+
+  const diagram=document.createElement(&#x27;div&#x27;);
+  diagram.className=&#x27;scope-accessory&#x27;;
+  diagram.innerHTML=`&lt;svg viewBox=&quot;0 0 620 178&quot; role=&quot;group&quot; aria-label=&quot;信号源、示波器输入附件及采样存储面板&quot;&gt;
+    &lt;g fill=&quot;var(--lab-panel)&quot; stroke=&quot;var(--lab-control-line)&quot; stroke-width=&quot;2&quot;&gt;
+      &lt;path d=&quot;M30 30 41 20H257L246 30ZM246 30 257 20V136L246 148Z&quot;/&gt;&lt;rect x=&quot;30&quot; y=&quot;30&quot; width=&quot;216&quot; height=&quot;118&quot; rx=&quot;4&quot;/&gt;
+      &lt;path d=&quot;M405 30 416 20H597L585 30ZM585 30 597 20V136L585 148Z&quot;/&gt;&lt;rect x=&quot;405&quot; y=&quot;30&quot; width=&quot;180&quot; height=&quot;118&quot; rx=&quot;4&quot;/&gt;
+      &lt;path d=&quot;M241 101 C280 101 276 140 324 140H374Q393 140 405 115&quot; fill=&quot;none&quot; stroke=&quot;#416b9d&quot; stroke-width=&quot;6&quot;/&gt;
+      &lt;path d=&quot;M241 120 C281 120 286 151 323 151H374Q393 151 405 127&quot; fill=&quot;none&quot; stroke=&quot;#94723e&quot; stroke-width=&quot;4&quot;/&gt;
+      &lt;path d=&quot;m282 114 28 -53 13 7 -25 48Z&quot; fill=&quot;#405a6a&quot;/&gt;&lt;path d=&quot;m313 62 11 -15 2 2 -7 17&quot; fill=&quot;#8ba1af&quot;/&gt;
+      &lt;rect x=&quot;326&quot; y=&quot;88&quot; width=&quot;42&quot; height=&quot;37&quot; rx=&quot;4&quot;/&gt;&lt;path d=&quot;M335 108h7m0 -9v18m7 -18v18m0 -9h10&quot; fill=&quot;none&quot;/&gt;
+      &lt;rect x=&quot;46&quot; y=&quot;60&quot; width=&quot;86&quot; height=&quot;57&quot; rx=&quot;4&quot; fill=&quot;#101d27&quot;/&gt;&lt;rect x=&quot;422&quot; y=&quot;56&quot; width=&quot;145&quot; height=&quot;43&quot; rx=&quot;4&quot; fill=&quot;#101d27&quot;/&gt;
+      &lt;circle cx=&quot;153&quot; cy=&quot;79&quot; r=&quot;12&quot;/&gt;&lt;circle cx=&quot;202&quot; cy=&quot;79&quot; r=&quot;12&quot;/&gt;&lt;circle cx=&quot;153&quot; cy=&quot;120&quot; r=&quot;12&quot;/&gt;&lt;circle cx=&quot;202&quot; cy=&quot;120&quot; r=&quot;12&quot;/&gt;
+      &lt;circle cx=&quot;446&quot; cy=&quot;123&quot; r=&quot;11&quot;/&gt;&lt;circle cx=&quot;489&quot; cy=&quot;123&quot; r=&quot;11&quot;/&gt;&lt;circle cx=&quot;531&quot; cy=&quot;123&quot; r=&quot;11&quot;/&gt;
+    &lt;/g&gt;
+    &lt;path data-source-trace d=&quot;M53 90q11 -24 23 0t23 0t23 0&quot; stroke=&quot;#f2c66b&quot; stroke-width=&quot;3&quot; fill=&quot;none&quot;/&gt;
+    &lt;path data-acquire-trace d=&quot;M431 84h12v-15h15v15h14v-15h14v15h19v-15h16v15h32&quot; stroke=&quot;#72d7b1&quot; stroke-width=&quot;2&quot; fill=&quot;none&quot;/&gt;
+    &lt;g fill=&quot;var(--lab-ink)&quot; font-size=&quot;12&quot; font-family=&quot;sans-serif&quot;&gt;&lt;text x=&quot;46&quot; y=&quot;50&quot;&gt;双通道信号源&lt;/text&gt;&lt;text x=&quot;420&quot; y=&quot;48&quot;&gt;示波器 · 采样与显示&lt;/text&gt;&lt;text x=&quot;273&quot; y=&quot;42&quot;&gt;探头&lt;/text&gt;&lt;text x=&quot;325&quot; y=&quot;81&quot;&gt;RC 盒&lt;/text&gt;&lt;text x=&quot;292&quot; y=&quot;170&quot;&gt;输入电缆&lt;/text&gt;&lt;/g&gt;
+  &lt;/svg&gt;`;
+  slot?.prepend(diagram);
+  const ranges=[
+    [&#x27;generator-1&#x27;,&#x27;信号源 CH1 频率及波形&#x27;,[153,79],keys(&#x27;wave frequency duty rise fall&#x27;,&#x27;ch1&#x27;)],
+    [&#x27;generator-1-level&#x27;,&#x27;信号源 CH1 幅值与偏置&#x27;,[202,79],keys(&#x27;amplitude offset phase&#x27;,&#x27;ch1&#x27;)],
+    [&#x27;generator-2&#x27;,&#x27;信号源 CH2 频率及波形&#x27;,[153,120],keys(&#x27;wave frequency&#x27;,&#x27;ch2&#x27;)],
+    [&#x27;generator-2-level&#x27;,&#x27;信号源 CH2 幅值与偏置&#x27;,[202,120],keys(&#x27;amplitude offset phase&#x27;,&#x27;ch2&#x27;)],
+    [&#x27;probe&#x27;,&#x27;探头补偿与衰减&#x27;,[302,80],keys(&#x27;compensation compStrength actualProbe actualProbe2&#x27;)],
+    [&#x27;rc&#x27;,&#x27;RC 电路元件&#x27;,[346,107],keys(&#x27;rcOutput tau&#x27;)],
+    [&#x27;cable&#x27;,&#x27;同轴线与末端负载&#x27;,[344,142],keys(&#x27;length velocity load loadOhm z0 tdrWidth tdrRise tdrAmp tdrProgress&#x27;)],
+  ];
+  const measurements=[
+    [&#x27;horizontal&#x27;,&#x27;时基与显示格式&#x27;,&#x27;[data-panel-knob=&quot;tdiv&quot;]&#x27;,[446,124],[],keys(&#x27;tdiv hpos display&#x27;),&#x27;Horizontal&#x27;],
+    [&#x27;trigger&#x27;,&#x27;触发电平与边沿&#x27;,&#x27;[data-panel-knob=&quot;level&quot;]&#x27;,[489,124],[],keys(&#x27;triggerSource edge level triggerMode pre externalOn externalFrequency&#x27;),&#x27;Trigger Force_Trig&#x27;],
+    [&#x27;ch1&#x27;,&#x27;CH1 输入与衰减&#x27;,&#x27;[data-panel-port=&quot;CH1&quot;]&#x27;,[434,77],[],keys(&#x27;on1 connected1 v1 pos1 c1 menuProbe&#x27;),&#x27;CH1&#x27;],
+    [&#x27;ch2&#x27;,&#x27;CH2 输入与衰减&#x27;,&#x27;[data-panel-port=&quot;CH2&quot;]&#x27;,[470,77],[],keys(&#x27;on2 connected2 v2 pos2 c2 menuProbe2&#x27;),&#x27;CH2&#x27;],
+    [&#x27;acquire&#x27;,&#x27;采样与存储器&#x27;,&#x27;[data-panel-action=&quot;Acquire&quot;]&#x27;,[532,124],[20,26],keys(&#x27;fsPolicy fs memory bits showPoints showOriginal&#x27;),&#x27;Acquire Run/Stop Single advance animate&#x27;],
+    [&#x27;math&#x27;,&#x27;屏幕运算及频谱&#x27;,&#x27;[data-panel-action=&quot;Math&quot;]&#x27;,[508,76],[25,15],keys(&#x27;math mathScale window removeDC&#x27;),&#x27;Math FFT Measure Cursor&#x27;],
+    [&#x27;system&#x27;,&#x27;电源与显示&#x27;,&#x27;[data-panel-action=&quot;Utility&quot;]&#x27;,[546,76],[23,16],keys(&#x27;power grid&#x27;),&#x27;Autoset R Save/Recall Utility Function DefaultSetup Help&#x27;],
+  ];
+  const cursorKeys=[&#x27;cx1&#x27;,&#x27;cx2&#x27;,&#x27;cy1&#x27;,&#x27;cy2&#x27;];
+  const readoutActions=[action(&#x27;record-point&#x27;),action(&#x27;clear-points&#x27;),&#x27;[data-ds=&quot;labtype&quot;]&#x27;];
+  mountPartControls(digital,[...ranges.map(([id,label,at,list])=&gt;({id,label,at,controls:list.map(field)})),
+    ...measurements.map(([id,label,query,at,offset,list,actions])=&gt;({id,label,at,when:accessible,controls:[...list.map(field),...keys(actions).map(key=&gt;action(key.replace(&#x27;_&#x27;,&#x27; &#x27;)))]})),
+    {id:&#x27;cursor&#x27;,label:&#x27;屏幕游标&#x27;,at:[465,85],when:accessible,controls:cursorKeys.map(key=&gt;`[data-cursor=&quot;${key}&quot;]`)},
+    {id:&#x27;log&#x27;,label:&#x27;屏幕记录区&#x27;,at:[555,82],when:accessible,controls:readoutActions},
+  ],{scene:&#x27;.scope-accessory svg&#x27;});
+  if (front) {
+    const groups=measurements.map(([id,label,query,at,[x=12,y=28],list])=&gt;({id,label,at:center(query,x,y),when:visibleFront,controls:list.map(field)}));
+    groups.push({id:&#x27;capture&#x27;,label:&#x27;采集时钟&#x27;,when:visibleFront,at:[877,113],controls:[action(&#x27;advance&#x27;),action(&#x27;animate&#x27;)]});
+    groups.push({id:&#x27;cursor&#x27;,label:&#x27;屏幕游标&#x27;,when:visibleFront,at:[215,104],controls:cursorKeys.map(key=&gt;`[data-cursor=&quot;${key}&quot;]`)});
+    groups.push({id:&#x27;log&#x27;,label:&#x27;记录当前波形&#x27;,when:visibleFront,at:[295,104],controls:readoutActions});
+    mountPartControls(digital,groups,{scene:&#x27;[data-panel-illustration]&#x27;});
+  }
+
+  function drawAccessory() {
+    const wave=digital.querySelector(field(&#x27;ch1.wave&#x27;))?.value;
+    const curve=diagram.querySelector(&#x27;[data-source-trace]&#x27;);
+    curve.setAttribute(&#x27;d&#x27;,wave===&#x27;square&#x27;||wave===&#x27;pulse&#x27;?&#x27;M53 101h9V78h16v23h16V78h16v23h12&#x27;:wave===&#x27;triangle&#x27;?&#x27;M53 101l12 -25 14 25 14 -25 14 25 14 -25&#x27;:&#x27;M53 90q11 -24 23 0t23 0t23 0&#x27;);
+    const trace=diagram.querySelector(&#x27;[data-acquire-trace]&#x27;);
+    trace.style.opacity=root.dataset.power===&#x27;false&#x27;?&#x27;0.12&#x27;:&#x27;1&#x27;;
+    const memory=Number(digital.querySelector(field(&#x27;memory&#x27;))?.value || 1024);
+    trace.setAttribute(&#x27;stroke-dasharray&#x27;,memory&lt;100?&#x27;4 4&#x27;:&#x27;none&#x27;);
+  }
+  root.addEventListener(&#x27;input&#x27;,drawAccessory);
+  root.addEventListener(&#x27;change&#x27;,drawAccessory);
+  new MutationObserver(drawAccessory).observe(root,{attributes:true,attributeFilter:[&#x27;data-power&#x27;]});
+  drawAccessory();
+
+  const analog=root.querySelector(&#x27;#scope-textbook&#x27;);
+  if (analog) {
+    const analogue=(key,label,at,extra=[])=&gt;({id:key,label,at,controls:[`[data-control=&quot;${key}&quot;]`,...extra]});
+    const groups=[&#x27;power&#x27;,&#x27;brightness&#x27;,&#x27;focus&#x27;,&#x27;xPos&#x27;,&#x27;yPos&#x27;,&#x27;vdiv&#x27;,&#x27;yFine&#x27;,&#x27;xGain&#x27;,&#x27;scanHz&#x27;,&#x27;triggerLevel&#x27;,&#x27;polarity&#x27;,&#x27;syncSource&#x27;].map(key=&gt;analogue(key,analog.querySelector(`[data-knob=&quot;${key}&quot;]`)?.dataset.tooltip || key,center(`[data-knob=&quot;${key}&quot;]`)));
+    const add=(id,label,at,list,extra=[])=&gt;groups.push({id,label,at,controls:[...keys(list).map(key=&gt;`[data-control=&quot;${key}&quot;]`),...extra]});
+    add(&#x27;signal&#x27;,&#x27;信号发生器与 Y 输入&#x27;,[445,357],&#x27;sourceOn frequency wave amplitude offset attenuationDb yConnected coupling attenuationFactor&#x27;);
+    add(&#x27;sweep&#x27;,&#x27;扫描与外同步接线&#x27;,[544,362],&#x27;scanOn scanRange xFine syncEnabled externalConnected externalFrequency&#x27;);
+    add(&#x27;screen&#x27;,&#x27;荧光屏和游标&#x27;,[211,141],&#x27;&#x27;,[&#x27;[data-play]&#x27;,&#x27;[data-next]&#x27;,&#x27;[data-cal]&#x27;,&#x27;[data-align]&#x27;,&#x27;[data-measure-example]&#x27;,&#x27;[data-cursor]&#x27;]);
+    add(&#x27;experiment&#x27;,&#x27;示波器实验设置&#x27;,[399,310],&#x27;&#x27;,[&#x27;[data-preset]&#x27;,&#x27;[data-apply]&#x27;]);
+    mountPartControls(analog,groups,{scene:&#x27;svg.scope-front&#x27;});
+    const currentTubeInputs=analog.querySelector(&#x27;[data-internal-controls]&#x27;);
+    const tube=[];
+    const tubeControl=(id,label,anchor,controls,offset=[0,0])=&gt;tube.push({id,label,at:center(`[data-stage-id=&quot;${anchor}&quot;]`,...offset),controls});
+    const tubeField=key=&gt;`[data-internal-controls] [data-control=&quot;${key}&quot;]`;
+    tubeControl(&#x27;crt-stages&#x27;,&#x27;管内结构与信号通路&#x27;,&#x27;envelope&#x27;,[&#x27;[data-stage]&#x27;],[0,-58]);
+    tubeControl(&#x27;crt-heat&#x27;,&#x27;灯丝与电源&#x27;,&#x27;heater&#x27;,[tubeField(&#x27;power&#x27;)],[0,-19]);
+    tubeControl(&#x27;crt-grid&#x27;,&#x27;控制栅极辉度&#x27;,&#x27;grid&#x27;,[tubeField(&#x27;brightness&#x27;)],[0,14]);
+    tubeControl(&#x27;crt-lens&#x27;,&#x27;电子透镜聚焦&#x27;,&#x27;anode&#x27;,[tubeField(&#x27;focus&#x27;)],[0,-16]);
+    tubeControl(&#x27;crt-y&#x27;,&#x27;垂直偏转板与增益&#x27;,&#x27;yplates&#x27;,[&#x27;beamY&#x27;,&#x27;vdiv&#x27;,&#x27;attenuationFactor&#x27;].map(tubeField),[0,14]);
+    tubeControl(&#x27;crt-x&#x27;,&#x27;水平偏转板与扫描&#x27;,&#x27;xplates&#x27;,[&#x27;beamX&#x27;,&#x27;scanHz&#x27;,&#x27;syncEnabled&#x27;].map(tubeField),[0,-15]);
+    tubeControl(&#x27;crt-screen&#x27;,&#x27;荧光屏和扫描联动&#x27;,&#x27;screen&#x27;,[tubeField(&#x27;follow&#x27;),&#x27;[data-play]&#x27;,&#x27;[data-next]&#x27;],[-11,18]);
+    if (currentTubeInputs) mountPartControls(analog,tube,{scene:&#x27;[data-crt-host] svg&#x27;});
+    for (const knob of analog.querySelectorAll(&#x27;[data-knob]&#x27;)) {
+      knob.setAttribute(&#x27;tabindex&#x27;,&#x27;0&#x27;);
+      knob.setAttribute(&#x27;role&#x27;,&#x27;button&#x27;);
+      knob.setAttribute(&#x27;aria-label&#x27;,knob.dataset.tooltip);
+    }
+    analog.addEventListener(&#x27;keydown&#x27;,event=&gt;{
+      if (![&#x27;Enter&#x27;,&#x27; &#x27;].includes(event.key) || !event.target.matches(&#x27;[data-knob]&#x27;)) return;
+      event.preventDefault();
+      event.target.dispatchEvent(new PointerEvent(&#x27;pointerdown&#x27;,{bubbles:true}));
+    });
+  }
+})();
+&lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;
 "></iframe>

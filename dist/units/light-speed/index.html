@@ -135,6 +135,52 @@ SOFTWARE.
 .iso-swatch-crease{stroke:var(--anatomy-lo)!important}
 @media (max-width:560px){.iso-plate{padding:48px 12px 70px}.iso-plate-corner[data-corner="hint"]{bottom:18px}}
 @media (prefers-reduced-motion:reduce){.iso-line[data-flow],.iso-dots circle[data-pulse]{animation:none}}
+
+[data-part-source] { display: none !important; }
+.rig-tools:not(:has(> :not([data-part-source],[hidden]))) { display: none; }
+[data-instrument-part] { cursor: pointer; touch-action: manipulation; outline: none; }
+[data-instrument-part].instrument-part-drag { cursor: ew-resize; touch-action: none; }
+[data-instrument-part].instrument-part-hidden { display: none; }
+.instrument-part-area { fill: transparent; pointer-events: all; }
+.instrument-part-dot {
+  fill: var(--lab-signal, var(--accent, #a9efce));
+  fill-opacity: .8;
+  stroke: var(--anatomy-card, var(--lab-ink, #10232a));
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+[data-instrument-part]:is(:hover,:focus-visible) :is(.rig-hit-area,.instrument-part-area) {
+  fill: var(--lab-signal, var(--accent, #a9efce));
+  fill-opacity: .22;
+  stroke: var(--lab-signal, var(--accent, #a9efce));
+  stroke-opacity: .76;
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+.instrument-part-engaged :is(.rig-hit-marker,.instrument-part-dot) { fill-opacity: 1; stroke-width: 2; }
+.instrument-controls:popover-open {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  width: min(18rem, calc(100vw - 16px));
+  max-height: min(23rem, calc(100dvh - 16px));
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--lab-control-line, #60737f);
+  border-radius: 8px;
+  background: var(--lab-panel, Canvas);
+  color: var(--lab-ink, CanvasText);
+  box-shadow: 0 6px 22px #07101644;
+}
+.instrument-controls > strong { font-size: .92rem; }
+.instrument-controls label { display: grid; gap: 4px; font-size: .87rem; }
+.instrument-controls :is(input, select, button) { width: 100%; min-width: 0; min-height: 38px; font-size: .94rem; }
+@media (max-width: 600px) {
+  .instrument-controls :is(input,select,button) { min-height: 44px; }
+}
 </style>
   <style>
     :root {
@@ -2441,6 +2487,301 @@ function mountBench(chapter, bench) {
     choices.append(button);
   }
 }
+
+const instrumentParts = new WeakMap();
+
+function rigPartFor(control) {
+  return instrumentParts.get(control) || (control.matches('label') ? instrumentParts.get(control.control) : undefined);
+}
+
+function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
+  const svgNamespace = 'http://www.w3.org/2000/svg';
+  const selector = '[data-instrument-part]';
+  const panel = document.createElement('div');
+  panel.className = 'instrument-controls';
+  panel.setAttribute('popover','manual');
+  host.append(panel);
+
+  const states = groups.map(group=>({group, controls:[], marker:null, svg:null}));
+  const existing = new Map(states.map(state=>[state.group.id,state]));
+  let opened;
+  let drag;
+  let restoreFocus;
+  let lastDrag = -Infinity;
+  let scheduled = false;
+
+  function numberControl(control) {
+    return control?.matches('input[type="range"], input[type="number"]');
+  }
+
+  function labelOf(control) {
+    const label = control.labels?.[0]?.cloneNode(true);
+    label?.querySelectorAll('input,select,button,output').forEach(node=>node.remove());
+    return control.getAttribute('aria-label') || label?.textContent.trim() || control.title || control.textContent.trim();
+  }
+
+  function visible(control) {
+    return !control.closest('[hidden]');
+  }
+
+  function activeControls(state) {
+    return state.controls.filter(visible);
+  }
+
+  function drawing() {
+    const figure=host.querySelector(scene);
+    return figure?.matches('svg') ? figure : figure?.querySelector('svg');
+  }
+
+  function makeMarker(svg, state) {
+    const {at, id, label} = state.group;
+    if (typeof at==='string') {
+      return Array.from(svg.querySelectorAll('[data-rig-hit]')).find(element=>element.dataset.rigHit===at);
+    }
+    if (state.svg===svg && svg.contains(state.marker)) return state.marker;
+    const marker=document.createElementNS(svgNamespace,'g');
+    marker.setAttribute('tabindex','0');
+    marker.setAttribute('role','button');
+    marker.setAttribute('aria-label',label);
+    marker.dataset.instrumentPart=id;
+    const title=document.createElementNS(svgNamespace,'title');
+    title.textContent=label;
+    for (const [name,radius] of [['instrument-part-area',22],['instrument-part-dot',7]]) {
+      const ring=document.createElementNS(svgNamespace,'circle');
+      ring.setAttribute('class',name);
+      ring.setAttribute('r',radius);
+      marker.append(ring);
+    }
+    marker.prepend(title);
+    svg.append(marker);
+    return marker;
+  }
+
+  function sync() {
+    scheduled=false;
+    const svg=drawing();
+    if (!svg) return;
+    for (const state of states) {
+      const {group} = state;
+      state.controls=Array.from(host.querySelectorAll(group.controls.join(',')));
+      for (const control of state.controls) {
+        control.dataset.partSource='';
+        if (control.labels) for (const label of control.labels) label.dataset.partSource='';
+      }
+      const marker=makeMarker(svg,state);
+      state.marker=marker;
+      state.svg=svg;
+      if (!marker) continue;
+      marker.dataset.instrumentPart=group.id;
+      if (typeof group.at!=='string') {
+        const point=typeof group.at==='function' ? group.at(svg) : group.at;
+        marker.setAttribute('transform',`translate(${point.join(' ')})`);
+        const bounds=svg.getBoundingClientRect();
+        if (bounds.width>0) {
+          const radius=Math.min(42,Math.max(22,14*svg.viewBox.baseVal.width/bounds.width));
+          marker.querySelector('.instrument-part-area').setAttribute('r',radius);
+        }
+      }
+      const controls=activeControls(state);
+      const available=controls.length>0 && (!group.when || group.when());
+      marker.classList.toggle('instrument-part-hidden',!available);
+      const single=controls.length===1 ? controls[0] : undefined;
+      marker.classList.toggle('instrument-part-drag',numberControl(single));
+      marker.classList.toggle('instrument-part-engaged',single?.getAttribute('aria-pressed')==='true' || single?.checked===true);
+      marker.setAttribute('aria-label',group.label);
+      marker.setAttribute('aria-disabled',String(!available || controls.every(control=>control.disabled)));
+      if (single && numberControl(single)) {
+        marker.setAttribute('aria-description',`${labelOf(single)} ${single.value}。拖动或用方向键调节，按 Enter 可精确输入。`);
+      } else {
+        marker.removeAttribute('aria-description');
+      }
+      for (const control of state.controls) instrumentParts.set(control,marker);
+    }
+    if (opened) {
+      if (!opened.marker?.isConnected || opened.marker.classList.contains('instrument-part-hidden')) closePanel();
+      else placePanel();
+    }
+    if (restoreFocus) {
+      restoreFocus.marker?.focus({preventScroll:true});
+      restoreFocus=undefined;
+    }
+  }
+
+  function schedule() {
+    if (!scheduled) {
+      scheduled=true;
+      requestAnimationFrame(sync);
+    }
+  }
+
+  function setValue(control, value) {
+    control.value=value;
+    control.dispatchEvent(new Event('input',{bubbles:true}));
+    control.dispatchEvent(new Event('change',{bubbles:true}));
+    schedule();
+  }
+
+  function adjust(control, change, initial = Number(control.value)) {
+    const minimum=control.min==='' ? -Infinity : Number(control.min);
+    const maximum=control.max==='' ? Infinity : Number(control.max);
+    const step=Number(control.step) || 1;
+    const origin=Number.isFinite(minimum) ? minimum : 0;
+    const value=origin + Math.round((initial + change - origin)/step)*step;
+    setValue(control, Number(Math.max(minimum,Math.min(maximum,value)).toPrecision(11)));
+  }
+
+  function placePanel() {
+    const box=opened.marker.getBoundingClientRect();
+    const width=panel.offsetWidth;
+    const height=panel.offsetHeight;
+    const left=Math.max(8,Math.min(innerWidth-width-8,box.left+box.width/2-width/2));
+    const above=box.top-height-8;
+    const top=above>8 ? above : Math.max(8,Math.min(innerHeight-height-8,box.bottom+8));
+    panel.style.left=`${left}px`;
+    panel.style.top=`${top}px`;
+  }
+
+  function closePanel(returnFocus=false) {
+    if (!opened) return;
+    const previous=opened;
+    opened=undefined;
+    panel.hidePopover();
+    if (returnFocus) previous.marker?.focus({preventScroll:true});
+  }
+
+  function openPanel(state) {
+    if (opened===state) return closePanel(true);
+    closePanel();
+    opened=state;
+    const heading=document.createElement('strong');
+    heading.textContent=state.group.label;
+    panel.setAttribute('aria-label',state.group.label);
+    panel.replaceChildren(heading);
+    for (const control of activeControls(state)) {
+      const name=labelOf(control) || state.group.label;
+      const copy=control.cloneNode(true);
+      for (const attribute of Array.from(copy.attributes)) {
+        if (/^(?:data-|on|id$|class$|style$|name$|form$)/.test(attribute.name)) copy.removeAttribute(attribute.name);
+      }
+      copy.value=control.value;
+      if ('checked' in copy) copy.checked=control.checked;
+      copy.disabled=control.disabled;
+      if (copy.matches('button')) {
+        copy.type='button';
+        copy.addEventListener('click',()=>{
+          if (visible(control) && !control.disabled) control.click();
+          closePanel(true);
+          schedule();
+        });
+        panel.append(copy);
+      } else {
+        const label=document.createElement('label');
+        label.append(name,copy);
+        panel.append(label);
+        copy.addEventListener('input',()=>{
+          if (!visible(control) || control.disabled) return;
+          if (copy.type==='checkbox' || copy.type==='radio') control.checked=copy.checked;
+          setValue(control,copy.value);
+          if (copy.matches('select')) closePanel(true);
+        });
+      }
+    }
+    panel.showPopover();
+    placePanel();
+    panel.querySelector('button:not(:disabled),input:not(:disabled),select:not(:disabled)')?.focus({preventScroll:true});
+  }
+
+  function stateAt(event) {
+    let marker=event.target.closest(selector);
+    if (!marker) return;
+    if ((event.type==='pointerdown' || event.type==='click'&&event.detail>0) && marker.ownerSVGElement) {
+      let shortest=Infinity;
+      for (const candidate of marker.ownerSVGElement.querySelectorAll(selector)) {
+        const state=existing.get(candidate.dataset.instrumentPart);
+        if (state?.marker!==candidate || candidate.classList.contains('instrument-part-hidden')) continue;
+        const area=candidate.querySelector('.rig-hit-area,.instrument-part-area');
+        const box=area?.getBoundingClientRect();
+        if (!box?.width || !box.height) continue;
+        const dx=event.clientX-(box.left+box.width/2);
+        const dy=event.clientY-(box.top+box.height/2);
+        const distance=dx*dx+dy*dy;
+        if (distance<shortest && (2*dx/box.width)**2+(2*dy/box.height)**2<=1) {
+          marker=candidate;
+          shortest=distance;
+        }
+      }
+    }
+    const state=existing.get(marker.dataset.instrumentPart);
+    return state?.marker===marker ? state : undefined;
+  }
+
+  function activate(event) {
+    const state=stateAt(event);
+    if (!state || state.group.nativeDrag || state.marker.classList.contains('instrument-part-hidden')) return;
+    const controls=activeControls(state);
+    const single=controls.length===1 ? controls[0] : undefined;
+    if (event.type==='keydown' && numberControl(single) && /^Arrow/.test(event.key)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!single.disabled) adjust(single,(Number(single.step)||1)*(['ArrowUp','ArrowRight'].includes(event.key)?1:-1));
+      return;
+    }
+    if (event.type==='keydown' && (event.repeat || ![' ','Enter'].includes(event.key))) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (performance.now()-lastDrag<240 || !controls.some(control=>!control.disabled)) return;
+    if (single?.matches('button')) {
+      closePanel();
+      single.click();
+      if (event.type==='keydown') restoreFocus=state;
+      schedule();
+    } else openPanel(state);
+  }
+
+  host.addEventListener('click',activate,true);
+  host.addEventListener('keydown',activate,true);
+  host.addEventListener('pointerdown',event=>{
+    const state=stateAt(event);
+    const controls=state && activeControls(state);
+    const control=controls?.length===1 ? controls[0] : undefined;
+    if (event.button!==0 || !numberControl(control) || state.group.nativeDrag || control.disabled || state.marker.classList.contains('instrument-part-hidden')) return;
+    event.stopImmediatePropagation();
+    drag={id:event.pointerId,control,x:event.clientX,y:event.clientY,initial:Number(control.value),moving:false};
+  },true);
+  host.addEventListener('pointermove',event=>{
+    if (drag?.id!==event.pointerId) return;
+    const dx=event.clientX-drag.x;
+    const dy=drag.y-event.clientY;
+    const distance=Math.abs(dx)>=Math.abs(dy) ? dx : dy;
+    if (!drag.moving && Math.abs(distance)<5) return;
+    if (!drag.moving) {
+      drag.moving=true;
+      host.setPointerCapture(event.pointerId);
+      closePanel();
+    }
+    const {control,initial}=drag;
+    const span=control.max!=='' && control.min!=='' ? Number(control.max)-Number(control.min) : NaN;
+    const increment=Number.isFinite(span) ? span/170 : (Number(control.step)||1)/3;
+    adjust(control,distance*increment,initial);
+  });
+  for (const action of ['pointerup','pointercancel','lostpointercapture']) host.addEventListener(action,event=>{
+    if (drag?.id!==event.pointerId) return;
+    if (drag.moving) lastDrag=performance.now();
+    drag=undefined;
+  });
+  document.addEventListener('pointerdown',event=>{
+    if (opened && !panel.contains(event.target) && !stateAt(event)) closePanel();
+  });
+  host.addEventListener('keydown',event=>{
+    if (event.key==='Escape' && opened) closePanel(true);
+  });
+  window.addEventListener('scroll',()=>{ if (opened) placePanel(); },{passive:true});
+  host.addEventListener('input',schedule);
+  host.addEventListener('change',schedule);
+  window.addEventListener('resize',schedule,{passive:true});
+  new MutationObserver(schedule).observe(host,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled','hidden','aria-pressed']});
+  sync();
+}
 </script>
 <script>(() => {
   const F = 100e6;
@@ -2534,7 +2875,7 @@ function mountBench(chapter, bench) {
         plane([[8,railY,35],[-1,railY+10,35],[-1,railY+10,49],[8,railY,49]],'#385860',edge)+
         round(4,37,3.7,14,4,'hi')+round(7,railY,2.5,49,4,'hi');
       const tubeFrame=k.frameAlong([-94,railY-7,beamZ],[1,0,0]);
-      const tube=`<g data-c-tube style="display:none">${[-91,-53].map(x=>slab(x,9,5,30,9,4,'mid')+round(x,railY-7,3.4,13,18,'mid')).join('')}${k.solidSvg(k.ringBand(0,3,4.7,6.2,tubeFrame,P),{tone:'hi'})}${k.solidSvg(k.ringBand(46,49,4.7,6.2,tubeFrame,P),{tone:'hi'})}<g opacity=".52">${k.solidSvg(k.solidOf([[2,4.7],[47,4.7]],tubeFrame,P),{tone:'hi',lit:true})}</g></g>`;
+      const tube=`<g>${[-91,-53].map(x=>slab(x,9,5,30,9,4,'mid')+round(x,railY-7,3.4,13,18,'mid')).join('')}${k.solidSvg(k.ringBand(0,3,4.7,6.2,tubeFrame,P),{tone:'hi'})}${k.solidSvg(k.ringBand(46,49,4.7,6.2,tubeFrame,P),{tone:'hi'})}<g opacity=".52">${k.solidSvg(k.solidOf([[2,4.7],[47,4.7]],tubeFrame,P),{tone:'hi'})}</g><path data-c-tube fill="none" d="${k.pathOf([xy([-92,railY-7,beamZ]),xy([-48,railY-7,beamZ])])}" stroke-linecap="round" stroke-width="7" opacity="0"/></g>`;
       const art=k.figureSvg({width,height,label:'光速仪、数字示波器和导轨上的双反射镜',body:[floor,scope,scopeGrid,
         '<path data-c-panel-a fill="none" stroke="#f3c479" stroke-width=".95"/><path data-c-panel-b fill="none" stroke="#8ef1b6" stroke-width="1.3"/>',
         line([[-133,1,20],[-127,-14,1],[-37,-14,1],[36,-14,1],[36,-18,6]],'hi'),rail,ruler,meter,tube,
@@ -2544,7 +2885,7 @@ function mountBench(chapter, bench) {
         hit('c-scope','示波器模式钮：切换时域和 X–Y',[137,-17.68,49],21),
         `<g data-c-hits>${hit('c-align','反射镜顶端调节钮：对准回光',[7,railY,53],17)}${hit('c-step','反射镜小车滑座：前移或拖动',[4,37,18],21)}</g>`]});
 
-      host.innerHTML=`<div class="rig-scene">${art}</div><p class="hint">绿点分别是电源、示波器模式、反射镜调节钮、小车滑座。红线为示意光路。可拖动滑座，或用方向键每次移动 1 cm。</p>
+      host.innerHTML=`<div class="rig-scene">${art}</div><p class="hint">点击光速仪电源、示波器面板、介质管或反射镜调节钮。沿导轨拖动反射镜滑座，聚焦滑座时也可用方向键微调。</p>
         <div class="rig-tools"><button data-c-power type="button">开机</button><button data-c-align type="button">对准发射和回光</button><button data-c-zero type="button">记为空气参考 x₀</button><label>示波器 <select data-c-mode><option value="wave">CH1 / CH2 时域</option><option value="xy">X–Y 相位</option></select></label></div>
         <div class="rig-tools"><label>小车 x / m <input data-c-distance type="range" min="0.10" max="1.80" step="0.001" value="0.300" aria-label="小车位置，米"></label><label>小车位置 / m <input data-c-position type="number" min="0.10" max="1.80" step="0.001" value="0.300"></label><label>单程介质管 <select data-c-liquid><option value="air">空管参照</option><option value="water">装水</option><option value="salt5">装5%氯化钠溶液</option><option value="salt10">装10%氯化钠溶液</option></select></label></div>
         <svg viewBox="0 0 580 202" style="display:block;width:100%;max-width:580px;margin:.6rem 0;background:#182b23;border-radius:5px" role="img" aria-label="示波器近看图。橙色为参考，绿色为接收信号">
@@ -2576,7 +2917,9 @@ function mountBench(chapter, bench) {
         q('[data-c-carriage]').setAttribute('transform',offset);
         q('[data-c-hits]').setAttribute('transform',offset);
         q('[data-c-led]').style.opacity=state.power?'1':'.22';
-        q('[data-c-tube]').style.display=state.medium==='air'?'none':'';
+        const liquid=q('[data-c-tube]');
+        liquid.setAttribute('opacity',state.medium==='air'?'0':'.84');
+        liquid.setAttribute('stroke',({water:'#38b6df',salt5:'#52cfbe',salt10:'#baa2ed'})[state.medium]??'transparent');
         const returnedY=state.aligned?railY+7:railY+13;
         const rays=[[startX,railY-7,beamZ],[cx,railY-7,beamZ],[cx+8,railY,beamZ],[cx,railY+7,beamZ],[startX,returnedY,beamZ]];
         q('[data-c-beam]').setAttribute('d',state.power?k.pathOf(rays.map(xy)):'');
@@ -2663,11 +3006,19 @@ function mountBench(chapter, bench) {
       });
       for(const [key,handler] of [['power',toggle],['align',align],['zero',zero],['record',record],['reset',clear]])q(`[data-c-${key}]`).addEventListener('click',handler);
       draw();
+      mountPartControls(host,[
+        {id:'c-power-switch',label:'光速仪电源',at:'c-power',controls:['[data-c-power]']},
+        {id:'c-mirror-align',label:'反射镜调节钮',at:'c-align',controls:['[data-c-align]']},
+        {id:'c-display-mode',label:'示波器模式钮',at:'c-scope',controls:['[data-c-mode]']},
+        {id:'c-mirror-distance',label:'小车位置刻度',at:()=>xy([pos(state.x),48,6]),controls:['[data-c-distance]','[data-c-position]']},
+        {id:'c-medium-tube',label:'单程介质管',at:xy([-75,railY-7,beamZ]),controls:['[data-c-liquid]']},
+        {id:'c-scope-memory',label:'示波器读数存储',at:xy([63,-17.7,10]),controls:['[data-c-zero]','[data-c-record]','[data-c-reset]']},
+      ]);
     }
   });
 })();
 </script>
-<script>const experimentId = "23"; (function renderCourse(){
+<script>const experimentId = "23"; (function renderCourse(chapterName){
   const lesson=lessons.get(experimentId);
   const bench=benchRegistry.get(experimentId);
   if(!lesson||!bench)throw new Error('未找到实验数据');
@@ -2679,10 +3030,10 @@ function mountBench(chapter, bench) {
   article.id=key;
   article.className='lesson';
   article.setAttribute('aria-labelledby',`${key}-title`);
-  article.innerHTML=`<header class="hero"><p class="kicker">光学 · 实验 ${experimentId} · 教材 ${pages(lesson.pages)}</p><h1 id="${key}-title">${lesson.title}</h1><p class="lead">${lesson.summary}</p><p class="hint">页码按教材印刷页计。仪器画面和数值用于仿真练习。</p></header>
+  article.innerHTML=`<header class="hero"><p class="kicker">${chapterName} · 实验 ${experimentId} · 教材 ${pages(lesson.pages)}</p><h1 id="${key}-title">${lesson.title}</h1><p class="lead">${lesson.summary}</p><p class="hint">页码按教材印刷页计。仪器画面和数值用于仿真练习。</p></header>
     <nav class="parts" aria-label="本节目录"><a href="#${key}-rig">仿真实验台</a>${sections.map(section=>`<a href="#${section.id}">${section.title}</a>`).join('')}</nav>
     <section class="rig-lab" id="${key}-rig"><div class="rig-head"><h2>${bench.title}</h2><p>${bench.intro}</p><p><strong>第一次操作</strong>　${bench.task}</p></div>
-    <div class="rig-instrument"><div class="rig-bar"><strong>实验 ${experimentId} · 仪器台</strong><span>点图上的绿色标记，或用 Tab 找到部件，再按 Enter。</span></div><div class="iso rig-host"></div></div>
+    <div class="rig-instrument"><div class="rig-bar"><strong>实验 ${experimentId} · 仪器台</strong><span>在图上点按部件或拖动旋钮。也可用 Tab 选择后按 Enter 或方向键。</span></div><div class="iso rig-host"></div></div>
     <details class="rig-question"><summary>做完后，试着解释读数</summary><p>${bench.question.prompt}</p><div class="rig-choices"></div><p class="rig-feedback" aria-live="polite"></p></details></section>
     ${sections.map((section,n)=>`<section class="lesson-part" id="${section.id}"><div class="part-head"><h2>${section.title}</h2><span class="page-ref">${pages(section.pages)}</span>${n===0?`<a class="page-ref" href="#${key}-rig">前往仿真实验台 ↑</a>`:''}</div>${section.html}</section>`).join('')}`;
   root.append(article);
@@ -2696,7 +3047,7 @@ function mountBench(chapter, bench) {
     root.before(nav);
   }
   if(location.hash)requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());
-})();</script>
+})("光学");</script>
 <script id="physlab-lesson-guide">(function mountLessonGuide(groups, partSteps) {
   const article = document.querySelector('.unit-content > .lesson');
   const nav = article?.querySelector(':scope > nav.parts');
@@ -2748,7 +3099,11 @@ function mountBench(chapter, bench) {
   function resolveTarget(step) {
     if (!step.usesBench) return step.topic || step.section;
     if (step.target === 'rig') return lab;
-    return Array.from(lab.querySelectorAll(step.target)).find(element=>element.getClientRects().length) || lab;
+    const controls=Array.from(lab.querySelectorAll(step.target));
+    const parts=typeof rigPartFor==='function' ? controls.flatMap(control=>[
+      rigPartFor(control),...Array.from(control.querySelectorAll('[data-part-source]'),rigPartFor),
+    ]).filter(Boolean) : [];
+    return [...parts,...controls].find(element=>element.getClientRects().length) || lab;
   }
 
   nav.replaceChildren();

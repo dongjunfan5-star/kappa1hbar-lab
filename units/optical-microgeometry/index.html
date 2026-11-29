@@ -135,6 +135,52 @@ SOFTWARE.
 .iso-swatch-crease{stroke:var(--anatomy-lo)!important}
 @media (max-width:560px){.iso-plate{padding:48px 12px 70px}.iso-plate-corner[data-corner="hint"]{bottom:18px}}
 @media (prefers-reduced-motion:reduce){.iso-line[data-flow],.iso-dots circle[data-pulse]{animation:none}}
+
+[data-part-source] { display: none !important; }
+.rig-tools:not(:has(> :not([data-part-source],[hidden]))) { display: none; }
+[data-instrument-part] { cursor: pointer; touch-action: manipulation; outline: none; }
+[data-instrument-part].instrument-part-drag { cursor: ew-resize; touch-action: none; }
+[data-instrument-part].instrument-part-hidden { display: none; }
+.instrument-part-area { fill: transparent; pointer-events: all; }
+.instrument-part-dot {
+  fill: var(--lab-signal, var(--accent, #a9efce));
+  fill-opacity: .8;
+  stroke: var(--anatomy-card, var(--lab-ink, #10232a));
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+[data-instrument-part]:is(:hover,:focus-visible) :is(.rig-hit-area,.instrument-part-area) {
+  fill: var(--lab-signal, var(--accent, #a9efce));
+  fill-opacity: .22;
+  stroke: var(--lab-signal, var(--accent, #a9efce));
+  stroke-opacity: .76;
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+.instrument-part-engaged :is(.rig-hit-marker,.instrument-part-dot) { fill-opacity: 1; stroke-width: 2; }
+.instrument-controls:popover-open {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  width: min(18rem, calc(100vw - 16px));
+  max-height: min(23rem, calc(100dvh - 16px));
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--lab-control-line, #60737f);
+  border-radius: 8px;
+  background: var(--lab-panel, Canvas);
+  color: var(--lab-ink, CanvasText);
+  box-shadow: 0 6px 22px #07101644;
+}
+.instrument-controls > strong { font-size: .92rem; }
+.instrument-controls label { display: grid; gap: 4px; font-size: .87rem; }
+.instrument-controls :is(input, select, button) { width: 100%; min-width: 0; min-height: 38px; font-size: .94rem; }
+@media (max-width: 600px) {
+  .instrument-controls :is(input,select,button) { min-height: 44px; }
+}
 </style>
   <style>
     :root {
@@ -2441,6 +2487,301 @@ function mountBench(chapter, bench) {
     choices.append(button);
   }
 }
+
+const instrumentParts = new WeakMap();
+
+function rigPartFor(control) {
+  return instrumentParts.get(control) || (control.matches('label') ? instrumentParts.get(control.control) : undefined);
+}
+
+function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
+  const svgNamespace = 'http://www.w3.org/2000/svg';
+  const selector = '[data-instrument-part]';
+  const panel = document.createElement('div');
+  panel.className = 'instrument-controls';
+  panel.setAttribute('popover','manual');
+  host.append(panel);
+
+  const states = groups.map(group=>({group, controls:[], marker:null, svg:null}));
+  const existing = new Map(states.map(state=>[state.group.id,state]));
+  let opened;
+  let drag;
+  let restoreFocus;
+  let lastDrag = -Infinity;
+  let scheduled = false;
+
+  function numberControl(control) {
+    return control?.matches('input[type="range"], input[type="number"]');
+  }
+
+  function labelOf(control) {
+    const label = control.labels?.[0]?.cloneNode(true);
+    label?.querySelectorAll('input,select,button,output').forEach(node=>node.remove());
+    return control.getAttribute('aria-label') || label?.textContent.trim() || control.title || control.textContent.trim();
+  }
+
+  function visible(control) {
+    return !control.closest('[hidden]');
+  }
+
+  function activeControls(state) {
+    return state.controls.filter(visible);
+  }
+
+  function drawing() {
+    const figure=host.querySelector(scene);
+    return figure?.matches('svg') ? figure : figure?.querySelector('svg');
+  }
+
+  function makeMarker(svg, state) {
+    const {at, id, label} = state.group;
+    if (typeof at==='string') {
+      return Array.from(svg.querySelectorAll('[data-rig-hit]')).find(element=>element.dataset.rigHit===at);
+    }
+    if (state.svg===svg && svg.contains(state.marker)) return state.marker;
+    const marker=document.createElementNS(svgNamespace,'g');
+    marker.setAttribute('tabindex','0');
+    marker.setAttribute('role','button');
+    marker.setAttribute('aria-label',label);
+    marker.dataset.instrumentPart=id;
+    const title=document.createElementNS(svgNamespace,'title');
+    title.textContent=label;
+    for (const [name,radius] of [['instrument-part-area',22],['instrument-part-dot',7]]) {
+      const ring=document.createElementNS(svgNamespace,'circle');
+      ring.setAttribute('class',name);
+      ring.setAttribute('r',radius);
+      marker.append(ring);
+    }
+    marker.prepend(title);
+    svg.append(marker);
+    return marker;
+  }
+
+  function sync() {
+    scheduled=false;
+    const svg=drawing();
+    if (!svg) return;
+    for (const state of states) {
+      const {group} = state;
+      state.controls=Array.from(host.querySelectorAll(group.controls.join(',')));
+      for (const control of state.controls) {
+        control.dataset.partSource='';
+        if (control.labels) for (const label of control.labels) label.dataset.partSource='';
+      }
+      const marker=makeMarker(svg,state);
+      state.marker=marker;
+      state.svg=svg;
+      if (!marker) continue;
+      marker.dataset.instrumentPart=group.id;
+      if (typeof group.at!=='string') {
+        const point=typeof group.at==='function' ? group.at(svg) : group.at;
+        marker.setAttribute('transform',`translate(${point.join(' ')})`);
+        const bounds=svg.getBoundingClientRect();
+        if (bounds.width>0) {
+          const radius=Math.min(42,Math.max(22,14*svg.viewBox.baseVal.width/bounds.width));
+          marker.querySelector('.instrument-part-area').setAttribute('r',radius);
+        }
+      }
+      const controls=activeControls(state);
+      const available=controls.length>0 && (!group.when || group.when());
+      marker.classList.toggle('instrument-part-hidden',!available);
+      const single=controls.length===1 ? controls[0] : undefined;
+      marker.classList.toggle('instrument-part-drag',numberControl(single));
+      marker.classList.toggle('instrument-part-engaged',single?.getAttribute('aria-pressed')==='true' || single?.checked===true);
+      marker.setAttribute('aria-label',group.label);
+      marker.setAttribute('aria-disabled',String(!available || controls.every(control=>control.disabled)));
+      if (single && numberControl(single)) {
+        marker.setAttribute('aria-description',`${labelOf(single)} ${single.value}。拖动或用方向键调节，按 Enter 可精确输入。`);
+      } else {
+        marker.removeAttribute('aria-description');
+      }
+      for (const control of state.controls) instrumentParts.set(control,marker);
+    }
+    if (opened) {
+      if (!opened.marker?.isConnected || opened.marker.classList.contains('instrument-part-hidden')) closePanel();
+      else placePanel();
+    }
+    if (restoreFocus) {
+      restoreFocus.marker?.focus({preventScroll:true});
+      restoreFocus=undefined;
+    }
+  }
+
+  function schedule() {
+    if (!scheduled) {
+      scheduled=true;
+      requestAnimationFrame(sync);
+    }
+  }
+
+  function setValue(control, value) {
+    control.value=value;
+    control.dispatchEvent(new Event('input',{bubbles:true}));
+    control.dispatchEvent(new Event('change',{bubbles:true}));
+    schedule();
+  }
+
+  function adjust(control, change, initial = Number(control.value)) {
+    const minimum=control.min==='' ? -Infinity : Number(control.min);
+    const maximum=control.max==='' ? Infinity : Number(control.max);
+    const step=Number(control.step) || 1;
+    const origin=Number.isFinite(minimum) ? minimum : 0;
+    const value=origin + Math.round((initial + change - origin)/step)*step;
+    setValue(control, Number(Math.max(minimum,Math.min(maximum,value)).toPrecision(11)));
+  }
+
+  function placePanel() {
+    const box=opened.marker.getBoundingClientRect();
+    const width=panel.offsetWidth;
+    const height=panel.offsetHeight;
+    const left=Math.max(8,Math.min(innerWidth-width-8,box.left+box.width/2-width/2));
+    const above=box.top-height-8;
+    const top=above>8 ? above : Math.max(8,Math.min(innerHeight-height-8,box.bottom+8));
+    panel.style.left=`${left}px`;
+    panel.style.top=`${top}px`;
+  }
+
+  function closePanel(returnFocus=false) {
+    if (!opened) return;
+    const previous=opened;
+    opened=undefined;
+    panel.hidePopover();
+    if (returnFocus) previous.marker?.focus({preventScroll:true});
+  }
+
+  function openPanel(state) {
+    if (opened===state) return closePanel(true);
+    closePanel();
+    opened=state;
+    const heading=document.createElement('strong');
+    heading.textContent=state.group.label;
+    panel.setAttribute('aria-label',state.group.label);
+    panel.replaceChildren(heading);
+    for (const control of activeControls(state)) {
+      const name=labelOf(control) || state.group.label;
+      const copy=control.cloneNode(true);
+      for (const attribute of Array.from(copy.attributes)) {
+        if (/^(?:data-|on|id$|class$|style$|name$|form$)/.test(attribute.name)) copy.removeAttribute(attribute.name);
+      }
+      copy.value=control.value;
+      if ('checked' in copy) copy.checked=control.checked;
+      copy.disabled=control.disabled;
+      if (copy.matches('button')) {
+        copy.type='button';
+        copy.addEventListener('click',()=>{
+          if (visible(control) && !control.disabled) control.click();
+          closePanel(true);
+          schedule();
+        });
+        panel.append(copy);
+      } else {
+        const label=document.createElement('label');
+        label.append(name,copy);
+        panel.append(label);
+        copy.addEventListener('input',()=>{
+          if (!visible(control) || control.disabled) return;
+          if (copy.type==='checkbox' || copy.type==='radio') control.checked=copy.checked;
+          setValue(control,copy.value);
+          if (copy.matches('select')) closePanel(true);
+        });
+      }
+    }
+    panel.showPopover();
+    placePanel();
+    panel.querySelector('button:not(:disabled),input:not(:disabled),select:not(:disabled)')?.focus({preventScroll:true});
+  }
+
+  function stateAt(event) {
+    let marker=event.target.closest(selector);
+    if (!marker) return;
+    if ((event.type==='pointerdown' || event.type==='click'&&event.detail>0) && marker.ownerSVGElement) {
+      let shortest=Infinity;
+      for (const candidate of marker.ownerSVGElement.querySelectorAll(selector)) {
+        const state=existing.get(candidate.dataset.instrumentPart);
+        if (state?.marker!==candidate || candidate.classList.contains('instrument-part-hidden')) continue;
+        const area=candidate.querySelector('.rig-hit-area,.instrument-part-area');
+        const box=area?.getBoundingClientRect();
+        if (!box?.width || !box.height) continue;
+        const dx=event.clientX-(box.left+box.width/2);
+        const dy=event.clientY-(box.top+box.height/2);
+        const distance=dx*dx+dy*dy;
+        if (distance<shortest && (2*dx/box.width)**2+(2*dy/box.height)**2<=1) {
+          marker=candidate;
+          shortest=distance;
+        }
+      }
+    }
+    const state=existing.get(marker.dataset.instrumentPart);
+    return state?.marker===marker ? state : undefined;
+  }
+
+  function activate(event) {
+    const state=stateAt(event);
+    if (!state || state.group.nativeDrag || state.marker.classList.contains('instrument-part-hidden')) return;
+    const controls=activeControls(state);
+    const single=controls.length===1 ? controls[0] : undefined;
+    if (event.type==='keydown' && numberControl(single) && /^Arrow/.test(event.key)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!single.disabled) adjust(single,(Number(single.step)||1)*(['ArrowUp','ArrowRight'].includes(event.key)?1:-1));
+      return;
+    }
+    if (event.type==='keydown' && (event.repeat || ![' ','Enter'].includes(event.key))) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (performance.now()-lastDrag<240 || !controls.some(control=>!control.disabled)) return;
+    if (single?.matches('button')) {
+      closePanel();
+      single.click();
+      if (event.type==='keydown') restoreFocus=state;
+      schedule();
+    } else openPanel(state);
+  }
+
+  host.addEventListener('click',activate,true);
+  host.addEventListener('keydown',activate,true);
+  host.addEventListener('pointerdown',event=>{
+    const state=stateAt(event);
+    const controls=state && activeControls(state);
+    const control=controls?.length===1 ? controls[0] : undefined;
+    if (event.button!==0 || !numberControl(control) || state.group.nativeDrag || control.disabled || state.marker.classList.contains('instrument-part-hidden')) return;
+    event.stopImmediatePropagation();
+    drag={id:event.pointerId,control,x:event.clientX,y:event.clientY,initial:Number(control.value),moving:false};
+  },true);
+  host.addEventListener('pointermove',event=>{
+    if (drag?.id!==event.pointerId) return;
+    const dx=event.clientX-drag.x;
+    const dy=drag.y-event.clientY;
+    const distance=Math.abs(dx)>=Math.abs(dy) ? dx : dy;
+    if (!drag.moving && Math.abs(distance)<5) return;
+    if (!drag.moving) {
+      drag.moving=true;
+      host.setPointerCapture(event.pointerId);
+      closePanel();
+    }
+    const {control,initial}=drag;
+    const span=control.max!=='' && control.min!=='' ? Number(control.max)-Number(control.min) : NaN;
+    const increment=Number.isFinite(span) ? span/170 : (Number(control.step)||1)/3;
+    adjust(control,distance*increment,initial);
+  });
+  for (const action of ['pointerup','pointercancel','lostpointercapture']) host.addEventListener(action,event=>{
+    if (drag?.id!==event.pointerId) return;
+    if (drag.moving) lastDrag=performance.now();
+    drag=undefined;
+  });
+  document.addEventListener('pointerdown',event=>{
+    if (opened && !panel.contains(event.target) && !stateAt(event)) closePanel();
+  });
+  host.addEventListener('keydown',event=>{
+    if (event.key==='Escape' && opened) closePanel(true);
+  });
+  window.addEventListener('scroll',()=>{ if (opened) placePanel(); },{passive:true});
+  host.addEventListener('input',schedule);
+  host.addEventListener('change',schedule);
+  window.addEventListener('resize',schedule,{passive:true});
+  new MutationObserver(schedule).observe(host,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled','hidden','aria-pressed']});
+  sync();
+}
 </script>
 <script>(() => {
   'use strict';
@@ -2539,7 +2880,8 @@ function mountBench(chapter, bench) {
       `<circle data-m22-lamp cx="${at([-166,-24,23])[0]}" cy="${at([-166,-24,23])[1]}" r="3.8" fill="#ffbd64"/>`;
     const condenser = slider(-76,1)+cyl(-76,0,13,3,37,'mid')+disc(-81,0,53,17,'hi')+
       disc(-77,0,53,14,'mid')+disc(-74,0,53,12,'lo');
-    const holder = slider(15,-4)+screws(-3,-19,13)+screws(35,-19,13)+sample;
+    const holder = slider(15,-4)+screws(-3,-19,13)+screws(35,-19,13)+`<g data-m22-specimen>${sample}</g>`+
+      '<path data-m22-azimuth-mark fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>';
     const rails = slab(-31,-55,0,114,10,4)+slab(-31,-27,0,114,10,4);
     const mirror = `<g data-m22-mirror>${face([[-3,-16,67],[33,-16,38],[33,16,38],[-3,16,67]],'#577890',isoTone,.75)}${line([[-3,-17,66],[33,-17,37],[33,17,37]],'hi')}</g>`;
     const column = cyl(55,-47,11,7,102,'mid')+cyl(55,-47,9,13,4,'hi')+slab(14,-54,91,49,15,17,5,'mid');
@@ -2562,7 +2904,8 @@ function mountBench(chapter, bench) {
       slab(-188,-22,18,20,4,13,2,'lo')+disc(-127,0,44,15,'hi')+disc(-123,0,44,9,'lo');
     const stand = (x,r) => slider(x,0)+cyl(x,0,13,3,23,'mid')+disc(x-2,0,46,r,'hi')+disc(x+2,0,46,r-4,'mid');
     const drawer = slider(2,0)+cyl(2,0,13,4,22,'mid')+slab(-3,-25,31,10,50,35,4,'hi')+
-      face([[8,-15,40],[8,15,40],[8,15,59],[8,-15,59]],'#283b4a',isoTone)+line([[8,0,40],[8,0,59]],'hi');
+      face([[8,-15,40],[8,15,40],[8,15,59],[8,-15,59]],'#283b4a',isoTone)+
+      '<path data-m22-aperture stroke="#f0c28c" stroke-width="1.7" fill="none"/>';
     const camera = slider(141,0)+slab(118,-43,8,54,86,6,4,'lo')+
       slab(121,-35,14,45,70,4,4,'mid')+screws(125,-30,20)+screws(157,-30,20)+cyl(143,0,18,5,12,'mid')+
       slab(126,-27,30,32,54,31,4,'hi')+disc(120,0,46,12,'hi')+disc(116,0,46,8,'lo');
@@ -2597,8 +2940,7 @@ function mountBench(chapter, bench) {
       host.innerHTML = `<p class="hint">教学仿真：仪器外形及空气层厚度为示意；读数与右侧条纹由同一模型计算。</p>
         <div class="rig-tools"><label>实验方法 <select data-m22-mode><option value="newton">牛顿环 · 曲率半径</option><option value="wedge">劈尖 · 细丝直径</option><option value="diffract">衍射 · 狭缝／细丝／微粒</option><option value="surface">等厚干涉 · 面形检验</option></select></label></div>
         <p class="rig-readout" aria-live="polite" data-m22-status></p>
-        <div class="rig-tools"><button type="button" data-m22-align>点灯并调清条纹</button><button type="button" data-m22-centre>对准中心</button><label data-m22-order-wrap>选择暗环 <select data-m22-order>${newtonOrders.map(m=>`<option value="${m}">第 ${m} 环</option>`).join('')}</select></label>
-        <button type="button" data-m22-left>把竖丝对准左侧暗环</button><button type="button" data-m22-right>把竖丝对准右侧暗环</button>
+        <div class="rig-tools"><button type="button" data-m22-centre>读数台回零</button><label data-m22-order-wrap>选择暗环 <select data-m22-order>${newtonOrders.map(m=>`<option value="${m}">第 ${m} 环</option>`).join('')}</select></label>
         <label data-m22-spec-wrap hidden>衍射样品 <select data-m22-spec>${Object.entries(levels).map(([id,spec])=>`<option value="${id}">${spec.title}</option>`).join('')}</select></label>
         <label data-m22-shape-wrap hidden>待测样片 <select data-m22-shape><option value="flat">平整平面</option><option value="groove">平面有凹痕</option><option value="convex">微凸球面</option><option value="concave">微凹球面</option></select></label>
         <button type="button" data-m22-press hidden>轻压／释放中心</button><button type="button" data-m22-orient>转动物架 120°</button></div>
@@ -2731,6 +3073,19 @@ function mountBench(chapter, bench) {
         q('rays').setAttribute('opacity',state.powered?(isDiff()?String(state.polarization):'.86'):'0');
         const beam=q('mirror');
         if(beam){const [x,y]=at([15,0,52]);beam.setAttribute('transform',`rotate(${(state.mirror-45)*1.2} ${x} ${y})`);}
+        const sample=q('specimen');
+        if (sample) {
+          sample.setAttribute('transform',k.translateAlong(P,[state.mode==='wedge'?4*state.zone:0,0,state.pressed?-2:0]));
+          const angle=state.azimuth*2*Math.PI/3;
+          const pivot=at([15,-4,36.5]), edge=at([15+9*Math.cos(angle),-4+9*Math.sin(angle),36.5]);
+          const pointer=q('azimuth-mark');
+          pointer.setAttribute('d',state.mode==='newton'?k.pathOf([pivot,edge]):'');
+        }
+        const aperture=q('aperture');
+        if (aperture) {
+          const samplePaths={slit:[[8,0,40],[8,0,59]],wire:[[8,-1,41],[8,-1,58],[8,1,58],[8,1,41],[8,-1,41]],particle:Array.from({length:13},(_,i)=>[8,3*Math.cos(i*Math.PI/6),50+3*Math.sin(i*Math.PI/6)])};
+          aperture.setAttribute('d',k.pathOf(samplePaths[state.specimen].map(at)));
+        }
         const slide=q('slide')||q('camera');
         if(slide){
           const amount=isDiff()?state.position*1.3:state.mode==='wedge'?(state.position-wedgeL/2)*2.6:state.position*2.8;
@@ -2744,14 +3099,11 @@ function mountBench(chapter, bench) {
 
       function controls(){
         const n=state.mode==='newton',w=state.mode==='wedge',d=isDiff(),s=isSurface(),o=q('order');
-        q('left').hidden=q('right').hidden=q('record').hidden=q('slider-wrap').hidden=s;
+        q('record').hidden=q('slider-wrap').hidden=s;
         q('order-wrap').hidden=!n&&!d;
         q('spec-wrap').hidden=!d;
         q('shape-wrap').hidden=q('press').hidden=!s;
         q('orient').hidden=!n&&!w;
-        q('align').textContent=d?'开启激光并调光强':'点灯并调清条纹';
-        q('left').textContent=n?'把竖丝对准左侧暗环':w?'对准这组的起始暗纹':d?'移到左侧暗纹':'左侧';
-        q('right').textContent=n?'把竖丝对准右侧暗环':w?'移过 20 个间隔':d?'移到右侧暗纹':'右侧';
         q('orient').textContent=n?`转动物架 120°（${orientations[state.azimuth]}°）`:`移动到另一处（位置 ${state.zone+1}/3）`;
         if(d){
           o.innerHTML=[1,2,3].map(m=>`<option value="${m}">第 ${m} 级极小</option>`).join('');o.value=order();
@@ -2813,23 +3165,13 @@ function mountBench(chapter, bench) {
         state.position=clamp(+position,+q('scan').min,+q('scan').max);
         q('scan').value=state.position;render();
       }
-      function align(){
-        state.powered=true;state.focussed=true;state.mirror=45;state.polarization=.68;
-        controls();render();report(isDiff()?'光束已照亮样品。先找中心主亮纹，再找两侧暗纹。':'视野已清楚。可以把竖丝与同一条暗纹的位置对准。');
-      }
-      function guide(side){
-        if(!ready()){report('先开光源并把条纹调清楚。');return;}
-        if(!marks[state.mode])return;
-        setPosition(Math.round(marks[state.mode]()[side==='left'?0:1]*1000)/1000);
-        report('已转到目标条纹附近。观察十字丝位置，确认后再按“记录当前位置”。');
-      }
       function measure(){
         if(!ready()){report('先看清楚再读数。');return;}
         if(!marks[state.mode])return;
         const [left,right]=marks[state.mode]();
         const dl=Math.abs(state.position-left),dr=Math.abs(state.position-right);
         const tolerance=state.mode==='wedge'?.025:.045;
-        if(Math.min(dl,dr)>tolerance){report('十字丝还没对准所选暗纹；继续微调或使用上方导引。');return;}
+        if(Math.min(dl,dr)>tolerance){report('十字丝还没对准所选暗纹。沿测微鼓轮的方向微调，观察目镜里的条纹。');return;}
         scaleReading.reset('position');
         const side=dl<=dr?'left':'right', pos=Number(coord());
         if(state.mode==='newton'){
@@ -2861,16 +3203,21 @@ function mountBench(chapter, bench) {
       q('order').addEventListener('change',e=>{state.order=Number(e.target.value);report('');});
       q('spec').addEventListener('change',e=>{state.specimen=e.target.value;state.diffraction.clear();setPosition(0);controls();output();});
       q('shape').addEventListener('change',e=>{state.shape=e.target.value;state.pressed=false;render();output();});
-      q('align').addEventListener('click',align);
       q('centre').addEventListener('click',()=>setPosition(0));
-      q('left').addEventListener('click',()=>guide('left'));
-      q('right').addEventListener('click',()=>guide('right'));
       q('scan').addEventListener('input',e=>setPosition(e.target.value));
       q('record').addEventListener('click',measure);
       q('reset').addEventListener('click',()=>{const map=state.mode==='newton'?state.newton:state.mode==='wedge'?state.wedge:state.diffraction;map.clear();output();report('已清空本方法的记录。');});
       q('press').addEventListener('click',rotate);
       q('orient').addEventListener('click',rotate);
       switchMode('newton');
+      mountPartControls(host,[
+        {id:'m22-apparatus',label:'光学台装调方案',at:at([-114,55,3]),controls:['[data-m22-mode]']},
+        {id:'m22-position-dial',label:'拖动测微鼓轮',at:'m22-dial',controls:['[data-m22-scan]'],when:()=>!isSurface()},
+        {id:'m22-origin',label:'读数台零位',at:()=>isDiff()?at([120,-16,14]):at([85,19,11]),controls:['[data-m22-centre]'],when:()=>!isSurface()},
+        {id:'m22-stage-specimen',label:'待测样片和物架',at:'m22-stage',controls:['[data-m22-spec]','[data-m22-shape]','[data-m22-press]','[data-m22-orient]']},
+        {id:'m22-eyepiece-order',label:'目镜暗纹阶次',at:()=>compact?[narrowWidth/2,430]:[cx,89],controls:['[data-m22-order]'],when:()=>state.mode==='newton'||isDiff()},
+        {id:'m22-eyepiece-memory',label:'视野坐标记录',at:()=>compact?[narrowWidth/2+172,740]:[cx+105,286],controls:['[data-m22-record]','[data-m22-reset]'],when:()=>!isSurface()},
+      ]);
       if(typeof ResizeObserver==='function'){
         let previousWidth=sceneNode.clientWidth;
         const observer=new ResizeObserver(()=>{
@@ -2883,7 +3230,7 @@ function mountBench(chapter, bench) {
   });
 })();
 </script>
-<script>const experimentId = "22"; (function renderCourse(){
+<script>const experimentId = "22"; (function renderCourse(chapterName){
   const lesson=lessons.get(experimentId);
   const bench=benchRegistry.get(experimentId);
   if(!lesson||!bench)throw new Error('未找到实验数据');
@@ -2895,10 +3242,10 @@ function mountBench(chapter, bench) {
   article.id=key;
   article.className='lesson';
   article.setAttribute('aria-labelledby',`${key}-title`);
-  article.innerHTML=`<header class="hero"><p class="kicker">光学 · 实验 ${experimentId} · 教材 ${pages(lesson.pages)}</p><h1 id="${key}-title">${lesson.title}</h1><p class="lead">${lesson.summary}</p><p class="hint">页码按教材印刷页计。仪器画面和数值用于仿真练习。</p></header>
+  article.innerHTML=`<header class="hero"><p class="kicker">${chapterName} · 实验 ${experimentId} · 教材 ${pages(lesson.pages)}</p><h1 id="${key}-title">${lesson.title}</h1><p class="lead">${lesson.summary}</p><p class="hint">页码按教材印刷页计。仪器画面和数值用于仿真练习。</p></header>
     <nav class="parts" aria-label="本节目录"><a href="#${key}-rig">仿真实验台</a>${sections.map(section=>`<a href="#${section.id}">${section.title}</a>`).join('')}</nav>
     <section class="rig-lab" id="${key}-rig"><div class="rig-head"><h2>${bench.title}</h2><p>${bench.intro}</p><p><strong>第一次操作</strong>　${bench.task}</p></div>
-    <div class="rig-instrument"><div class="rig-bar"><strong>实验 ${experimentId} · 仪器台</strong><span>点图上的绿色标记，或用 Tab 找到部件，再按 Enter。</span></div><div class="iso rig-host"></div></div>
+    <div class="rig-instrument"><div class="rig-bar"><strong>实验 ${experimentId} · 仪器台</strong><span>在图上点按部件或拖动旋钮。也可用 Tab 选择后按 Enter 或方向键。</span></div><div class="iso rig-host"></div></div>
     <details class="rig-question"><summary>做完后，试着解释读数</summary><p>${bench.question.prompt}</p><div class="rig-choices"></div><p class="rig-feedback" aria-live="polite"></p></details></section>
     ${sections.map((section,n)=>`<section class="lesson-part" id="${section.id}"><div class="part-head"><h2>${section.title}</h2><span class="page-ref">${pages(section.pages)}</span>${n===0?`<a class="page-ref" href="#${key}-rig">前往仿真实验台 ↑</a>`:''}</div>${section.html}</section>`).join('')}`;
   root.append(article);
@@ -2912,7 +3259,7 @@ function mountBench(chapter, bench) {
     root.before(nav);
   }
   if(location.hash)requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());
-})();</script>
+})("光学");</script>
 <script id="physlab-lesson-guide">(function mountLessonGuide(groups, partSteps) {
   const article = document.querySelector('.unit-content > .lesson');
   const nav = article?.querySelector(':scope > nav.parts');
@@ -2964,7 +3311,11 @@ function mountBench(chapter, bench) {
   function resolveTarget(step) {
     if (!step.usesBench) return step.topic || step.section;
     if (step.target === 'rig') return lab;
-    return Array.from(lab.querySelectorAll(step.target)).find(element=>element.getClientRects().length) || lab;
+    const controls=Array.from(lab.querySelectorAll(step.target));
+    const parts=typeof rigPartFor==='function' ? controls.flatMap(control=>[
+      rigPartFor(control),...Array.from(control.querySelectorAll('[data-part-source]'),rigPartFor),
+    ]).filter(Boolean) : [];
+    return [...parts,...controls].find(element=>element.getClientRects().length) || lab;
   }
 
   nav.replaceChildren();
@@ -3153,6 +3504,6 @@ function mountBench(chapter, bench) {
   window.addEventListener('hashchange',followFragment);
   mark(steps[0]);
   followFragment();
-})([["调好读数显微镜",[["认清目镜、叉丝和测微螺杆","part:1","先在目镜内看清叉丝，再调显微镜到样品条纹清晰。认准测微螺杆、粗刻度和细刻度的读法。"],["开灯并把牛顿环调清楚","[data-m22-align]","选牛顿环后完成照明和对准，实物先调反射玻璃片的亮度，再调显微镜焦距。以暗纹中心作为每次对线的位置。"]]],["牛顿环逐侧量径并求曲率",[["找环心并从第 30 环起读","[data-m22-centre]","先找环心，实物扫到第 35 环附近后回到第 30 环，沿接下来测量的同一方向消去螺杆回程差。"],["沿同一方向取两侧同阶暗环","[data-m22-order]","从一侧依次读取 30、25、20、15、10、5 阶，越过中心再读另一侧同阶环。仿真可用左右定位练习，直径由两侧读数相减。"],["转 120° 重测并逐差求 R","[data-m22-orient]","转约 120° 再作一遍，两次转向得到三个方向。用同阶平均直径，取阶差为 15 的各对暗环计算曲率半径。"]]],["改装劈尖与衍射样品",[["劈尖跨 20 个条纹间隔读厚度","[data-m22-mode]","切换劈尖并重新对准。数清 20 个相邻条纹间隔，记下两端读数与从接触棱到垫片的长度，再换不同位置复测求厚度。"],["衍射法取单缝或细丝的同阶暗纹","[data-m22-mode]","切换衍射后重新对准，选单缝或细丝。按教材调整激光与两片偏振片的照明，从中央明纹向两侧找同阶极小，读其间距以求宽度。"],["换粒子样品按暗环判断尺寸","[data-m22-spec]","进入衍射模式后选粒子样品，从直条纹的量法换成读取同阶暗环的直径，按教材给出的圆形衍射关系换算粒径。"]]],["用等厚条纹判断面形",[["加压观察条纹移动，辨凸凹方向","[data-m22-mode]","进入平面检验，选择待检面并观察原有条纹。对比施压前后的条纹移动方向和弯曲变化，结合教材示意判断空气膜厚度变化与面形。"],["检查哪种测径读法消去零点偏差","quiz","给左右两次位置读数都加上同一个零点偏移，比较直接用一个位置和用两个读数的差。"]]]],[1,2,3,10]);</script>
+})([["调好读数显微镜",[["认清目镜、叉丝和测微螺杆","part:1","先在目镜内看清叉丝，再调显微镜到样品条纹清晰。认准测微螺杆、粗刻度和细刻度的读法。"],["开灯并把牛顿环调清楚","[data-rig-hit=\"m22-source\"]","选牛顿环后，依次点击钠灯开关、半反射玻璃片和显微镜调焦部件。在目镜中确认条纹清晰，再以暗纹中心作为每次对线的位置。"]]],["牛顿环逐侧量径并求曲率",[["找环心并从第 30 环起读","[data-m22-centre]","先找环心，实物扫到第 35 环附近后回到第 30 环，沿接下来测量的同一方向消去螺杆回程差。"],["沿同一方向取两侧同阶暗环","[data-m22-order]","从一侧依次读取 30、25、20、15、10、5 阶，越过中心再读另一侧同阶环。仿真可用左右定位练习，直径由两侧读数相减。"],["转 120° 重测并逐差求 R","[data-m22-orient]","转约 120° 再作一遍，两次转向得到三个方向。用同阶平均直径，取阶差为 15 的各对暗环计算曲率半径。"]]],["改装劈尖与衍射样品",[["劈尖跨 20 个条纹间隔读厚度","[data-m22-mode]","切换劈尖并重新对准。数清 20 个相邻条纹间隔，记下两端读数与从接触棱到垫片的长度，再换不同位置复测求厚度。"],["衍射法取单缝或细丝的同阶暗纹","[data-m22-mode]","切换衍射后重新对准，选单缝或细丝。按教材调整激光与两片偏振片的照明，从中央明纹向两侧找同阶极小，读其间距以求宽度。"],["换粒子样品按暗环判断尺寸","[data-m22-spec]","进入衍射模式后选粒子样品，从直条纹的量法换成读取同阶暗环的直径，按教材给出的圆形衍射关系换算粒径。"]]],["用等厚条纹判断面形",[["加压观察条纹移动，辨凸凹方向","[data-m22-mode]","进入平面检验，选择待检面并观察原有条纹。对比施压前后的条纹移动方向和弯曲变化，结合教材示意判断空气膜厚度变化与面形。"],["检查哪种测径读法消去零点偏差","quiz","给左右两次位置读数都加上同一个零点偏移，比较直接用一个位置和用两个读数的差。"]]]],[1,2,3,10]);</script>
 </body>
 </html>

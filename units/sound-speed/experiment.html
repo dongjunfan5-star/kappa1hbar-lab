@@ -1997,18 +1997,14 @@ body, .stage iframe, .failed { background-color: var(--lab-page); color: var(--l
   <div id="se-movement" hidden>
     <label class="form-label" for="se-position">接收器向外移动 ΔL <output id="se-position-value">0.000 mm</output></label>
     <input class="form-range" id="se-position" type="range" min="0" max="28.071" step="0.001" value="0">
-    <div class="viz-row">
-      <button type="button" class="btn" id="se-origin">起点</button>
-      <button type="button" class="btn" id="se-half">移至 λ/2</button>
-      <button type="button" class="btn" id="se-one">移至 λ</button>
-      <span class="text-small text-muted" id="se-frozen"></span>
-    </div>
+    <span class="text-small text-muted" id="se-frozen"></span>
   </div>
   <div id="se-pulse-control" hidden>
     <label class="form-label" for="se-length">传播距离 L <output id="se-length-value">100 mm</output></label>
     <input class="form-range" id="se-length" type="range" min="100" max="300" step="1" value="100">
   </div>
-  <svg class="se-scene" id="se-scene" role="img" aria-label="声速测量装置与示波器联动示意"></svg>
+  <p class="text-small text-muted">点击示波器的档位旋钮切换方法。扫频时拖动信号源旋钮，测距时拖动接收器。</p>
+  <svg class="se-scene" id="se-scene" role="group" aria-label="声速测量装置与示波器联动示意"></svg>
   <div class="viz-row" aria-live="polite" id="se-result"></div>
   <div class="text-small text-muted" id="se-status"></div>
 </div>
@@ -2021,7 +2017,10 @@ body, .stage iframe, .failed { background-color: var(--lab-page); color: var(--l
 #sound-experiment .se-scene .frame{fill:var(--background);stroke:var(--muted-foreground);stroke-width:1}
 #sound-experiment .se-scene .signal{stroke:var(--viz-series-1);stroke-width:2.4;fill:none}
 #sound-experiment .se-scene .reference{stroke:var(--viz-series-2);stroke-width:1.6;fill:none;stroke-dasharray:5 4}
+#sound-experiment .se-scene [data-part]{cursor:pointer;touch-action:none;outline:none}
+#sound-experiment .se-scene [data-part]:is(:hover,:focus-visible) .frame{fill:var(--viz-series-1);fill-opacity:.26;stroke:var(--viz-series-1)}
 #sound-experiment [hidden]{display:none}
+#sound-experiment > :is(.viz-controls,#se-frequency,#se-movement,#se-pulse-control){display:none}
 </style>
 <script src="../../assets/measurement-noise.js"></script>
 <script>
@@ -2030,7 +2029,7 @@ body, .stage iframe, .failed { background-color: var(--lab-page); color: var(--l
   const scene=$('#se-scene'), mode=$('#se-mode'), freq=$('#se-freq'), position=$('#se-position'), length=$('#se-length');
   const speed=343.4;
   const noise=PhysLabNoise.createSampler();
-  let s={mode:'tune',freq:35,position:0,length:100}, frame=0, drawn=null;
+  let s={mode:'tune',freq:35,position:0,length:100}, frame=0, drawn=null, drag=null;
   const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
   function apply(v){if(!v||v.kind!=='sound-experiment')return; if(['tune','amplitude','phase','pulse'].includes(v.mode))s.mode=v.mode; for(const k of ['freq','position','length'])if(Number.isFinite(v[k]))s[k]=v[k];s.freq=clamp(s.freq,35,38);s.position=clamp(s.position,0,3*speed/s.freq);s.length=clamp(s.length,100,300);}
   function save(){window.openai?.setWidgetState?.({modelContent:{kind:'sound-experiment',...s},privateContent:null})?.catch(()=>{});}
@@ -2058,7 +2057,11 @@ body, .stage iframe, .failed { background-color: var(--lab-page); color: var(--l
     a+=text(0,18,v.mode==='pulse'?'脉冲源 → S₁':'正弦源 → S₁');a+=text(w-5,18,'S₂ → 示波器','end');
     a+=line(sx,38,sx,62)+line(rx,38,rx,62);
     a+=`<rect x="${sx-19}" y="65" width="30" height="55" rx="3" class="frame"/><rect x="${sx+11}" y="59" width="9" height="67" class="frame"/>`;
-    a+=`<rect x="${rx+9}" y="65" width="30" height="55" rx="3" class="frame"/><rect x="${rx}" y="59" width="9" height="67" class="frame"/>`;
+    const receiver=`<rect x="${rx+9}" y="65" width="30" height="55" rx="3" class="frame"/><rect x="${rx}" y="59" width="9" height="67" class="frame"/>`;
+    a+=v.mode==='tune'?receiver:`<g data-part="receiver" tabindex="0" role="slider" aria-label="${v.mode==='pulse'?'传播距离':'接收器位置'}" aria-valuemin="${v.mode==='pulse'?100:0}" aria-valuemax="${v.mode==='pulse'?300:(3*lambda).toFixed(3)}" aria-valuenow="${v.mode==='pulse'?v.length.toFixed(0):v.position.toFixed(3)}">${receiver}</g>`;
+    const angleFreq=1.4*(v.freq-36.5);
+    if(v.mode==='tune')a+=`<g data-part="frequency" tabindex="0" role="slider" aria-label="信号发生器频率" aria-valuemin="35" aria-valuemax="38" aria-valuenow="${v.freq.toFixed(2)}"><circle cx="${sx-3}" cy="126" r="11" class="frame"/><path d="M${sx-3} 126L${sx-3+8*Math.sin(angleFreq)} ${126-8*Math.cos(angleFreq)}" class="signal"/></g>`;
+    if(v.mode==='pulse')a+=`<path d="M${sx+20} 90H${rx}" stroke="var(--viz-series-1)" stroke-opacity=".55" stroke-width="8"/>`;
     const gap=rx-sx-20;
     for(let j=1;j<=5;j++){const xx=sx+20+gap*j/6; a+=`<path d="M${xx},75 Q${xx+13},92 ${xx},109" class="signal" opacity="${.32+j*.1}"/>`;}
     a+=text(sx-3,151,'S₁ 发射','middle');a+=text(rx+12,151,'S₂ 接收','middle');
@@ -2066,6 +2069,7 @@ body, .stage iframe, .failed { background-color: var(--lab-page); color: var(--l
     a+=text(w/2,194,v.mode==='tune'?'间距固定 · 端面平行正对':v.mode==='pulse'?`L = ${(reading?.length??v.length).toFixed(2)} mm`:`ΔL = ${(reading?.position??v.position).toFixed(3)} mm`,'middle');
     const left=43,right=w-20,top=240,bottom=403,mid=(top+bottom)/2,pw=right-left;
     a+=text(0,224,v.mode==='phase'?'示波器 X-Y：X 发射参考，Y 接收':v.mode==='pulse'?'示波器：脉冲到达时间':'示波器：接收电压随时间变化');
+    a+=`<g data-part="mode" tabindex="0" role="button" aria-label="示波器档位旋钮，点击切换"><circle cx="${right-3}" cy="211" r="12" class="frame"/><path d="M${right-3} 211l${[0,6,6,0][mode.selectedIndex]} ${[-8,-5,5,8][mode.selectedIndex]}" class="signal"/></g>`;
     for(let i=0;i<=4;i++)a+=line(left+pw*i/4,top,left+pw*i/4,bottom);
     for(let i=0;i<=4;i++)a+=line(left,top+(bottom-top)*i/4,right,top+(bottom-top)*i/4);
     if(v.mode==='phase'){
@@ -2087,7 +2091,9 @@ body, .stage iframe, .failed { background-color: var(--lab-page); color: var(--l
       for(let i=0;i<=4;i++)a+=text(left+pw*i/4,425,String(i*20),i===4?'end':i===0?'start':'middle','minor');
       a+=text(right,443,'时间 / μs','end','minor');
     }
+    const focused=scene.contains(document.activeElement)?document.activeElement.dataset.part:null;
     scene.innerHTML=a;
+    if(focused)scene.querySelector(`[data-part="${focused}"]`)?.focus({preventScroll:true});
     drawn={...v};
   }
   function render(animate=false){
@@ -2120,7 +2126,34 @@ body, .stage iframe, .failed { background-color: var(--lab-page); color: var(--l
   freq.addEventListener('input',()=>{s.freq=+freq.value;s.position=clamp(s.position,0,3*speed/s.freq);render(true);});freq.addEventListener('change',save);
   position.addEventListener('input',()=>{s.position=+position.value;render(true);});position.addEventListener('change',save);
   length.addEventListener('input',()=>{s.length=+length.value;render(true);});length.addEventListener('change',save);
-  for(const [id,r] of [['#se-origin',0],['#se-half',.5],['#se-one',1]])$(id).addEventListener('click',()=>{s.position=r*speed/s.freq;render(true);save();});
+  function switchMode() { mode.selectedIndex=(mode.selectedIndex+1)%mode.options.length;mode.dispatchEvent(new Event('change')); }
+  function setPart(part,delta,initial=s){
+    if(part==='frequency') {s.freq=clamp(Math.round((initial.freq+delta)*100)/100,35,38);s.position=clamp(s.position,0,3*speed/s.freq);}
+    else if(s.mode==='pulse')s.length=clamp(Math.round(initial.length+delta),100,300);
+    else s.position=clamp(Math.round((initial.position+delta)*1000)/1000,0,3*speed/s.freq);
+    render();
+  }
+  scene.addEventListener('click',event=>{if(event.target.closest('[data-part="mode"]'))switchMode();});
+  scene.addEventListener('keydown',event=>{
+    const part=event.target.closest('[data-part]')?.dataset.part;
+    if(part==='mode'&&['Enter',' '].includes(event.key)){event.preventDefault();switchMode();return;}
+    if(part&&!['Enter',' '].includes(event.key)&&event.key.startsWith('Arrow')){
+      event.preventDefault();const sign=['ArrowUp','ArrowRight'].includes(event.key)?1:-1;
+      setPart(part,sign*(part==='frequency'?.01:s.mode==='pulse'?1:.01)*(event.shiftKey?10:1));save();
+    }
+  });
+  scene.addEventListener('pointerdown',event=>{
+    const part=event.target.closest('[data-part]')?.dataset.part;
+    if(!part||part==='mode'||event.button!==0)return;
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY,part,state:{...s}};scene.setPointerCapture(event.pointerId);
+  });
+  scene.addEventListener('pointermove',event=>{
+    if(drag?.id!==event.pointerId)return;
+    const dx=event.clientX-drag.x,dy=drag.y-event.clientY;
+    const travel=Math.max(60,scene.getBoundingClientRect().width*.3);
+    setPart(drag.part,drag.part==='frequency'?(Math.abs(dx)>Math.abs(dy)?dx:dy)*.022:dx/travel*(s.mode==='pulse'?200:3*speed/s.freq),drag.state);
+  });
+  for(const eventName of ['pointerup','pointercancel'])scene.addEventListener(eventName,()=>{if(drag){drag=null;save();}});
   apply(window.openai?.widgetState?.modelContent);render();
   new ResizeObserver(()=>draw(s,measure(s))).observe(root);
   window.addEventListener('openai:set_globals',e=>{if(e.detail?.globals?.widgetState){apply(e.detail.globals.widgetState.modelContent);render();}});

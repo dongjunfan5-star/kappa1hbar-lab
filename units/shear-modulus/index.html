@@ -135,6 +135,52 @@ SOFTWARE.
 .iso-swatch-crease{stroke:var(--anatomy-lo)!important}
 @media (max-width:560px){.iso-plate{padding:48px 12px 70px}.iso-plate-corner[data-corner="hint"]{bottom:18px}}
 @media (prefers-reduced-motion:reduce){.iso-line[data-flow],.iso-dots circle[data-pulse]{animation:none}}
+
+[data-part-source] { display: none !important; }
+.rig-tools:not(:has(> :not([data-part-source],[hidden]))) { display: none; }
+[data-instrument-part] { cursor: pointer; touch-action: manipulation; outline: none; }
+[data-instrument-part].instrument-part-drag { cursor: ew-resize; touch-action: none; }
+[data-instrument-part].instrument-part-hidden { display: none; }
+.instrument-part-area { fill: transparent; pointer-events: all; }
+.instrument-part-dot {
+  fill: var(--lab-signal, var(--accent, #a9efce));
+  fill-opacity: .8;
+  stroke: var(--anatomy-card, var(--lab-ink, #10232a));
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+[data-instrument-part]:is(:hover,:focus-visible) :is(.rig-hit-area,.instrument-part-area) {
+  fill: var(--lab-signal, var(--accent, #a9efce));
+  fill-opacity: .22;
+  stroke: var(--lab-signal, var(--accent, #a9efce));
+  stroke-opacity: .76;
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+.instrument-part-engaged :is(.rig-hit-marker,.instrument-part-dot) { fill-opacity: 1; stroke-width: 2; }
+.instrument-controls:popover-open {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  width: min(18rem, calc(100vw - 16px));
+  max-height: min(23rem, calc(100dvh - 16px));
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--lab-control-line, #60737f);
+  border-radius: 8px;
+  background: var(--lab-panel, Canvas);
+  color: var(--lab-ink, CanvasText);
+  box-shadow: 0 6px 22px #07101644;
+}
+.instrument-controls > strong { font-size: .92rem; }
+.instrument-controls label { display: grid; gap: 4px; font-size: .87rem; }
+.instrument-controls :is(input, select, button) { width: 100%; min-width: 0; min-height: 38px; font-size: .94rem; }
+@media (max-width: 600px) {
+  .instrument-controls :is(input,select,button) { min-height: 44px; }
+}
 </style>
   <style>
     :root {
@@ -2440,6 +2486,301 @@ function mountBench(chapter, bench) {
     choices.append(button);
   }
 }
+
+const instrumentParts = new WeakMap();
+
+function rigPartFor(control) {
+  return instrumentParts.get(control) || (control.matches('label') ? instrumentParts.get(control.control) : undefined);
+}
+
+function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
+  const svgNamespace = 'http://www.w3.org/2000/svg';
+  const selector = '[data-instrument-part]';
+  const panel = document.createElement('div');
+  panel.className = 'instrument-controls';
+  panel.setAttribute('popover','manual');
+  host.append(panel);
+
+  const states = groups.map(group=>({group, controls:[], marker:null, svg:null}));
+  const existing = new Map(states.map(state=>[state.group.id,state]));
+  let opened;
+  let drag;
+  let restoreFocus;
+  let lastDrag = -Infinity;
+  let scheduled = false;
+
+  function numberControl(control) {
+    return control?.matches('input[type="range"], input[type="number"]');
+  }
+
+  function labelOf(control) {
+    const label = control.labels?.[0]?.cloneNode(true);
+    label?.querySelectorAll('input,select,button,output').forEach(node=>node.remove());
+    return control.getAttribute('aria-label') || label?.textContent.trim() || control.title || control.textContent.trim();
+  }
+
+  function visible(control) {
+    return !control.closest('[hidden]');
+  }
+
+  function activeControls(state) {
+    return state.controls.filter(visible);
+  }
+
+  function drawing() {
+    const figure=host.querySelector(scene);
+    return figure?.matches('svg') ? figure : figure?.querySelector('svg');
+  }
+
+  function makeMarker(svg, state) {
+    const {at, id, label} = state.group;
+    if (typeof at==='string') {
+      return Array.from(svg.querySelectorAll('[data-rig-hit]')).find(element=>element.dataset.rigHit===at);
+    }
+    if (state.svg===svg && svg.contains(state.marker)) return state.marker;
+    const marker=document.createElementNS(svgNamespace,'g');
+    marker.setAttribute('tabindex','0');
+    marker.setAttribute('role','button');
+    marker.setAttribute('aria-label',label);
+    marker.dataset.instrumentPart=id;
+    const title=document.createElementNS(svgNamespace,'title');
+    title.textContent=label;
+    for (const [name,radius] of [['instrument-part-area',22],['instrument-part-dot',7]]) {
+      const ring=document.createElementNS(svgNamespace,'circle');
+      ring.setAttribute('class',name);
+      ring.setAttribute('r',radius);
+      marker.append(ring);
+    }
+    marker.prepend(title);
+    svg.append(marker);
+    return marker;
+  }
+
+  function sync() {
+    scheduled=false;
+    const svg=drawing();
+    if (!svg) return;
+    for (const state of states) {
+      const {group} = state;
+      state.controls=Array.from(host.querySelectorAll(group.controls.join(',')));
+      for (const control of state.controls) {
+        control.dataset.partSource='';
+        if (control.labels) for (const label of control.labels) label.dataset.partSource='';
+      }
+      const marker=makeMarker(svg,state);
+      state.marker=marker;
+      state.svg=svg;
+      if (!marker) continue;
+      marker.dataset.instrumentPart=group.id;
+      if (typeof group.at!=='string') {
+        const point=typeof group.at==='function' ? group.at(svg) : group.at;
+        marker.setAttribute('transform',`translate(${point.join(' ')})`);
+        const bounds=svg.getBoundingClientRect();
+        if (bounds.width>0) {
+          const radius=Math.min(42,Math.max(22,14*svg.viewBox.baseVal.width/bounds.width));
+          marker.querySelector('.instrument-part-area').setAttribute('r',radius);
+        }
+      }
+      const controls=activeControls(state);
+      const available=controls.length>0 && (!group.when || group.when());
+      marker.classList.toggle('instrument-part-hidden',!available);
+      const single=controls.length===1 ? controls[0] : undefined;
+      marker.classList.toggle('instrument-part-drag',numberControl(single));
+      marker.classList.toggle('instrument-part-engaged',single?.getAttribute('aria-pressed')==='true' || single?.checked===true);
+      marker.setAttribute('aria-label',group.label);
+      marker.setAttribute('aria-disabled',String(!available || controls.every(control=>control.disabled)));
+      if (single && numberControl(single)) {
+        marker.setAttribute('aria-description',`${labelOf(single)} ${single.value}。拖动或用方向键调节，按 Enter 可精确输入。`);
+      } else {
+        marker.removeAttribute('aria-description');
+      }
+      for (const control of state.controls) instrumentParts.set(control,marker);
+    }
+    if (opened) {
+      if (!opened.marker?.isConnected || opened.marker.classList.contains('instrument-part-hidden')) closePanel();
+      else placePanel();
+    }
+    if (restoreFocus) {
+      restoreFocus.marker?.focus({preventScroll:true});
+      restoreFocus=undefined;
+    }
+  }
+
+  function schedule() {
+    if (!scheduled) {
+      scheduled=true;
+      requestAnimationFrame(sync);
+    }
+  }
+
+  function setValue(control, value) {
+    control.value=value;
+    control.dispatchEvent(new Event('input',{bubbles:true}));
+    control.dispatchEvent(new Event('change',{bubbles:true}));
+    schedule();
+  }
+
+  function adjust(control, change, initial = Number(control.value)) {
+    const minimum=control.min==='' ? -Infinity : Number(control.min);
+    const maximum=control.max==='' ? Infinity : Number(control.max);
+    const step=Number(control.step) || 1;
+    const origin=Number.isFinite(minimum) ? minimum : 0;
+    const value=origin + Math.round((initial + change - origin)/step)*step;
+    setValue(control, Number(Math.max(minimum,Math.min(maximum,value)).toPrecision(11)));
+  }
+
+  function placePanel() {
+    const box=opened.marker.getBoundingClientRect();
+    const width=panel.offsetWidth;
+    const height=panel.offsetHeight;
+    const left=Math.max(8,Math.min(innerWidth-width-8,box.left+box.width/2-width/2));
+    const above=box.top-height-8;
+    const top=above>8 ? above : Math.max(8,Math.min(innerHeight-height-8,box.bottom+8));
+    panel.style.left=`${left}px`;
+    panel.style.top=`${top}px`;
+  }
+
+  function closePanel(returnFocus=false) {
+    if (!opened) return;
+    const previous=opened;
+    opened=undefined;
+    panel.hidePopover();
+    if (returnFocus) previous.marker?.focus({preventScroll:true});
+  }
+
+  function openPanel(state) {
+    if (opened===state) return closePanel(true);
+    closePanel();
+    opened=state;
+    const heading=document.createElement('strong');
+    heading.textContent=state.group.label;
+    panel.setAttribute('aria-label',state.group.label);
+    panel.replaceChildren(heading);
+    for (const control of activeControls(state)) {
+      const name=labelOf(control) || state.group.label;
+      const copy=control.cloneNode(true);
+      for (const attribute of Array.from(copy.attributes)) {
+        if (/^(?:data-|on|id$|class$|style$|name$|form$)/.test(attribute.name)) copy.removeAttribute(attribute.name);
+      }
+      copy.value=control.value;
+      if ('checked' in copy) copy.checked=control.checked;
+      copy.disabled=control.disabled;
+      if (copy.matches('button')) {
+        copy.type='button';
+        copy.addEventListener('click',()=>{
+          if (visible(control) && !control.disabled) control.click();
+          closePanel(true);
+          schedule();
+        });
+        panel.append(copy);
+      } else {
+        const label=document.createElement('label');
+        label.append(name,copy);
+        panel.append(label);
+        copy.addEventListener('input',()=>{
+          if (!visible(control) || control.disabled) return;
+          if (copy.type==='checkbox' || copy.type==='radio') control.checked=copy.checked;
+          setValue(control,copy.value);
+          if (copy.matches('select')) closePanel(true);
+        });
+      }
+    }
+    panel.showPopover();
+    placePanel();
+    panel.querySelector('button:not(:disabled),input:not(:disabled),select:not(:disabled)')?.focus({preventScroll:true});
+  }
+
+  function stateAt(event) {
+    let marker=event.target.closest(selector);
+    if (!marker) return;
+    if ((event.type==='pointerdown' || event.type==='click'&&event.detail>0) && marker.ownerSVGElement) {
+      let shortest=Infinity;
+      for (const candidate of marker.ownerSVGElement.querySelectorAll(selector)) {
+        const state=existing.get(candidate.dataset.instrumentPart);
+        if (state?.marker!==candidate || candidate.classList.contains('instrument-part-hidden')) continue;
+        const area=candidate.querySelector('.rig-hit-area,.instrument-part-area');
+        const box=area?.getBoundingClientRect();
+        if (!box?.width || !box.height) continue;
+        const dx=event.clientX-(box.left+box.width/2);
+        const dy=event.clientY-(box.top+box.height/2);
+        const distance=dx*dx+dy*dy;
+        if (distance<shortest && (2*dx/box.width)**2+(2*dy/box.height)**2<=1) {
+          marker=candidate;
+          shortest=distance;
+        }
+      }
+    }
+    const state=existing.get(marker.dataset.instrumentPart);
+    return state?.marker===marker ? state : undefined;
+  }
+
+  function activate(event) {
+    const state=stateAt(event);
+    if (!state || state.group.nativeDrag || state.marker.classList.contains('instrument-part-hidden')) return;
+    const controls=activeControls(state);
+    const single=controls.length===1 ? controls[0] : undefined;
+    if (event.type==='keydown' && numberControl(single) && /^Arrow/.test(event.key)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!single.disabled) adjust(single,(Number(single.step)||1)*(['ArrowUp','ArrowRight'].includes(event.key)?1:-1));
+      return;
+    }
+    if (event.type==='keydown' && (event.repeat || ![' ','Enter'].includes(event.key))) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (performance.now()-lastDrag<240 || !controls.some(control=>!control.disabled)) return;
+    if (single?.matches('button')) {
+      closePanel();
+      single.click();
+      if (event.type==='keydown') restoreFocus=state;
+      schedule();
+    } else openPanel(state);
+  }
+
+  host.addEventListener('click',activate,true);
+  host.addEventListener('keydown',activate,true);
+  host.addEventListener('pointerdown',event=>{
+    const state=stateAt(event);
+    const controls=state && activeControls(state);
+    const control=controls?.length===1 ? controls[0] : undefined;
+    if (event.button!==0 || !numberControl(control) || state.group.nativeDrag || control.disabled || state.marker.classList.contains('instrument-part-hidden')) return;
+    event.stopImmediatePropagation();
+    drag={id:event.pointerId,control,x:event.clientX,y:event.clientY,initial:Number(control.value),moving:false};
+  },true);
+  host.addEventListener('pointermove',event=>{
+    if (drag?.id!==event.pointerId) return;
+    const dx=event.clientX-drag.x;
+    const dy=drag.y-event.clientY;
+    const distance=Math.abs(dx)>=Math.abs(dy) ? dx : dy;
+    if (!drag.moving && Math.abs(distance)<5) return;
+    if (!drag.moving) {
+      drag.moving=true;
+      host.setPointerCapture(event.pointerId);
+      closePanel();
+    }
+    const {control,initial}=drag;
+    const span=control.max!=='' && control.min!=='' ? Number(control.max)-Number(control.min) : NaN;
+    const increment=Number.isFinite(span) ? span/170 : (Number(control.step)||1)/3;
+    adjust(control,distance*increment,initial);
+  });
+  for (const action of ['pointerup','pointercancel','lostpointercapture']) host.addEventListener(action,event=>{
+    if (drag?.id!==event.pointerId) return;
+    if (drag.moving) lastDrag=performance.now();
+    drag=undefined;
+  });
+  document.addEventListener('pointerdown',event=>{
+    if (opened && !panel.contains(event.target) && !stateAt(event)) closePanel();
+  });
+  host.addEventListener('keydown',event=>{
+    if (event.key==='Escape' && opened) closePanel(true);
+  });
+  window.addEventListener('scroll',()=>{ if (opened) placePanel(); },{passive:true});
+  host.addEventListener('input',schedule);
+  host.addEventListener('change',schedule);
+  window.addEventListener('resize',schedule,{passive:true});
+  new MutationObserver(schedule).observe(host,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled','hidden','aria-pressed']});
+  sync();
+}
 </script>
 <script>
 (function () {
@@ -2825,7 +3166,7 @@ function mountBench(chapter, bench) {
         screenHit(k,P,svgHit,'b3-add','备用砝码：加一块 0.50 kg 砝码',[137,36,19])+
         screenHit(k,P,svgHit,'b3-remove','砝码盘：卸一块 0.50 kg 砝码',[-50,10,23])+
         screenHit(k,P,svgHit,'b3-read','望远镜目镜：观察并记录标尺读数',[97,19,103]);
-      const figure=k.figureSvg({width:W,height:H,label:'光杠杆拉伸仪。左侧金属丝固定在双柱顶梁，下端带砝码盘；平台上的三足镜架与右侧望远镜标尺构成读数装置。点仪器上的圆点操作。',body:[`<path data-b-wire class="iso-line" data-tone="hi" d="${wire}"/>`,fixed,rack,`<g data-b-load>${moving}</g>`,feetLever,`<g data-b-lever>${leverShape(0)}</g>`,hits]});
+      const figure=k.figureSvg({width:W,height:H,label:'光杠杆拉伸仪。左侧金属丝固定在双柱顶梁，下端带砝码盘；平台上的三足镜架与右侧望远镜标尺构成读数装置。点仪器上的圆点操作。',body:[`<path data-b-wire class="iso-line" data-tone="hi" d="${wire}"/>`,fixed,rack,`<g data-b-load>${moving}</g>`,`<g data-b-mirror-assembly>${feetLever}<g data-b-lever>${leverShape(0)}</g></g>`,`<path data-b-optical-path fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-dasharray="4 3"/>`,hits]});
       host.innerHTML=styles+`<div class="rig-scene"><div class="b-bar"><span>Fig 3 · 光杠杆拉伸仪</span><span>点击仪器圆点操作</span></div>${figure}<div class="b-bar b-tags"><span class="b-tag" data-b-level>① 调平</span><span class="b-tag" data-b-mirror>② 三足接触</span><span class="b-tag" data-b-focus>③ 调焦</span></div></div>
         <p class="rig-readout b-readings" data-b-readout></p><p class="b-note" data-b-note aria-live="polite">先点底脚，把水平泡调到两条刻线之间。</p>
         <div class="rig-tools"><button type="button" data-b-action="level">底脚调平</button><button type="button" data-b-action="mirror">安放三足镜架</button><button type="button" data-b-action="focus">望远镜调焦</button><button type="button" data-b-action="add">加 0.50 kg</button><button type="button" data-b-action="remove">卸 0.50 kg</button><button type="button" data-b-action="read">目镜观察 / 记录</button></div>
@@ -2851,6 +3192,10 @@ function mountBench(chapter, bench) {
         wireEl.setAttribute('d',k.rise([-50,10],92+z,207,P));
         // Only the tilted lever changes shape; all static solids were built once.
         lever.innerHTML=leverShape(Math.atan2(-z,19));
+        host.querySelector('[data-b-mirror-assembly]').setAttribute('transform',k.translateAlong(P,st.mirror?[0,0,0]:[0,0,8]));
+        const sight=host.querySelector('[data-b-optical-path]');
+        sight.setAttribute('d',st.mirror?k.pathOf([[119,-24.9,85+z*5],[-69,10,106],[23,19,103]].map(pt=>k.iso(pt,P))):'');
+        sight.setAttribute('opacity',st.focus?'.9':'.32');
         readout.textContent=`净加质量 ${st.mass.toFixed(2)} kg · 拉力 ${p.force.toFixed(2)} N · ${st.busy?'等待稳定':`标尺变化 ${(observe(p.reading)-(initial()??m.r0)).toFixed(2)} mm`}`;
         for(let i=0;i<6;i++) {
           host.querySelector(`[data-b-weight="${i}"]`).style.display=i<st.massIndex?'':'none';
@@ -2883,8 +3228,8 @@ function mountBench(chapter, bench) {
       }
       const actions={
         level(){if(st.busy)return;st.level=true;const bubble=host.querySelector('[data-b-bubble]');timeline(400,p=>{bubble.setAttribute('cx',bubbleStart[0]+(bubbleEnd[0]-bubbleStart[0])*ease(p));bubble.setAttribute('cy',bubbleStart[1]+(bubbleEnd[1]-bubbleStart[1])*ease(p));});host.querySelector('[data-b-level]').dataset.ready='true';announce(host,'平台已调平。底脚改变平台姿态，不改变材料的杨氏模量。下一步点三足镜架。');},
-        mirror(){if(!st.level)return announce(host,'先调平平台，再安放光杠杆，避免支脚接触不稳。');st.mirror=true;host.querySelector('[data-b-mirror]').dataset.ready='true';announce(host,'两刀口作为转轴，后支脚接触管制器。管制器下降时，镜面会微转。下一步点望远镜调焦轮。');},
-        focus(){if(!prepare())return;st.focus=true;host.querySelector('[data-b-focus]').dataset.ready='true';updateScope();announce(host,'模拟已完成十字丝与标尺像的调焦。真实操作还需移动眼睛检查视差；现在点目镜记录初读数。');},
+        mirror(){if(!st.level)return announce(host,'先调平平台，再安放光杠杆，避免支脚接触不稳。');st.mirror=true;host.querySelector('[data-b-mirror]').dataset.ready='true';draw();announce(host,'两刀口作为转轴，后支脚接触管制器。管制器下降时，镜面会微转。下一步点望远镜调焦轮。');},
+        focus(){if(!prepare())return;st.focus=true;host.querySelector('[data-b-focus]').dataset.ready='true';draw();announce(host,'模拟已完成十字丝与标尺像的调焦。真实操作还需移动眼睛检查视差；现在点目镜记录初读数。');},
         add(){change(1);},remove(){change(-1);},
         read(){st.view=true;host.querySelector('[data-b-view]').hidden=false;updateScope();if(!prepare())return;if(!st.focus)return announce(host,'标尺像仍模糊。先点调焦轮，不把模糊位置当有效读数。');if(st.busy)return announce(host,'读数仍在变化。等稳定后再次点目镜。');const p=physics(st.mass);if(!st.baseline){st.baseline=true;st.direction='初始';}const existing=st.records.find(r=>r.acquisition===acquisition);
           const observed=existing?.reading??observe(p.reading);
@@ -2893,6 +3238,14 @@ function mountBench(chapter, bench) {
       };
       host.dataset.figureParts=String(art.count()-6); // Six weights each have a stored and a loaded SVG pose.
       bindHits(host,{'b3-level':actions.level,'b3-mirror':actions.mirror,'b3-focus':actions.focus,'b3-add':actions.add,'b3-remove':actions.remove,'b3-read':actions.read});bindButtons(host,actions);draw();
+      mountPartControls(host,[
+        {id:'tensile-level',label:'拉伸仪调平脚',at:'b3-level',controls:['[data-b-action="level"]']},
+        {id:'tensile-mirror',label:'三足光杠杆镜架',at:'b3-mirror',controls:['[data-b-action="mirror"]']},
+        {id:'tensile-focus',label:'望远镜调焦轮',at:'b3-focus',controls:['[data-b-action="focus"]']},
+        {id:'tensile-load',label:'备用砝码架',at:'b3-add',controls:['[data-b-action="add"]']},
+        {id:'tensile-unload',label:'拉伸仪砝码盘',at:'b3-remove',controls:['[data-b-action="remove"]']},
+        {id:'tensile-observe',label:'望远镜目镜',at:'b3-read',controls:['[data-b-action="read"]']},
+      ]);
       host.dataset.model='E=FL/(S*dL); r-r0=2D*dL/l';
     }
   });
@@ -2953,13 +3306,15 @@ function mountBench(chapter, bench) {
       fixed+=D([[114,14,14.1],[161,14,14.1],[114,46,14.1],[161,46,14.1]],.6);
       fixed+=cyl(122,42,3.5,14,2,'mid')+cyl(137,42,3.5,14,2,'hi')+cyl(152,42,3.5,14,2,'mid');
       fixed+=k.faceTextSvg(k.topMatrix([138,26],14.9,P,'x'),'0.000 s',{size:4.5,tone:'hi',anchor:'middle'}).replace('<text','<text data-b4-clock');
+      const [timerX,timerY]=k.iso([153,21,15],P);
+      fixed+=`<circle data-b4-clock-led cx="${timerX}" cy="${timerY}" r="2.6" stroke="var(--anatomy-hi)" stroke-width=".7"/>`;
       const indexPath=angle=>{
         const a=angle;
         const at=r=>[27+r*Math.cos(a),-34+r*Math.sin(a)];
         return st.ring?k.lineOnTop(at(7),at(18.5),57.2,P)+k.lineOnTop(at(19.2),at(31),63.2,P):k.lineOnTop(at(7),at(32),57.2,P);
       };
       const hits=screenHit(k,P,svgHit,'b4-level','底脚：调平，让钢丝竖直',[-96,52,0])+
-        screenHit(k,P,svgHit,'b4-ring','质量环：静止时同轴装上或取下',[-37,27,10],24)+
+        screenHit(k,P,svgHit,'b4-ring','质量环：静止时同轴装上或取下',[-64,26,10],20)+
         screenHit(k,P,svgHit,'b4-disk','圆盘：扭转后释放',[27,-34,60],28)+
         screenHit(k,P,svgHit,'b4-timer','秒表：预备计满 20 个完整周期',[137,28,15],26);
       const figure=k.figureSvg({width:W,height:H,label:'竖直扭摆仪。钢丝上端夹在横梁下，下端悬挂圆盘。备用质量环位于底座，右侧有计时器。图上可点击调平、装环、扭盘、预备计时。',body:[fixed,`<g data-b4-parked>${parkedRing}</g>`,disk,diskFace,`<g data-b4-mounted style="display:none">${mountedRing}</g>`,`<path data-b4-index class="iso-line" data-tone="lit" data-free="start" d="${indexPath(0)}" style="stroke-width:1.8"/>`,hits]});
@@ -2978,6 +3333,8 @@ function mountBench(chapter, bench) {
         host.querySelector('[data-b4-ring]').dataset.ready=String(st.ring);
         host.querySelector('[data-b4-parked]').style.display=st.ring?'none':'';
         host.querySelector('[data-b4-mounted]').style.display=st.ring?'':'none';
+        host.querySelector('[data-rig-hit="b4-ring"]').setAttribute('transform',k.translateAlong(P,st.ring?[117,-64,54]:[0,0,0]));
+        host.querySelector('[data-b4-clock-led]').setAttribute('fill',st.armed?'var(--accent)':'var(--anatomy-shade-2)');
         clock.textContent=st.time.toFixed(3)+' s';
         readout.textContent=`${st.ring?'加环':'裸盘'} · 角位移 ${(st.angle*180/Math.PI).toFixed(1)}° · 完整周期 ${st.count} / ${m.N} · 计时 ${st.time.toFixed(3)} s`;
       }
@@ -3013,6 +3370,13 @@ function mountBench(chapter, bench) {
         stop(){cancel();const from=st.angle;st.running=false;st.twisted=false;st.winding=false;st.armed=false;st.stopping=true;cancel=timeline(450,p=>{st.angle=from*(1-ease(p));if(p===1)st.stopping=false;draw();if(p===1)announce(host,'圆盘已静止。未完成的计时不写入记录；现在可装卸质量环。');});}
       };
       bindHits(host,{'b4-level':actions.level,'b4-ring':actions.ring,'b4-disk':actions.disk,'b4-timer':actions.timer});bindButtons(host,actions);draw();
+      mountPartControls(host,[
+        {id:'torsion-level',label:'扭摆底脚',at:'b4-level',controls:['[data-b-action="level"]']},
+        {id:'torsion-ring',label:'同轴质量环',at:'b4-ring',controls:['[data-b-action="ring"]']},
+        {id:'torsion-disk',label:'扭摆圆盘',at:'b4-disk',controls:['[data-b-action="disk"]']},
+        {id:'torsion-clock',label:'秒表启动键',at:'b4-timer',controls:['[data-b-action="timer"]']},
+        {id:'torsion-steady',label:'圆盘边缘（轻扶止摆）',at:k.iso([18,-66,54],P),controls:['[data-b-action="stop"]'],when:()=>st.twisted||st.running||st.winding||st.stopping},
+      ]);
       host.dataset.figureParts=String(art.count()-1); // One ring has a parked and an installed SVG pose.
       host.dataset.model='T=2pi*sqrt(I/D); D=pi*G*d^4/(32L)';
     }
@@ -3044,7 +3408,7 @@ function mountBench(chapter, bench) {
   </header>
   <nav class="parts" aria-label="本节目录"><a href="#${key}-rig">仿真实验台</a>${sections.map(part => `<a href="#${part.key}">${part.title}</a>`).join('')}</nav>
   <section class="rig-lab" id="${key}-rig"><div class="rig-head"><h2>${bench.title}</h2><p>${bench.intro}</p><p><strong>第一次操作</strong>　${bench.task}</p></div>
-    <div class="rig-instrument"><div class="rig-bar"><strong>实验 ${lesson.id} · 仪器台</strong><span>点击图中绿色标记操作，也可用 Tab 和 Enter。</span></div><div class="iso rig-host"></div></div>
+    <div class="rig-instrument"><div class="rig-bar"><strong>实验 ${lesson.id} · 仪器台</strong><span>在图上点按部件或拖动旋钮。也可用 Tab 选择后按 Enter 或方向键。</span></div><div class="iso rig-host"></div></div>
     <details class="rig-question"><summary>做完后，试着解释读数</summary><p>${bench.question.prompt}</p><div class="rig-choices"></div><p class="rig-feedback" aria-live="polite"></p></details>
   </section>
   ${legacyLink}
@@ -3113,7 +3477,11 @@ function mountBench(chapter, bench) {
   function resolveTarget(step) {
     if (!step.usesBench) return step.topic || step.section;
     if (step.target === 'rig') return lab;
-    return Array.from(lab.querySelectorAll(step.target)).find(element=>element.getClientRects().length) || lab;
+    const controls=Array.from(lab.querySelectorAll(step.target));
+    const parts=typeof rigPartFor==='function' ? controls.flatMap(control=>[
+      rigPartFor(control),...Array.from(control.querySelectorAll('[data-part-source]'),rigPartFor),
+    ]).filter(Boolean) : [];
+    return [...parts,...controls].find(element=>element.getClientRects().length) || lab;
   }
 
   nav.replaceChildren();

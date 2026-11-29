@@ -135,6 +135,52 @@ SOFTWARE.
 .iso-swatch-crease{stroke:var(--anatomy-lo)!important}
 @media (max-width:560px){.iso-plate{padding:48px 12px 70px}.iso-plate-corner[data-corner="hint"]{bottom:18px}}
 @media (prefers-reduced-motion:reduce){.iso-line[data-flow],.iso-dots circle[data-pulse]{animation:none}}
+
+[data-part-source] { display: none !important; }
+.rig-tools:not(:has(> :not([data-part-source],[hidden]))) { display: none; }
+[data-instrument-part] { cursor: pointer; touch-action: manipulation; outline: none; }
+[data-instrument-part].instrument-part-drag { cursor: ew-resize; touch-action: none; }
+[data-instrument-part].instrument-part-hidden { display: none; }
+.instrument-part-area { fill: transparent; pointer-events: all; }
+.instrument-part-dot {
+  fill: var(--lab-signal, var(--accent, #a9efce));
+  fill-opacity: .8;
+  stroke: var(--anatomy-card, var(--lab-ink, #10232a));
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+[data-instrument-part]:is(:hover,:focus-visible) :is(.rig-hit-area,.instrument-part-area) {
+  fill: var(--lab-signal, var(--accent, #a9efce));
+  fill-opacity: .22;
+  stroke: var(--lab-signal, var(--accent, #a9efce));
+  stroke-opacity: .76;
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+.instrument-part-engaged :is(.rig-hit-marker,.instrument-part-dot) { fill-opacity: 1; stroke-width: 2; }
+.instrument-controls:popover-open {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  width: min(18rem, calc(100vw - 16px));
+  max-height: min(23rem, calc(100dvh - 16px));
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--lab-control-line, #60737f);
+  border-radius: 8px;
+  background: var(--lab-panel, Canvas);
+  color: var(--lab-ink, CanvasText);
+  box-shadow: 0 6px 22px #07101644;
+}
+.instrument-controls > strong { font-size: .92rem; }
+.instrument-controls label { display: grid; gap: 4px; font-size: .87rem; }
+.instrument-controls :is(input, select, button) { width: 100%; min-width: 0; min-height: 38px; font-size: .94rem; }
+@media (max-width: 600px) {
+  .instrument-controls :is(input,select,button) { min-height: 44px; }
+}
 </style>
   <style>
     :root {
@@ -2440,6 +2486,301 @@ function mountBench(chapter, bench) {
     choices.append(button);
   }
 }
+
+const instrumentParts = new WeakMap();
+
+function rigPartFor(control) {
+  return instrumentParts.get(control) || (control.matches('label') ? instrumentParts.get(control.control) : undefined);
+}
+
+function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
+  const svgNamespace = 'http://www.w3.org/2000/svg';
+  const selector = '[data-instrument-part]';
+  const panel = document.createElement('div');
+  panel.className = 'instrument-controls';
+  panel.setAttribute('popover','manual');
+  host.append(panel);
+
+  const states = groups.map(group=>({group, controls:[], marker:null, svg:null}));
+  const existing = new Map(states.map(state=>[state.group.id,state]));
+  let opened;
+  let drag;
+  let restoreFocus;
+  let lastDrag = -Infinity;
+  let scheduled = false;
+
+  function numberControl(control) {
+    return control?.matches('input[type="range"], input[type="number"]');
+  }
+
+  function labelOf(control) {
+    const label = control.labels?.[0]?.cloneNode(true);
+    label?.querySelectorAll('input,select,button,output').forEach(node=>node.remove());
+    return control.getAttribute('aria-label') || label?.textContent.trim() || control.title || control.textContent.trim();
+  }
+
+  function visible(control) {
+    return !control.closest('[hidden]');
+  }
+
+  function activeControls(state) {
+    return state.controls.filter(visible);
+  }
+
+  function drawing() {
+    const figure=host.querySelector(scene);
+    return figure?.matches('svg') ? figure : figure?.querySelector('svg');
+  }
+
+  function makeMarker(svg, state) {
+    const {at, id, label} = state.group;
+    if (typeof at==='string') {
+      return Array.from(svg.querySelectorAll('[data-rig-hit]')).find(element=>element.dataset.rigHit===at);
+    }
+    if (state.svg===svg && svg.contains(state.marker)) return state.marker;
+    const marker=document.createElementNS(svgNamespace,'g');
+    marker.setAttribute('tabindex','0');
+    marker.setAttribute('role','button');
+    marker.setAttribute('aria-label',label);
+    marker.dataset.instrumentPart=id;
+    const title=document.createElementNS(svgNamespace,'title');
+    title.textContent=label;
+    for (const [name,radius] of [['instrument-part-area',22],['instrument-part-dot',7]]) {
+      const ring=document.createElementNS(svgNamespace,'circle');
+      ring.setAttribute('class',name);
+      ring.setAttribute('r',radius);
+      marker.append(ring);
+    }
+    marker.prepend(title);
+    svg.append(marker);
+    return marker;
+  }
+
+  function sync() {
+    scheduled=false;
+    const svg=drawing();
+    if (!svg) return;
+    for (const state of states) {
+      const {group} = state;
+      state.controls=Array.from(host.querySelectorAll(group.controls.join(',')));
+      for (const control of state.controls) {
+        control.dataset.partSource='';
+        if (control.labels) for (const label of control.labels) label.dataset.partSource='';
+      }
+      const marker=makeMarker(svg,state);
+      state.marker=marker;
+      state.svg=svg;
+      if (!marker) continue;
+      marker.dataset.instrumentPart=group.id;
+      if (typeof group.at!=='string') {
+        const point=typeof group.at==='function' ? group.at(svg) : group.at;
+        marker.setAttribute('transform',`translate(${point.join(' ')})`);
+        const bounds=svg.getBoundingClientRect();
+        if (bounds.width>0) {
+          const radius=Math.min(42,Math.max(22,14*svg.viewBox.baseVal.width/bounds.width));
+          marker.querySelector('.instrument-part-area').setAttribute('r',radius);
+        }
+      }
+      const controls=activeControls(state);
+      const available=controls.length>0 && (!group.when || group.when());
+      marker.classList.toggle('instrument-part-hidden',!available);
+      const single=controls.length===1 ? controls[0] : undefined;
+      marker.classList.toggle('instrument-part-drag',numberControl(single));
+      marker.classList.toggle('instrument-part-engaged',single?.getAttribute('aria-pressed')==='true' || single?.checked===true);
+      marker.setAttribute('aria-label',group.label);
+      marker.setAttribute('aria-disabled',String(!available || controls.every(control=>control.disabled)));
+      if (single && numberControl(single)) {
+        marker.setAttribute('aria-description',`${labelOf(single)} ${single.value}。拖动或用方向键调节，按 Enter 可精确输入。`);
+      } else {
+        marker.removeAttribute('aria-description');
+      }
+      for (const control of state.controls) instrumentParts.set(control,marker);
+    }
+    if (opened) {
+      if (!opened.marker?.isConnected || opened.marker.classList.contains('instrument-part-hidden')) closePanel();
+      else placePanel();
+    }
+    if (restoreFocus) {
+      restoreFocus.marker?.focus({preventScroll:true});
+      restoreFocus=undefined;
+    }
+  }
+
+  function schedule() {
+    if (!scheduled) {
+      scheduled=true;
+      requestAnimationFrame(sync);
+    }
+  }
+
+  function setValue(control, value) {
+    control.value=value;
+    control.dispatchEvent(new Event('input',{bubbles:true}));
+    control.dispatchEvent(new Event('change',{bubbles:true}));
+    schedule();
+  }
+
+  function adjust(control, change, initial = Number(control.value)) {
+    const minimum=control.min==='' ? -Infinity : Number(control.min);
+    const maximum=control.max==='' ? Infinity : Number(control.max);
+    const step=Number(control.step) || 1;
+    const origin=Number.isFinite(minimum) ? minimum : 0;
+    const value=origin + Math.round((initial + change - origin)/step)*step;
+    setValue(control, Number(Math.max(minimum,Math.min(maximum,value)).toPrecision(11)));
+  }
+
+  function placePanel() {
+    const box=opened.marker.getBoundingClientRect();
+    const width=panel.offsetWidth;
+    const height=panel.offsetHeight;
+    const left=Math.max(8,Math.min(innerWidth-width-8,box.left+box.width/2-width/2));
+    const above=box.top-height-8;
+    const top=above>8 ? above : Math.max(8,Math.min(innerHeight-height-8,box.bottom+8));
+    panel.style.left=`${left}px`;
+    panel.style.top=`${top}px`;
+  }
+
+  function closePanel(returnFocus=false) {
+    if (!opened) return;
+    const previous=opened;
+    opened=undefined;
+    panel.hidePopover();
+    if (returnFocus) previous.marker?.focus({preventScroll:true});
+  }
+
+  function openPanel(state) {
+    if (opened===state) return closePanel(true);
+    closePanel();
+    opened=state;
+    const heading=document.createElement('strong');
+    heading.textContent=state.group.label;
+    panel.setAttribute('aria-label',state.group.label);
+    panel.replaceChildren(heading);
+    for (const control of activeControls(state)) {
+      const name=labelOf(control) || state.group.label;
+      const copy=control.cloneNode(true);
+      for (const attribute of Array.from(copy.attributes)) {
+        if (/^(?:data-|on|id$|class$|style$|name$|form$)/.test(attribute.name)) copy.removeAttribute(attribute.name);
+      }
+      copy.value=control.value;
+      if ('checked' in copy) copy.checked=control.checked;
+      copy.disabled=control.disabled;
+      if (copy.matches('button')) {
+        copy.type='button';
+        copy.addEventListener('click',()=>{
+          if (visible(control) && !control.disabled) control.click();
+          closePanel(true);
+          schedule();
+        });
+        panel.append(copy);
+      } else {
+        const label=document.createElement('label');
+        label.append(name,copy);
+        panel.append(label);
+        copy.addEventListener('input',()=>{
+          if (!visible(control) || control.disabled) return;
+          if (copy.type==='checkbox' || copy.type==='radio') control.checked=copy.checked;
+          setValue(control,copy.value);
+          if (copy.matches('select')) closePanel(true);
+        });
+      }
+    }
+    panel.showPopover();
+    placePanel();
+    panel.querySelector('button:not(:disabled),input:not(:disabled),select:not(:disabled)')?.focus({preventScroll:true});
+  }
+
+  function stateAt(event) {
+    let marker=event.target.closest(selector);
+    if (!marker) return;
+    if ((event.type==='pointerdown' || event.type==='click'&&event.detail>0) && marker.ownerSVGElement) {
+      let shortest=Infinity;
+      for (const candidate of marker.ownerSVGElement.querySelectorAll(selector)) {
+        const state=existing.get(candidate.dataset.instrumentPart);
+        if (state?.marker!==candidate || candidate.classList.contains('instrument-part-hidden')) continue;
+        const area=candidate.querySelector('.rig-hit-area,.instrument-part-area');
+        const box=area?.getBoundingClientRect();
+        if (!box?.width || !box.height) continue;
+        const dx=event.clientX-(box.left+box.width/2);
+        const dy=event.clientY-(box.top+box.height/2);
+        const distance=dx*dx+dy*dy;
+        if (distance<shortest && (2*dx/box.width)**2+(2*dy/box.height)**2<=1) {
+          marker=candidate;
+          shortest=distance;
+        }
+      }
+    }
+    const state=existing.get(marker.dataset.instrumentPart);
+    return state?.marker===marker ? state : undefined;
+  }
+
+  function activate(event) {
+    const state=stateAt(event);
+    if (!state || state.group.nativeDrag || state.marker.classList.contains('instrument-part-hidden')) return;
+    const controls=activeControls(state);
+    const single=controls.length===1 ? controls[0] : undefined;
+    if (event.type==='keydown' && numberControl(single) && /^Arrow/.test(event.key)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!single.disabled) adjust(single,(Number(single.step)||1)*(['ArrowUp','ArrowRight'].includes(event.key)?1:-1));
+      return;
+    }
+    if (event.type==='keydown' && (event.repeat || ![' ','Enter'].includes(event.key))) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (performance.now()-lastDrag<240 || !controls.some(control=>!control.disabled)) return;
+    if (single?.matches('button')) {
+      closePanel();
+      single.click();
+      if (event.type==='keydown') restoreFocus=state;
+      schedule();
+    } else openPanel(state);
+  }
+
+  host.addEventListener('click',activate,true);
+  host.addEventListener('keydown',activate,true);
+  host.addEventListener('pointerdown',event=>{
+    const state=stateAt(event);
+    const controls=state && activeControls(state);
+    const control=controls?.length===1 ? controls[0] : undefined;
+    if (event.button!==0 || !numberControl(control) || state.group.nativeDrag || control.disabled || state.marker.classList.contains('instrument-part-hidden')) return;
+    event.stopImmediatePropagation();
+    drag={id:event.pointerId,control,x:event.clientX,y:event.clientY,initial:Number(control.value),moving:false};
+  },true);
+  host.addEventListener('pointermove',event=>{
+    if (drag?.id!==event.pointerId) return;
+    const dx=event.clientX-drag.x;
+    const dy=drag.y-event.clientY;
+    const distance=Math.abs(dx)>=Math.abs(dy) ? dx : dy;
+    if (!drag.moving && Math.abs(distance)<5) return;
+    if (!drag.moving) {
+      drag.moving=true;
+      host.setPointerCapture(event.pointerId);
+      closePanel();
+    }
+    const {control,initial}=drag;
+    const span=control.max!=='' && control.min!=='' ? Number(control.max)-Number(control.min) : NaN;
+    const increment=Number.isFinite(span) ? span/170 : (Number(control.step)||1)/3;
+    adjust(control,distance*increment,initial);
+  });
+  for (const action of ['pointerup','pointercancel','lostpointercapture']) host.addEventListener(action,event=>{
+    if (drag?.id!==event.pointerId) return;
+    if (drag.moving) lastDrag=performance.now();
+    drag=undefined;
+  });
+  document.addEventListener('pointerdown',event=>{
+    if (opened && !panel.contains(event.target) && !stateAt(event)) closePanel();
+  });
+  host.addEventListener('keydown',event=>{
+    if (event.key==='Escape' && opened) closePanel(true);
+  });
+  window.addEventListener('scroll',()=>{ if (opened) placePanel(); },{passive:true});
+  host.addEventListener('input',schedule);
+  host.addEventListener('change',schedule);
+  window.addEventListener('resize',schedule,{passive:true});
+  new MutationObserver(schedule).observe(host,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled','hidden','aria-pressed']});
+  sync();
+}
 </script>
 <script>
 (() => {
@@ -2722,7 +3063,8 @@ function mountBench(chapter, bench) {
 
       const foundation=bed(-189,-47,348,96)+ruler(-174,149,34,0)+
         [-17,19].map(y=>slab(-181,y,222,5,0,4,'lo')+[-177,-110,-50,18,38].map(x=>screw(x,y+2.5,4)).join('')).join('')+
-        slab(-184,-20,5,48,0,9,'hi')+slab(40,-20,6,48,0,9,'hi');
+        slab(-184,-20,5,48,0,9,'hi')+slab(40,-20,6,48,0,9,'hi')+
+        slab(106,36,30,17,0,2,'lo',2)+round(120,44,6.1,2,1.9,'mid')+round(120,44,1.45,3.9,.2,'hi');
       const fork=slab(-19,-22,39,48,4,7,'hi')+
         [-15,12].flatMap(x=>[-17,20].map(y=>round(x,y,3.4,11,2,'lo')+screw(x,y,13))).join('')+
         slab(-16,-13,29,34,11,15,'mid')+slab(-13,-10,22,28,26,4,'lo')+
@@ -2743,14 +3085,15 @@ function mountBench(chapter, bench) {
       const hanger=round(panX,axisY,8.4,panZ-2,2,'hi')+round(panX,axisY,7.7,panZ,1.5,'mid')+round(panX,axisY,1.35,panZ+1.5,19,'hi')+
         round(panX,axisY,2.4,panZ+20.5,3,'hi');
       const blocks=Array.from({length:9},(_,i)=>`<g data-weight="${i}">${round(panX,axisY,6.1,panZ+1.5+2.05*i,1.9,'lo')}${round(panX,axisY,1.45,panZ+3.4+2.05*i,.15,'hi')}</g>`).join('');
+      const [switchX,switchY]=at([-15,18,30.5]);
       const movedHit=(id,label,x,y,z,r)=>svgHit(id,label,...at([x,y,z]),r);
       const scene=k.figureSvg({width,height,label:'音叉装在可移动底座上，弦通过滑轮连到砝码盘',body:[
-        foundation,yokeBehind,`<g data-fork>${fork}</g>`,
+        foundation,yokeBehind,`<g data-fork>${fork}<circle data-fork-led cx="${switchX}" cy="${switchY}" r="3.5" stroke="var(--anatomy-hi)" stroke-width=".7"/></g>`,
         '<path data-envelope="up" fill="none" stroke="var(--accent)" stroke-width="1" opacity=".32"/><path data-envelope="down" fill="none" stroke="var(--accent)" stroke-width="1" opacity=".32"/><path data-string fill="none" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round"/><g data-nodes></g>',
         line(Array.from({length:17},(_,i)=>{const a=i*Math.PI/32;return [pulleyX+11*Math.sin(a),axisY,zWheel+11*Math.cos(a)];}),'hi')+
         line([[panX,axisY,zWheel],[panX,axisY,panZ+23.5]],'hi'),hanger,blocks,yokeFront,
         `<g data-fork-hit>${movedHit('power','音叉开关：开启或停振',-11,19,31.5,20)}${movedHit('carriage','音叉滑座：沿刻度移动',14,24,15,20)}</g>`,
-        movedHit('mass','砝码盘：加一片10克砝码',panX,axisY,panZ+5,26)
+        movedHit('mass','砝码盘：取下一片10克砝码',panX,axisY,panZ+5,26)
       ]});
       host.innerHTML=`<div class="rig-scene">${scene}</div><p class="hint">绿色标记：音叉电源、可移动底座、砝码盘。弦的横向振动放慢并放大以便数波腹。</p><p class="rig-readout" data-wave-status aria-live="polite"></p>
         <div class="rig-tools"><label>有效弦长 <output data-wave-length></output><input aria-label="有效弦长，厘米" type="range" data-wave-length-control min="35" max="80" step=".1" value="45.5"></label><button type="button" data-wave-power>开启音叉</button><button type="button" data-wave-minus>取下一片 10 g</button><button type="button" data-wave-plus>放上一片 10 g</button></div>
@@ -2778,6 +3121,7 @@ function mountBench(chapter, bench) {
         const shift=k.translateAlong(P,[startX(),0,0]);
         q('[data-fork]').setAttribute('transform',shift);
         q('[data-fork-hit]').setAttribute('transform',shift);
+        q('[data-fork-led]').setAttribute('fill',on?'var(--accent)':'var(--anatomy-shade-3)');
         host.querySelectorAll('[data-weight]').forEach(el=>{el.style.display=Number(el.dataset.weight)<mass/10-1?'':'none';});
         q('[data-envelope="up"]').setAttribute('d',shape(1,m));
         q('[data-envelope="down"]').setAttribute('d',shape(-1,m));
@@ -2810,7 +3154,7 @@ function mountBench(chapter, bench) {
         if(next!==mass) recorded=false;
         mass=next;animate();
       };
-      bindHits(host,{power:toggle,carriage:()=>{setLength(length+.4);animate();},mass:()=>changeMass(mass===100?-10:10)});
+      bindHits(host,{power:toggle,carriage:()=>{setLength(length+.4);animate();},mass:()=>changeMass(-10)});
       range.addEventListener('input',()=>setLength(Number(range.value)));
       range.addEventListener('change',animate);
       q('[data-wave-power]').addEventListener('click',toggle);
@@ -2833,13 +3177,20 @@ function mountBench(chapter, bench) {
         note.textContent=`已记录。用 v=2Lf/n 求波速，再用 ρ=F/v² 求线密度。下一组可改变总质量，再独立找一次共振。`;
       });
       q('[data-clear]').addEventListener('click',()=>{rows.length=0;noise.reset();recorded=false;refresh();q('[data-log-body]').replaceChildren();q('[data-log-note]').textContent='';});
-      allowDrag(q('.iso-svg'),'carriage',k.axisVector(P,[1,0,0]),()=>length,value=>setLength(value),-1/3.92);
+      allowDrag(q('.iso-svg'),'carriage',k.axisVector(P,[1,0,0]),()=>length,value=>setLength(value),-1/3.92,.1,animate);
       refresh();
+      mountPartControls(host,[
+        {id:'wave-power',label:'振动音叉开关',at:'power',controls:['[data-wave-power]']},
+        {id:'wave-length',label:'沿尺拖动音叉底座',at:'carriage',controls:['[data-wave-length-control]'],nativeDrag:true},
+        {id:'wave-add',label:'备用砝码（加一片）',at:at([120,44,4.1]),controls:['[data-wave-plus]']},
+        {id:'wave-remove',label:'悬挂砝码盘（取下一片）',at:'mass',controls:['[data-wave-minus]']},
+        {id:'wave-log',label:'导轨标尺读数记录',at:at([24,35,1]),controls:['[data-log]','[data-clear]']},
+      ]);
     }
   });
 
   // Drag in the projected x direction. Keep each hit target in the SVG for keyboard use.
-  function allowDrag(svg,id,axis,read,write,sensitivity) {
+  function allowDrag(svg,id,axis,read,write,sensitivity,keyboardStep,onRelease=()=>{}) {
     let drag=null;
     let handled=false;
     svg.addEventListener('pointerdown',event=>{
@@ -2857,8 +3208,19 @@ function mountBench(chapter, bench) {
       const world=(x*axis[0]+y*axis[1])/(drag.scale*(axis[0]**2+axis[1]**2));
       write(drag.initial+sensitivity*world);
     });
-    for(const event of ['pointerup','pointercancel']) svg.addEventListener(event,()=>{drag=null;setTimeout(()=>{handled=false;},0);});
+    for(const event of ['pointerup','pointercancel']) svg.addEventListener(event,()=>{
+      drag=null;
+      if(handled)onRelease();
+      setTimeout(()=>{handled=false;},0);
+    });
     svg.addEventListener('click',event=>{if(handled){event.stopPropagation();event.preventDefault();}},{capture:true});
+    svg.addEventListener('keydown',event=>{
+      if(!event.target.closest(`[data-rig-hit="${id}"]`) || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;
+      event.preventDefault();
+      const direction=['ArrowRight','ArrowUp'].includes(event.key)?1:-1;
+      write(read()+direction*keyboardStep*(event.shiftKey?10:1));
+      onRelease();
+    });
   }
 
   registerBench('8', {
@@ -2912,6 +3274,7 @@ function mountBench(chapter, bench) {
         face([[-151,-39.5,32],[-110,-39.5,32],[-110,-39.5,21],[-151,-39.5,21]],'var(--anatomy-card)')+
         k.faceTextSvg(k.sideMatrix([-149,-39.3],23.5,P,'left'),'36.0 kHz',{size:5.7,tone:'hi'})+
         faceCircle(yFace,-85,28,5.4,-39.5,'var(--anatomy-shade-3)','var(--anatomy-hi)')+
+        '<path data-frequency-mark fill="none" stroke="var(--accent)" stroke-width="1.3"/>'+
         `<g data-source-led>${faceCircle(yFace,-65,12,2.8,-39.5,'var(--accent)','var(--anatomy-hi)')}</g>`;
       const scope=instrument(3,-101,147,65,68,[[80,10],[96,10]])+
         face([[12,-35.8,61],[107,-35.8,61],[107,-35.8,15],[12,-35.8,15]],'#20302a','var(--anatomy-hi)')+
@@ -2948,9 +3311,9 @@ function mountBench(chapter, bench) {
         hit('scope','示波器模式旋钮：切换驻波、相位和时差',[121,-35.7,42],23),
         `<g data-rx-hit>${hit('receiver','接收滑座：拖动或向前微移',[4,35,17],24)}</g>`
       ]});
-      host.innerHTML=`<div class="rig-scene">${scene}</div><p class="hint">绿色标记：信号源电源与频率旋钮、示波器模式旋钮、接收座。拖接收座可移动，也可用下方微调。</p>
+      host.innerHTML=`<div class="rig-scene">${scene}</div><p class="hint">绿色标记：信号源电源与频率旋钮、示波器模式旋钮、接收座。拖动接收座，或选中后用方向键微移。</p>
         <div class="rig-tools"><button type="button" data-audio-power>打开信号源</button><label>工作频率 <input type="number" min="35" max="38" step=".1" value="36" data-audio-f aria-label="工作频率，千赫"> kHz</label><label>观测方式 <select data-audio-mode><option value="standing">驻波幅度</option><option value="phase">X–Y 相位</option><option value="pulse">固体时差</option></select></label></div>
-        <div class="rig-tools" data-audio-air><label>端面间距 <output data-audio-distance></output><input type="range" data-audio-x min="50" max="105" step=".01" value="51.2" aria-label="端面间距，毫米"></label><button type="button" data-audio-prev>后退 0.2 mm</button><button type="button" data-audio-next>前进 0.2 mm</button></div>
+        <div class="rig-tools" data-audio-air><label>端面间距 <output data-audio-distance></output><input type="range" data-audio-x min="50" max="105" step=".01" value="51.2" aria-label="端面间距，毫米"></label></div>
         <div class="rig-tools" data-audio-solid hidden><label>试棒材料 <select data-audio-material><option value="2700">有机玻璃</option><option value="4200">黄铜</option></select></label><button type="button" data-audio-rod>换试棒</button></div>
         <svg viewBox="0 0 460 166" style="display:block;width:100%;max-width:460px;background:#20302a;border-radius:5px" role="img" aria-label="示波器放大屏幕">
           <path stroke="#465951" fill="none" d="M24 23H436M24 53H436M24 83H436M24 113H436M24 143H436M24 23V143M76 23V143M127 23V143M179 23V143M230 23V143M281 23V143M333 23V143M384 23V143M436 23V143"/>
@@ -2993,7 +3356,10 @@ function mountBench(chapter, bench) {
         const rxPort=at([x+1,railY,40]);
         const scopePort=at([96,-35.7,10]);
         q('[data-receive-cable]').setAttribute('d',k.pathOf([scopePort,at([105,-25,4]),at([x+14,-8,4]),at([x+8,10,8]),rxPort]));
-        q('[data-rod]').innerHTML=isPulse?k.solidSvg(k.solidOf([[0,5.2],[x-tx-60,5.2]],k.frameAlong([tx+30,railY,40],[1,0,0]),P),{tone:'hi'}):'';
+        const rod=k.frameAlong([tx+30,railY,40],[1,0,0]);
+        const rodLength=x-tx-60;
+        q('[data-rod]').innerHTML=isPulse?k.solidSvg(k.solidOf([[0,5.2],[rodLength,5.2]],rod,P),{tone:'hi'})+
+          `<path d="${k.pathOf([at([tx+30,railY,45]),at([tx+30+rodLength,railY,45])])}" stroke="${material===2700?'#84cfe1':'#d4a766'}" stroke-width="3"/>`:'';
         const [main,reference]=signals();
         const update=(sel,points,map)=>q(sel).setAttribute('d',k.pathOf(points.map(coords=>map(...coords))));
         update('[data-scope-trace]',main,scopePoint);
@@ -3008,6 +3374,8 @@ function mountBench(chapter, bench) {
         q('[data-audio-rod]').textContent=`当前 ${specimen} mm · 换成 ${300-specimen} mm`;
         q('[data-source-led]').style.opacity=power?'1':'.23';
         q('[data-source-value]').textContent=power?`${freq.toFixed(1)} kHz`:'—';
+        const angle=-Math.PI*.76+(freq-35)/3*Math.PI*1.52;
+        q('[data-frequency-mark]').setAttribute('d',k.pathOf([at([-85,-39.35,28]),at([-85+4*Math.sin(angle),-39.35,28+4*Math.cos(angle)])]));
       }
       const sourceValue=q('.iso-face-text');
       sourceValue.setAttribute('data-source-value','');
@@ -3022,10 +3390,8 @@ function mountBench(chapter, bench) {
         scope:()=>applyMode({standing:'phase',phase:'pulse',pulse:'standing'}[mode]),
         receiver:()=>mode==='pulse'?changeSpecimen():setPosition(position+.2)
       });
-      allowDrag(q('.iso-svg'),'receiver',k.axisVector(P,[1,0,0]),()=>position,x=>{if(mode!=='pulse')setPosition(x);},1/1.95);
+      allowDrag(q('.iso-svg'),'receiver',k.axisVector(P,[1,0,0]),()=>position,x=>{if(mode!=='pulse')setPosition(x);},1/1.95,.01);
       range.addEventListener('input',()=>setPosition(Number(range.value)));
-      q('[data-audio-prev]').addEventListener('click',()=>setPosition(position-.2));
-      q('[data-audio-next]').addEventListener('click',()=>setPosition(position+.2));
       q('[data-audio-power]').addEventListener('click',toggle);
       q('[data-audio-rod]').addEventListener('click',changeSpecimen);
       select.addEventListener('change',()=>applyMode(select.value));
@@ -3060,6 +3426,14 @@ function mountBench(chapter, bench) {
         }
       });
       refresh();
+      mountPartControls(host,[
+        {id:'sound-source',label:'信号发生器电源',at:'source',controls:['[data-audio-power]']},
+        {id:'sound-frequency',label:'信号发生器频率旋钮',at:'frequency',controls:['[data-audio-f]']},
+        {id:'sound-scope-mode',label:'示波器显示档位旋钮',at:'scope',controls:['[data-audio-mode]']},
+        {id:'sound-carriage',label:'接收换能器滑座',at:'receiver',controls:['[data-audio-x]'],nativeDrag:true,when:()=>mode!=='pulse'},
+        {id:'sound-rod-sample',label:'导轨内固体试棒',at:()=>at([tx+30+specimen*.525,railY,45]),controls:['[data-audio-material]','[data-audio-rod]'],when:()=>mode==='pulse'},
+        {id:'sound-record',label:'示波器刻度与读数记录',at:at([65,-35.7,37]),controls:['[data-log]','[data-clear]']},
+      ]);
     }
   });
 })();
@@ -3089,7 +3463,7 @@ function mountBench(chapter, bench) {
   </header>
   <nav class="parts" aria-label="本节目录"><a href="#${key}-rig">仿真实验台</a>${sections.map(part => `<a href="#${part.key}">${part.title}</a>`).join('')}</nav>
   <section class="rig-lab" id="${key}-rig"><div class="rig-head"><h2>${bench.title}</h2><p>${bench.intro}</p><p><strong>第一次操作</strong>　${bench.task}</p></div>
-    <div class="rig-instrument"><div class="rig-bar"><strong>实验 ${lesson.id} · 仪器台</strong><span>点击图中绿色标记操作，也可用 Tab 和 Enter。</span></div><div class="iso rig-host"></div></div>
+    <div class="rig-instrument"><div class="rig-bar"><strong>实验 ${lesson.id} · 仪器台</strong><span>在图上点按部件或拖动旋钮。也可用 Tab 选择后按 Enter 或方向键。</span></div><div class="iso rig-host"></div></div>
     <details class="rig-question"><summary>做完后，试着解释读数</summary><p>${bench.question.prompt}</p><div class="rig-choices"></div><p class="rig-feedback" aria-live="polite"></p></details>
   </section>
   ${legacyLink}
@@ -3158,7 +3532,11 @@ function mountBench(chapter, bench) {
   function resolveTarget(step) {
     if (!step.usesBench) return step.topic || step.section;
     if (step.target === 'rig') return lab;
-    return Array.from(lab.querySelectorAll(step.target)).find(element=>element.getClientRects().length) || lab;
+    const controls=Array.from(lab.querySelectorAll(step.target));
+    const parts=typeof rigPartFor==='function' ? controls.flatMap(control=>[
+      rigPartFor(control),...Array.from(control.querySelectorAll('[data-part-source]'),rigPartFor),
+    ]).filter(Boolean) : [];
+    return [...parts,...controls].find(element=>element.getClientRects().length) || lab;
   }
 
   nav.replaceChildren();

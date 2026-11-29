@@ -3742,24 +3742,24 @@ body, .stage iframe, .failed { background-color: var(--lab-page); color: var(--l
     })();&lt;/script&gt;&lt;div id=&quot;standing-wave-lab&quot;&gt;
   &lt;h3&gt;调弦长，找到共振&lt;/h3&gt;
   &lt;div class=&quot;viz-row&quot;&gt;&lt;span&gt;音叉频率：100 Hz&lt;/span&gt;&lt;span class=&quot;text-small text-muted&quot;&gt;教学模型 · 非实测&lt;/span&gt;&lt;/div&gt;
-  &lt;div class=&quot;viz-controls&quot;&gt;
+  &lt;div class=&quot;viz-controls&quot; hidden&gt;
     &lt;label class=&quot;form-label&quot; for=&quot;swl-mass&quot;&gt;悬挂总质量（含砝码盘）
       &lt;select id=&quot;swl-mass&quot; class=&quot;form-select&quot;&gt;&lt;option value=&quot;20&quot;&gt;20 g&lt;/option&gt;&lt;option value=&quot;30&quot;&gt;30 g&lt;/option&gt;&lt;option value=&quot;40&quot;&gt;40 g&lt;/option&gt;&lt;option value=&quot;50&quot; selected&gt;50 g&lt;/option&gt;&lt;option value=&quot;60&quot;&gt;60 g&lt;/option&gt;&lt;option value=&quot;70&quot;&gt;70 g&lt;/option&gt;&lt;option value=&quot;80&quot;&gt;80 g&lt;/option&gt;&lt;option value=&quot;90&quot;&gt;90 g&lt;/option&gt;&lt;option value=&quot;100&quot;&gt;100 g&lt;/option&gt;&lt;/select&gt;
     &lt;/label&gt;
     &lt;span&gt;张力 &lt;output id=&quot;swl-force&quot;&gt;0.490 N&lt;/output&gt;&lt;/span&gt;
   &lt;/div&gt;
-  &lt;div&gt;
+  &lt;div hidden&gt;
     &lt;label class=&quot;form-label&quot; for=&quot;swl-length&quot;&gt;有效弦长 L：&lt;output id=&quot;swl-length-value&quot;&gt;45.00 cm&lt;/output&gt;&lt;/label&gt;
     &lt;input type=&quot;range&quot; class=&quot;form-range&quot; id=&quot;swl-length&quot; min=&quot;20&quot; max=&quot;90&quot; step=&quot;0.01&quot; value=&quot;45&quot;&gt;
-    &lt;div class=&quot;viz-row&quot;&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; id=&quot;swl-less&quot;&gt;−0.1 cm&lt;/button&gt;&lt;button class=&quot;btn&quot; type=&quot;button&quot; id=&quot;swl-more&quot;&gt;+0.1 cm&lt;/button&gt;&lt;/div&gt;
   &lt;/div&gt;
-  &lt;svg id=&quot;swl-drawing&quot; class=&quot;swl-drawing&quot; role=&quot;img&quot; aria-label=&quot;音叉、弦线、滑轮与砝码；弦的振动范围随长度和张力改变&quot; height=&quot;280&quot;&gt;&lt;text x=&quot;10&quot; y=&quot;30&quot; fill=&quot;currentColor&quot;&gt;音叉 → 弦线 → 滑轮 → 砝码&lt;/text&gt;&lt;/svg&gt;
+  &lt;p class=&quot;text-small text-muted&quot;&gt;沿导轨拖音叉，点备用砝码加重，点挂盘取下。共振时点标尺记录。&lt;/p&gt;
+  &lt;svg id=&quot;swl-drawing&quot; class=&quot;swl-drawing&quot; role=&quot;group&quot; aria-label=&quot;音叉、弦线、滑轮与砝码；弦的振动范围随长度和张力改变&quot; height=&quot;280&quot;&gt;&lt;text x=&quot;10&quot; y=&quot;30&quot; fill=&quot;currentColor&quot;&gt;音叉 → 弦线 → 滑轮 → 砝码&lt;/text&gt;&lt;/svg&gt;
   &lt;div id=&quot;swl-status&quot; aria-live=&quot;polite&quot;&gt;弦长 45.00 cm · 尚未到共振峰&lt;/div&gt;
-  &lt;div class=&quot;viz-row&quot;&gt;&lt;button id=&quot;swl-record&quot; class=&quot;btn btn-primary&quot; type=&quot;button&quot; disabled&gt;记录当前位置&lt;/button&gt;&lt;button id=&quot;swl-undo&quot; class=&quot;btn&quot; type=&quot;button&quot; disabled&gt;撤销末条&lt;/button&gt;&lt;span id=&quot;swl-count&quot; class=&quot;text-small text-muted&quot;&gt;已记录 0 种张力 / 目标至少 5 种&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;viz-row&quot;&gt;&lt;button id=&quot;swl-record&quot; hidden type=&quot;button&quot; disabled&gt;记录当前位置&lt;/button&gt;&lt;span id=&quot;swl-count&quot; class=&quot;text-small text-muted&quot;&gt;已记录 0 种张力 / 目标至少 5 种&lt;/span&gt;&lt;/div&gt;
   &lt;details id=&quot;swl-data&quot;&gt;&lt;summary class=&quot;cursor-interaction&quot;&gt;位置记录与拟合结果&lt;/summary&gt;
     &lt;div class=&quot;table-responsive&quot;&gt;&lt;table class=&quot;table table-sm&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;总质量 / g&lt;/th&gt;&lt;th&gt;波腹数 n&lt;/th&gt;&lt;th&gt;弦长 / cm&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=&quot;swl-rows&quot;&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;
     &lt;div id=&quot;swl-fit&quot; aria-live=&quot;polite&quot;&gt;等待至少 5 种张力的数据。&lt;/div&gt;
-    &lt;div class=&quot;text-small text-muted&quot;&gt;同一质量可重复记录；仅保存本次教学练习。&lt;/div&gt;
+    &lt;div class=&quot;text-small text-muted&quot;&gt;同一质量可重复记录；仅保存本次教学练习。&lt;/div&gt;&lt;button id=&quot;swl-undo&quot; class=&quot;btn&quot; type=&quot;button&quot; disabled&gt;撤销末条&lt;/button&gt;
   &lt;/details&gt;
 &lt;/div&gt;
 &lt;style&gt;
@@ -3769,6 +3769,9 @@ body, .stage iframe, .failed { background-color: var(--lab-page); color: var(--l
 #standing-wave-lab .swl-drawing .structure {fill:var(--background);stroke:var(--muted-foreground);stroke-width:1.5}
 #standing-wave-lab .swl-drawing .guide {stroke:var(--border);fill:none;stroke-width:1}
 #standing-wave-lab .swl-drawing .envelope {fill:color-mix(in srgb,var(--viz-series-1) 16%,transparent);stroke:var(--viz-series-1);stroke-width:1.5}
+#standing-wave-lab [hidden] {display:none!important}
+#standing-wave-lab .swl-drawing [data-part]{cursor:pointer;touch-action:none;outline:none}
+#standing-wave-lab .swl-drawing [data-part]:is(:hover,:focus-visible) :is(.structure,.focus-edge){stroke:var(--viz-series-1);stroke-width:2.5}
 #standing-wave-lab details &gt; div {margin-top:calc(var(--font-size-base)*.5)}
 &lt;/style&gt;
 &lt;script&gt;
@@ -3776,7 +3779,7 @@ body, .stage iframe, .failed { background-color: var(--lab-page); color: var(--l
  function start(){
  const root=document.getElementById(&#x27;standing-wave-lab&#x27;);if(!root||root.dataset.ready)return;root.dataset.ready=&#x27;1&#x27;;
  const q=s=&gt;root.querySelector(s),svg=q(&#x27;#swl-drawing&#x27;),input=q(&#x27;#swl-length&#x27;),mass=q(&#x27;#swl-mass&#x27;);
- const f=100,rho=.0005,g=9.8;let state={mass:50,length:45,rows:[]},frame=0,old=null;
+ const f=100,rho=.0005,g=9.8;let state={mass:50,length:45,rows:[]},frame=0,old=null,drag=null;
  const noise=parent.PhysLabNoise.createSampler();
  const measuredLength=()=&gt;+noise.read(&#x27;ruler&#x27;,state.length,.065,{min:20,max:90}).toFixed(2);
  const measuredMass=()=&gt;+noise.read(&#x27;balance&#x27;,state.mass,.17,{min:0}).toFixed(1);
@@ -3790,16 +3793,21 @@ body, .stage iframe, .failed { background-color: var(--lab-page); color: var(--l
   svg.setAttribute(&#x27;viewBox&#x27;,`0 0 ${w} 280`);svg.setAttribute(&#x27;height&#x27;,&#x27;280&#x27;);
   let out=&#x27;&lt;title&gt;固定音叉频率，移动音叉改变有效弦长&lt;/title&gt;&lt;desc&gt;填色表示弦各点的振动范围。接近共振时振幅明显变大，出现可计数的波腹。&lt;/desc&gt;&#x27;;
   out+=txt(8,20,&#x27;振动范围（包络）&#x27;);out+=txt(left,170,&#x27;音叉 A&#x27;,&#x27;middle&#x27;)+txt(right,170,&#x27;滑轮 B&#x27;,&#x27;middle&#x27;);
-  out+=`&lt;path d=&quot;M${left-23},89 V137 H${left-5} V89 M${left-14},137 V155&quot; fill=&quot;none&quot; class=&quot;structure&quot;/&gt;&lt;line x1=&quot;${left-5}&quot; y1=&quot;${y}&quot; x2=&quot;${left}&quot; y2=&quot;${y}&quot; class=&quot;structure&quot;/&gt;`;
-  out+=`&lt;circle cx=&quot;${right}&quot; cy=&quot;${y+9}&quot; r=&quot;9&quot; class=&quot;structure&quot;/&gt;&lt;circle cx=&quot;${right}&quot; cy=&quot;${y+9}&quot; r=&quot;2&quot; class=&quot;structure&quot;/&gt;&lt;path d=&quot;M${right+9},${y+9} V216&quot; class=&quot;structure&quot; fill=&quot;none&quot;/&gt;&lt;rect x=&quot;${right-6}&quot; y=&quot;216&quot; width=&quot;30&quot; height=&quot;28&quot; rx=&quot;2&quot; class=&quot;structure&quot;/&gt;`;
+  out+=`&lt;g data-part=&quot;fork&quot; tabindex=&quot;0&quot; role=&quot;slider&quot; aria-label=&quot;音叉滑座，有效弦长&quot; aria-valuemin=&quot;20&quot; aria-valuemax=&quot;90&quot; aria-valuenow=&quot;${s.length.toFixed(2)}&quot;&gt;&lt;rect x=&quot;${left-28}&quot; y=&quot;83&quot; width=&quot;38&quot; height=&quot;74&quot; rx=&quot;4&quot; fill=&quot;transparent&quot;/&gt;&lt;path d=&quot;M${left-23},89 V137 H${left-5} V89 M${left-14},137 V155&quot; fill=&quot;none&quot; class=&quot;structure&quot;/&gt;&lt;line x1=&quot;${left-5}&quot; y1=&quot;${y}&quot; x2=&quot;${left}&quot; y2=&quot;${y}&quot; class=&quot;structure&quot;/&gt;&lt;/g&gt;`;
+  out+=`&lt;circle cx=&quot;${right}&quot; cy=&quot;${y+9}&quot; r=&quot;9&quot; class=&quot;structure&quot;/&gt;&lt;circle cx=&quot;${right}&quot; cy=&quot;${y+9}&quot; r=&quot;2&quot; class=&quot;structure&quot;/&gt;&lt;path d=&quot;M${right+9},${y+9} V245&quot; class=&quot;structure&quot; fill=&quot;none&quot;/&gt;`;
+  out+=`&lt;g data-part=&quot;unload&quot; tabindex=&quot;0&quot; role=&quot;button&quot; aria-label=&quot;砝码盘，取下一片&quot;&gt;&lt;rect x=&quot;${right-7}&quot; y=&quot;204&quot; width=&quot;34&quot; height=&quot;43&quot; fill=&quot;transparent&quot;/&gt;&lt;rect x=&quot;${right-6}&quot; y=&quot;243&quot; width=&quot;30&quot; height=&quot;5&quot; rx=&quot;2&quot; class=&quot;structure&quot;/&gt;${Array.from({length:Math.round(state.mass/10)-1},(_,i)=&gt;`&lt;rect x=&quot;${right-3}&quot; y=&quot;${239-i*3.6}&quot; width=&quot;24&quot; height=&quot;3.6&quot; rx=&quot;1&quot; fill=&quot;var(--viz-series-1)&quot; stroke=&quot;var(--background)&quot; stroke-width=&quot;.45&quot;/&gt;`).join(&#x27;&#x27;)}&lt;/g&gt;`;
+  out+=`&lt;g data-part=&quot;load&quot; tabindex=&quot;0&quot; role=&quot;button&quot; aria-label=&quot;备用砝码，加一片&quot;&gt;&lt;rect x=&quot;${right-68}&quot; y=&quot;221&quot; width=&quot;32&quot; height=&quot;26&quot; rx=&quot;3&quot; class=&quot;structure&quot;/&gt;&lt;rect x=&quot;${right-64}&quot; y=&quot;225&quot; width=&quot;24&quot; height=&quot;4&quot; rx=&quot;2&quot; fill=&quot;var(--viz-series-1)&quot;/&gt;&lt;rect x=&quot;${right-64}&quot; y=&quot;232&quot; width=&quot;24&quot; height=&quot;4&quot; rx=&quot;2&quot; fill=&quot;var(--viz-series-1)&quot;/&gt;&lt;/g&gt;`;
   out+=txt(w-1,268,s.mass+&#x27; g&#x27;,&#x27;end&#x27;);
   out+=`&lt;line x1=&quot;${left}&quot; y1=&quot;${y}&quot; x2=&quot;${right}&quot; y2=&quot;${y}&quot; class=&quot;guide&quot;/&gt;`;
   const upper=[],lower=[];for(let i=0;i&lt;=300;i++){const z=i/300,amp=2.6*wave(z,p.r*Math.PI);upper.push([left+span*z,y-amp]);lower.push([left+span*z,y+amp]);}
   out+=`&lt;path d=&quot;${path(upper)} ${path(lower.reverse()).replace(&#x27;M&#x27;,&#x27;L&#x27;)} Z&quot; class=&quot;envelope&quot;/&gt;`;
-  out+=`&lt;path d=&quot;M${left},180 V190 M${left},185 H${right} M${right},180 V190&quot; class=&quot;guide&quot;/&gt;`;
+  out+=`&lt;g data-part=&quot;record&quot; tabindex=&quot;0&quot; role=&quot;button&quot; aria-label=&quot;刻度尺，记录当前位置&quot; aria-disabled=&quot;${!p.near||state.rows.length&gt;=24}&quot;&gt;&lt;rect x=&quot;${left-4}&quot; y=&quot;177&quot; width=&quot;${span+8}&quot; height=&quot;22&quot; rx=&quot;3&quot; fill=&quot;transparent&quot;/&gt;&lt;path d=&quot;M${left},180 V190 M${left},185 H${right} M${right},180 V190&quot; class=&quot;guide focus-edge&quot;/&gt;&lt;/g&gt;`;
   out+=txt((left+right)/2,211,`L = ${(s===state?measuredLength():s.length).toFixed(2)} cm`,&#x27;middle&#x27;);
   if(p.near){for(let i=0;i&lt;p.n;i++)out+=txt(left+span*(i+.5)/p.n,60,String(i+1),&#x27;middle&#x27;);}
-  svg.innerHTML=out;old={...s};
+  const focused=svg.contains(document.activeElement)?document.activeElement.dataset.part:null;
+  svg.innerHTML=out;
+  if(focused)svg.querySelector(`[data-part=&quot;${focused}&quot;]`)?.focus({preventScroll:true});
+  old={...s};
  }
  function save(){try{Promise.resolve(window.openai?.setWidgetState?.({modelContent:{kind:&#x27;standing-wave-lab&#x27;,massGrams:state.mass,lengthCm:state.length,records:state.rows},privateContent:{state,expanded:q(&#x27;#swl-data&#x27;).open}})).catch(()=&gt;{});}catch{}}
  function table(){
@@ -3821,7 +3829,29 @@ body, .stage iframe, .failed { background-color: var(--lab-page); color: var(--l
  function restore(data){const s=data?.privateContent?.state;if(s){if([20,30,40,50,60,70,80,90,100].includes(s.mass))state.mass=s.mass;if(Number.isFinite(s.length))state.length=clamp(s.length,20,90);if(Array.isArray(s.rows))state.rows=s.rows.filter(r=&gt;Number.isFinite(r.m)&amp;&amp;r.m&gt;=19.8&amp;&amp;r.m&lt;=100.2&amp;&amp;Number.isFinite(r.L)&amp;&amp;r.L&gt;=20&amp;&amp;r.L&lt;=90&amp;&amp;Number.isInteger(r.n)&amp;&amp;r.n&gt;0&amp;&amp;r.n&lt;15).slice(0,24);q(&#x27;#swl-data&#x27;).open=data.privateContent.expanded===true;}}
  input.addEventListener(&#x27;input&#x27;,()=&gt;{state.length=+input.value;render(true);});input.addEventListener(&#x27;change&#x27;,save);
  mass.addEventListener(&#x27;change&#x27;,()=&gt;{state.mass=+mass.value;render(true);save();});
- for(const [id,delta] of [[&#x27;#swl-less&#x27;,-.1],[&#x27;#swl-more&#x27;,.1]])q(id).addEventListener(&#x27;click&#x27;,()=&gt;{state.length=Math.round(clamp(state.length+delta,20,90)*100)/100;render(true);save();});
+ function changeLength(next){state.length=Math.round(clamp(next,20,90)*100)/100;render();}
+ function act(part){
+  if(part===&#x27;record&#x27;){q(&#x27;#swl-record&#x27;).click();return;}
+  if(part===&#x27;load&#x27;||part===&#x27;unload&#x27;){state.mass=clamp(state.mass+(part===&#x27;load&#x27;?10:-10),20,100);render(true);save();}
+ }
+ svg.addEventListener(&#x27;click&#x27;,event=&gt;act(event.target.closest(&#x27;[data-part]&#x27;)?.dataset.part));
+ svg.addEventListener(&#x27;keydown&#x27;,event=&gt;{
+  const part=event.target.closest(&#x27;[data-part]&#x27;)?.dataset.part;
+  if(!part)return;
+  if(part===&#x27;fork&#x27;&amp;&amp;event.key.startsWith(&#x27;Arrow&#x27;)){
+   event.preventDefault();changeLength(state.length+([&#x27;ArrowRight&#x27;,&#x27;ArrowUp&#x27;].includes(event.key)?1:-1)*(event.shiftKey?1:.1));save();
+  }else if([&#x27;Enter&#x27;,&#x27; &#x27;].includes(event.key)){event.preventDefault();act(part);}
+ });
+ svg.addEventListener(&#x27;pointerdown&#x27;,event=&gt;{
+  if(event.button!==0||!event.target.closest(&#x27;[data-part=&quot;fork&quot;]&#x27;))return;
+  drag={id:event.pointerId,x:event.clientX,length:state.length};svg.setPointerCapture(event.pointerId);
+ });
+ svg.addEventListener(&#x27;pointermove&#x27;,event=&gt;{
+  if(drag?.id!==event.pointerId)return;
+  const travel=Math.max(60,(svg.getBoundingClientRect().width-84)*.45);
+  changeLength(drag.length-(event.clientX-drag.x)*70/travel);
+ });
+ for(const eventName of [&#x27;pointerup&#x27;,&#x27;pointercancel&#x27;])svg.addEventListener(eventName,()=&gt;{if(drag){drag=null;save();}});
  q(&#x27;#swl-record&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{const p=physics(state);if(!p.near||state.rows.length&gt;=24)return;const observation=state.mass+&#x27;:&#x27;+state.length;if(observation===lastObservation)noise.reset();lastObservation=observation;state.rows.push({m:measuredMass(),L:measuredLength(),n:p.n});table();render();save();});
  q(&#x27;#swl-undo&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{state.rows.pop();table();render();save();});
  restore(window.openai?.widgetState);table();render();new ResizeObserver(()=&gt;draw(state)).observe(root);

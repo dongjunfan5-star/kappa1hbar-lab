@@ -135,6 +135,52 @@ SOFTWARE.
 .iso-swatch-crease{stroke:var(--anatomy-lo)!important}
 @media (max-width:560px){.iso-plate{padding:48px 12px 70px}.iso-plate-corner[data-corner="hint"]{bottom:18px}}
 @media (prefers-reduced-motion:reduce){.iso-line[data-flow],.iso-dots circle[data-pulse]{animation:none}}
+
+[data-part-source] { display: none !important; }
+.rig-tools:not(:has(> :not([data-part-source],[hidden]))) { display: none; }
+[data-instrument-part] { cursor: pointer; touch-action: manipulation; outline: none; }
+[data-instrument-part].instrument-part-drag { cursor: ew-resize; touch-action: none; }
+[data-instrument-part].instrument-part-hidden { display: none; }
+.instrument-part-area { fill: transparent; pointer-events: all; }
+.instrument-part-dot {
+  fill: var(--lab-signal, var(--accent, #a9efce));
+  fill-opacity: .8;
+  stroke: var(--anatomy-card, var(--lab-ink, #10232a));
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+[data-instrument-part]:is(:hover,:focus-visible) :is(.rig-hit-area,.instrument-part-area) {
+  fill: var(--lab-signal, var(--accent, #a9efce));
+  fill-opacity: .22;
+  stroke: var(--lab-signal, var(--accent, #a9efce));
+  stroke-opacity: .76;
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+.instrument-part-engaged :is(.rig-hit-marker,.instrument-part-dot) { fill-opacity: 1; stroke-width: 2; }
+.instrument-controls:popover-open {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  width: min(18rem, calc(100vw - 16px));
+  max-height: min(23rem, calc(100dvh - 16px));
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--lab-control-line, #60737f);
+  border-radius: 8px;
+  background: var(--lab-panel, Canvas);
+  color: var(--lab-ink, CanvasText);
+  box-shadow: 0 6px 22px #07101644;
+}
+.instrument-controls > strong { font-size: .92rem; }
+.instrument-controls label { display: grid; gap: 4px; font-size: .87rem; }
+.instrument-controls :is(input, select, button) { width: 100%; min-width: 0; min-height: 38px; font-size: .94rem; }
+@media (max-width: 600px) {
+  .instrument-controls :is(input,select,button) { min-height: 44px; }
+}
 </style>
   <style>
     :root {
@@ -2440,6 +2486,301 @@ function mountBench(chapter, bench) {
     choices.append(button);
   }
 }
+
+const instrumentParts = new WeakMap();
+
+function rigPartFor(control) {
+  return instrumentParts.get(control) || (control.matches('label') ? instrumentParts.get(control.control) : undefined);
+}
+
+function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
+  const svgNamespace = 'http://www.w3.org/2000/svg';
+  const selector = '[data-instrument-part]';
+  const panel = document.createElement('div');
+  panel.className = 'instrument-controls';
+  panel.setAttribute('popover','manual');
+  host.append(panel);
+
+  const states = groups.map(group=>({group, controls:[], marker:null, svg:null}));
+  const existing = new Map(states.map(state=>[state.group.id,state]));
+  let opened;
+  let drag;
+  let restoreFocus;
+  let lastDrag = -Infinity;
+  let scheduled = false;
+
+  function numberControl(control) {
+    return control?.matches('input[type="range"], input[type="number"]');
+  }
+
+  function labelOf(control) {
+    const label = control.labels?.[0]?.cloneNode(true);
+    label?.querySelectorAll('input,select,button,output').forEach(node=>node.remove());
+    return control.getAttribute('aria-label') || label?.textContent.trim() || control.title || control.textContent.trim();
+  }
+
+  function visible(control) {
+    return !control.closest('[hidden]');
+  }
+
+  function activeControls(state) {
+    return state.controls.filter(visible);
+  }
+
+  function drawing() {
+    const figure=host.querySelector(scene);
+    return figure?.matches('svg') ? figure : figure?.querySelector('svg');
+  }
+
+  function makeMarker(svg, state) {
+    const {at, id, label} = state.group;
+    if (typeof at==='string') {
+      return Array.from(svg.querySelectorAll('[data-rig-hit]')).find(element=>element.dataset.rigHit===at);
+    }
+    if (state.svg===svg && svg.contains(state.marker)) return state.marker;
+    const marker=document.createElementNS(svgNamespace,'g');
+    marker.setAttribute('tabindex','0');
+    marker.setAttribute('role','button');
+    marker.setAttribute('aria-label',label);
+    marker.dataset.instrumentPart=id;
+    const title=document.createElementNS(svgNamespace,'title');
+    title.textContent=label;
+    for (const [name,radius] of [['instrument-part-area',22],['instrument-part-dot',7]]) {
+      const ring=document.createElementNS(svgNamespace,'circle');
+      ring.setAttribute('class',name);
+      ring.setAttribute('r',radius);
+      marker.append(ring);
+    }
+    marker.prepend(title);
+    svg.append(marker);
+    return marker;
+  }
+
+  function sync() {
+    scheduled=false;
+    const svg=drawing();
+    if (!svg) return;
+    for (const state of states) {
+      const {group} = state;
+      state.controls=Array.from(host.querySelectorAll(group.controls.join(',')));
+      for (const control of state.controls) {
+        control.dataset.partSource='';
+        if (control.labels) for (const label of control.labels) label.dataset.partSource='';
+      }
+      const marker=makeMarker(svg,state);
+      state.marker=marker;
+      state.svg=svg;
+      if (!marker) continue;
+      marker.dataset.instrumentPart=group.id;
+      if (typeof group.at!=='string') {
+        const point=typeof group.at==='function' ? group.at(svg) : group.at;
+        marker.setAttribute('transform',`translate(${point.join(' ')})`);
+        const bounds=svg.getBoundingClientRect();
+        if (bounds.width>0) {
+          const radius=Math.min(42,Math.max(22,14*svg.viewBox.baseVal.width/bounds.width));
+          marker.querySelector('.instrument-part-area').setAttribute('r',radius);
+        }
+      }
+      const controls=activeControls(state);
+      const available=controls.length>0 && (!group.when || group.when());
+      marker.classList.toggle('instrument-part-hidden',!available);
+      const single=controls.length===1 ? controls[0] : undefined;
+      marker.classList.toggle('instrument-part-drag',numberControl(single));
+      marker.classList.toggle('instrument-part-engaged',single?.getAttribute('aria-pressed')==='true' || single?.checked===true);
+      marker.setAttribute('aria-label',group.label);
+      marker.setAttribute('aria-disabled',String(!available || controls.every(control=>control.disabled)));
+      if (single && numberControl(single)) {
+        marker.setAttribute('aria-description',`${labelOf(single)} ${single.value}。拖动或用方向键调节，按 Enter 可精确输入。`);
+      } else {
+        marker.removeAttribute('aria-description');
+      }
+      for (const control of state.controls) instrumentParts.set(control,marker);
+    }
+    if (opened) {
+      if (!opened.marker?.isConnected || opened.marker.classList.contains('instrument-part-hidden')) closePanel();
+      else placePanel();
+    }
+    if (restoreFocus) {
+      restoreFocus.marker?.focus({preventScroll:true});
+      restoreFocus=undefined;
+    }
+  }
+
+  function schedule() {
+    if (!scheduled) {
+      scheduled=true;
+      requestAnimationFrame(sync);
+    }
+  }
+
+  function setValue(control, value) {
+    control.value=value;
+    control.dispatchEvent(new Event('input',{bubbles:true}));
+    control.dispatchEvent(new Event('change',{bubbles:true}));
+    schedule();
+  }
+
+  function adjust(control, change, initial = Number(control.value)) {
+    const minimum=control.min==='' ? -Infinity : Number(control.min);
+    const maximum=control.max==='' ? Infinity : Number(control.max);
+    const step=Number(control.step) || 1;
+    const origin=Number.isFinite(minimum) ? minimum : 0;
+    const value=origin + Math.round((initial + change - origin)/step)*step;
+    setValue(control, Number(Math.max(minimum,Math.min(maximum,value)).toPrecision(11)));
+  }
+
+  function placePanel() {
+    const box=opened.marker.getBoundingClientRect();
+    const width=panel.offsetWidth;
+    const height=panel.offsetHeight;
+    const left=Math.max(8,Math.min(innerWidth-width-8,box.left+box.width/2-width/2));
+    const above=box.top-height-8;
+    const top=above>8 ? above : Math.max(8,Math.min(innerHeight-height-8,box.bottom+8));
+    panel.style.left=`${left}px`;
+    panel.style.top=`${top}px`;
+  }
+
+  function closePanel(returnFocus=false) {
+    if (!opened) return;
+    const previous=opened;
+    opened=undefined;
+    panel.hidePopover();
+    if (returnFocus) previous.marker?.focus({preventScroll:true});
+  }
+
+  function openPanel(state) {
+    if (opened===state) return closePanel(true);
+    closePanel();
+    opened=state;
+    const heading=document.createElement('strong');
+    heading.textContent=state.group.label;
+    panel.setAttribute('aria-label',state.group.label);
+    panel.replaceChildren(heading);
+    for (const control of activeControls(state)) {
+      const name=labelOf(control) || state.group.label;
+      const copy=control.cloneNode(true);
+      for (const attribute of Array.from(copy.attributes)) {
+        if (/^(?:data-|on|id$|class$|style$|name$|form$)/.test(attribute.name)) copy.removeAttribute(attribute.name);
+      }
+      copy.value=control.value;
+      if ('checked' in copy) copy.checked=control.checked;
+      copy.disabled=control.disabled;
+      if (copy.matches('button')) {
+        copy.type='button';
+        copy.addEventListener('click',()=>{
+          if (visible(control) && !control.disabled) control.click();
+          closePanel(true);
+          schedule();
+        });
+        panel.append(copy);
+      } else {
+        const label=document.createElement('label');
+        label.append(name,copy);
+        panel.append(label);
+        copy.addEventListener('input',()=>{
+          if (!visible(control) || control.disabled) return;
+          if (copy.type==='checkbox' || copy.type==='radio') control.checked=copy.checked;
+          setValue(control,copy.value);
+          if (copy.matches('select')) closePanel(true);
+        });
+      }
+    }
+    panel.showPopover();
+    placePanel();
+    panel.querySelector('button:not(:disabled),input:not(:disabled),select:not(:disabled)')?.focus({preventScroll:true});
+  }
+
+  function stateAt(event) {
+    let marker=event.target.closest(selector);
+    if (!marker) return;
+    if ((event.type==='pointerdown' || event.type==='click'&&event.detail>0) && marker.ownerSVGElement) {
+      let shortest=Infinity;
+      for (const candidate of marker.ownerSVGElement.querySelectorAll(selector)) {
+        const state=existing.get(candidate.dataset.instrumentPart);
+        if (state?.marker!==candidate || candidate.classList.contains('instrument-part-hidden')) continue;
+        const area=candidate.querySelector('.rig-hit-area,.instrument-part-area');
+        const box=area?.getBoundingClientRect();
+        if (!box?.width || !box.height) continue;
+        const dx=event.clientX-(box.left+box.width/2);
+        const dy=event.clientY-(box.top+box.height/2);
+        const distance=dx*dx+dy*dy;
+        if (distance<shortest && (2*dx/box.width)**2+(2*dy/box.height)**2<=1) {
+          marker=candidate;
+          shortest=distance;
+        }
+      }
+    }
+    const state=existing.get(marker.dataset.instrumentPart);
+    return state?.marker===marker ? state : undefined;
+  }
+
+  function activate(event) {
+    const state=stateAt(event);
+    if (!state || state.group.nativeDrag || state.marker.classList.contains('instrument-part-hidden')) return;
+    const controls=activeControls(state);
+    const single=controls.length===1 ? controls[0] : undefined;
+    if (event.type==='keydown' && numberControl(single) && /^Arrow/.test(event.key)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!single.disabled) adjust(single,(Number(single.step)||1)*(['ArrowUp','ArrowRight'].includes(event.key)?1:-1));
+      return;
+    }
+    if (event.type==='keydown' && (event.repeat || ![' ','Enter'].includes(event.key))) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (performance.now()-lastDrag<240 || !controls.some(control=>!control.disabled)) return;
+    if (single?.matches('button')) {
+      closePanel();
+      single.click();
+      if (event.type==='keydown') restoreFocus=state;
+      schedule();
+    } else openPanel(state);
+  }
+
+  host.addEventListener('click',activate,true);
+  host.addEventListener('keydown',activate,true);
+  host.addEventListener('pointerdown',event=>{
+    const state=stateAt(event);
+    const controls=state && activeControls(state);
+    const control=controls?.length===1 ? controls[0] : undefined;
+    if (event.button!==0 || !numberControl(control) || state.group.nativeDrag || control.disabled || state.marker.classList.contains('instrument-part-hidden')) return;
+    event.stopImmediatePropagation();
+    drag={id:event.pointerId,control,x:event.clientX,y:event.clientY,initial:Number(control.value),moving:false};
+  },true);
+  host.addEventListener('pointermove',event=>{
+    if (drag?.id!==event.pointerId) return;
+    const dx=event.clientX-drag.x;
+    const dy=drag.y-event.clientY;
+    const distance=Math.abs(dx)>=Math.abs(dy) ? dx : dy;
+    if (!drag.moving && Math.abs(distance)<5) return;
+    if (!drag.moving) {
+      drag.moving=true;
+      host.setPointerCapture(event.pointerId);
+      closePanel();
+    }
+    const {control,initial}=drag;
+    const span=control.max!=='' && control.min!=='' ? Number(control.max)-Number(control.min) : NaN;
+    const increment=Number.isFinite(span) ? span/170 : (Number(control.step)||1)/3;
+    adjust(control,distance*increment,initial);
+  });
+  for (const action of ['pointerup','pointercancel','lostpointercapture']) host.addEventListener(action,event=>{
+    if (drag?.id!==event.pointerId) return;
+    if (drag.moving) lastDrag=performance.now();
+    drag=undefined;
+  });
+  document.addEventListener('pointerdown',event=>{
+    if (opened && !panel.contains(event.target) && !stateAt(event)) closePanel();
+  });
+  host.addEventListener('keydown',event=>{
+    if (event.key==='Escape' && opened) closePanel(true);
+  });
+  window.addEventListener('scroll',()=>{ if (opened) placePanel(); },{passive:true});
+  host.addEventListener('input',schedule);
+  host.addEventListener('change',schedule);
+  window.addEventListener('resize',schedule,{passive:true});
+  new MutationObserver(schedule).observe(host,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled','hidden','aria-pressed']});
+  sync();
+}
 </script>
 <script src="../../assets/measurement-noise.js"></script>
 <script>(() => {
@@ -2572,13 +2913,15 @@ function mountBench(chapter, bench) {
         along(sight, lensAxis, [[14, 9], [19, 11], [34, 11], [39, 8], [53, 8]], 'mid') +
         disc(sight, lensAxis, 23, 28, 12, 'hi') + disc(sight, lensAxis, 36, 41, 10, 'hi') +
         disc(sight, lensAxis, 49, 55, 9) + disc(sight, lensAxis, 55, 56, 6, 'lo') + disc(sight, lensAxis, 56, 56.8, 4.9, 'hi') +
-        repeat(5, i => disc(sight, lensAxis, 23 + i, 23.4 + i, 12.12, 'faint'));
+        repeat(5, i => disc(sight, lensAxis, 23 + i, 23.4 + i, 12.12, 'faint')) +
+        '<path data-od-focus-index fill="none" stroke="#a9efce" stroke-width="1.9" stroke-linecap="round"/>';
       const levelOrigin = [16, 13, 10];
       const levelBody = slab(4, 6, 29, 13, 6, 4, 2, 'lo') + slab(7, 9, 23, 7, 10, 1.2, 3, 'hi') +
         barrel(5, 9, 4, 1, 4, 'hi') + barrel(32, 15, 4, 1, 4, 'hi') + line([[17, 9, 11.5], [17, 16, 11.5]]);
 
       const lamp = slab(25, -39, 26, 32, 0, 7, 3) + slab(32, -30, 9, 13, 7, 35, 2) +
-        disc([37, -20, 45], [-1, 0, 0], 0, 11, 9, 'hi') + disc([37, -20, 45], [-1, 0, 0], 11, 13, 7, 'lo');
+        disc([37, -20, 45], [-1, 0, 0], 0, 11, 9, 'hi') + disc([37, -20, 45], [-1, 0, 0], 11, 13, 7, 'lo') +
+        `<circle data-od-uv-indicator cx="${project([25,-20,45])[0]}" cy="${project([25,-20,45])[1]}" r="3.8" fill="#647283"/>`;
       const sprayer = along([-127, -27, 16], [1, 0, 0], [[0, 3], [4, 8, 1], [15, 13, 1], [30, 12, 1], [37, 7, 1], [42, 5]], 'lo') +
         disc([-127, -27, 16], [1, 0, 0], 41, 47, 5.8, 'hi') + disc([-127, -27, 16], [1, 0, 0], 47, 52, 3.2) +
         slab(-160, -12, 36, 12, 2, 1.2, 2) + topLabel(-156, -4, 3.4, 'ATOMIZER', 3.6);
@@ -2594,13 +2937,13 @@ function mountBench(chapter, bench) {
         panelText(79, supplyY + .5, 29, '0 V', 7, 'data-od-volts="" style="fill:#a9efce"') +
         panelText(78, supplyY + .6, 11, '— s', 5, 'data-od-seconds="" style="fill:#a9efce"') +
         disc([149, supplyY, 32], lensAxis, 0, 4, 9, 'lo') + disc([149, supplyY, 32], lensAxis, 4, 7, 7.7, 'hi') +
-        line([[149, supplyY + 7.4, 32], [153, supplyY + 7.4, 36]], 'hi') +
+        '<path data-od-bias-index fill="none" stroke="#a9efce" stroke-width="2" stroke-linecap="round"/>' +
         disc([134, supplyY, 11], lensAxis, 0, 3, 4, 'hi') + disc([157, supplyY, 11], lensAxis, 0, 3, 4, 'hi');
       const leads = cable([[134, 70, 11], [135, 78, 7], [114, 79, 2], [53, 59, 2], [25, 38, 3], [19, -4, 27]], '#8f7368') +
         cable([[157, 70, 11], [157, 81, 7], [143, 83, 2], [111, 83, 2], [45, 66, 2], [19, 33, 6], [13, 21, 16]], '#698593') +
         disc([19, -4, 27], [1, 0, 0], -3, 1, 3.6, 'hi') + disc([13, 21, 16], lensAxis, -2, 1, 3, 'hi');
       const art = k.figureSvg({ width, height, label: '密立根油滴仪，含喷雾球、接线、油雾室剖面、分划显微镜与直流电源', body: [
-        stand, sprayer, hose, chamberBase, chamberRear, lamp, '<g data-od-chamber></g>', chamberFront, levelBody, '<g data-od-bubble></g>', objective, leads, supply,
+        stand, sprayer, hose, chamberBase, chamberRear, lamp, '<g data-od-chamber></g>', chamberFront, '<g data-od-plate-charge></g>', levelBody, '<g data-od-bubble></g>', objective, leads, supply,
         mark('level', '调平螺钉，调整水平泡', [25, 14, 11]), mark('wire', '油雾室上盖，插入或取出定位丝', [-27, -12, 102]),
         mark('spray', '喷雾球，喷入液滴', [-112, -27, 27], 23), mark('focus', '调显微镜目镜和物镜', [-28, 68, 49]),
         mark('field', '电源开关，短路或加场', [134, 71, 11], 16), mark('voltage', '电源旋钮，电压升高一伏', [149, 74, 32]),
@@ -2676,6 +3019,7 @@ function mountBench(chapter, bench) {
       const voltmeter = PhysLabNoise.createSampler();
       const voltageReading = () => state.field ? Number(voltmeter.read('plate-voltage', state.voltage, .85).toFixed(1)) : 0;
       let cancel = () => {};
+      let lightTimer;
       const note = (message) => { element('note').textContent = message; };
       const dropName = () => state.index < 9 ? `${state.index + 1} 号` : state.index === 9 ? '偏暗小滴' : '偏亮大滴';
       const active = () => state.drops[state.index];
@@ -2708,11 +3052,19 @@ function mountBench(chapter, bench) {
           repeat(state.field ? 4 : 13, i => makeCircle(71 + (i * 29 + 25) % 132, 44 + (i * 31 + 24) % 142, .45 + i % 4 * .27, glow[i % 3], .15 + i % 3 * .13)) +
           makeCircle(138 + Math.sin(state.position * 18) * (state.index === 9 ? 5 : state.level ? .8 : 14), scopeTop + state.position * scopeSpan, 1.7 + active().radius * 1.3e6, '#edffd6') : '';
         const [dropX, dropY] = project([chamberX + 4, chamberY + 5, 56 - state.position * 27]);
-        const glass = state.sprayed ? makeCircle(dropX, dropY, 4.1, '#d4f9be', .20) + makeCircle(dropX, dropY, 1.7, '#d4f9be') : '';
+        const dropRadius=state.sprayed ? Math.max(2,active().radius*3.25e6) : 2;
+        const glass = state.sprayed ? makeCircle(dropX, dropY, dropRadius+2.2, '#d4f9be', .24) + makeCircle(dropX, dropY, dropRadius, '#d4f9be') : '';
         const guideWire = state.wire ? `<path d="${path([[-27, -12, 103], [-27, -12, 39]])}" stroke="#d5ab76" stroke-width="1.5" fill="none"/>` : '';
         element('chamber').innerHTML = glass + guideWire;
         const center = project([levelOrigin[0] + (state.level ? 0 : -6.5), levelOrigin[1], levelOrigin[2] + 1.7]);
         element('bubble').innerHTML = makeCircle(center[0], center[1], 3.1, '#8ac88f', .95);
+        const tilt=state.voltage/450*Math.PI*.77;
+        element('bias-index').setAttribute('d',path([[149,supplyY+7.45,32],[149+5.8*Math.sin(tilt),supplyY+7.45,32+5.8*Math.cos(tilt)]]));
+        const objectiveAngle=(state.focus-.8)*1.55;
+        const radius=7.7;
+        element('focus-index').setAttribute('d',path([5.6,radius].map(r=>[-28+r*Math.sin(objectiveAngle),78.4,45+r*Math.cos(objectiveAngle)])));
+        const plateTrace=(z,color)=>`<path d="${path([[chamberX-23,8,z],[chamberX+22,8,z]])}" fill="none" stroke="${color}" stroke-width="2.7" opacity=".85"/>`;
+        element('plate-charge').innerHTML=field?plateTrace(61,field>0?'#f19d65':'#71bbff')+plateTrace(26,field>0?'#71bbff':'#f19d65'):'';
         element('volts').textContent = `${signed(field)} V`;
         element('seconds').textContent = `${fixed(state.timer)} s`;
         element('field-read').textContent = `${signed(field)} V`;
@@ -2804,7 +3156,7 @@ function mountBench(chapter, bench) {
         if (state.wire) return note('定位丝仍在油滴室内。请先取出，再加电场。');
         state.field = !state.field;
         voltmeter.reset();
-        note(state.field ? '旋转电源旋钮微调上板电压，也可用方向键逐伏调整下方输入框。' : '两板已短路。现在撤去电场，可用两条横丝之间的时间计算下落速度。');
+        note(state.field ? '拖动电源旋钮微调上板电压，也可聚焦旋钮后用方向键逐伏调整。' : '两板已短路。现在撤去电场，可用两条横丝之间的时间计算下落速度。');
         observe();
       }
       function voltage(value) {
@@ -2884,6 +3236,9 @@ function mountBench(chapter, bench) {
         if (sample.polarity > 0 || sample.charges <= 1) return note('选一颗能在正的上板电压下悬住的负电滴。这里演示仍保留负电的单电子损失。');
         sample.charges--;
         clearRun();
+        element('uv-indicator').setAttribute('fill','#bf83ff');
+        clearTimeout(lightTimer);
+        lightTimer=setTimeout(()=>element('uv-indicator').setAttribute('fill','#647283'),500);
         note('仿真油滴失去一个电子。用原极性重新调平衡，比较照射前后的平衡电压和下落时间。');
         observe();
       }
@@ -2961,6 +3316,20 @@ function mountBench(chapter, bench) {
       });
       bindHits(host, { 'od-level': levelBase, 'od-wire': wire, 'od-spray': spray, 'od-focus': focus,
         'od-field': switchField, 'od-voltage': () => voltage(state.voltage + 1), 'od-timer': () => timing('fall') });
+      mountPartControls(host,[
+        {id:'od-level-screw',label:'底座调平螺钉',at:'od-level',controls:['[data-od-level]']},
+        {id:'od-position-wire',label:'油雾室上盖定位丝',at:'od-wire',controls:['[data-od-wire]']},
+        {id:'od-eyepiece-focus',label:'显微镜调焦环',at:'od-focus',controls:['[data-od-focus]']},
+        {id:'od-eyepiece-sample',label:'通过观察窗选择液滴',at:project([-28,41,51]),controls:['[data-od-drop]']},
+        {id:'od-atomizer',label:'挤压喷雾球',at:'od-spray',controls:['[data-od-spray]']},
+        {id:'od-atomizer-medium',label:'喷雾球储液口',at:project([-76,-27,18]),controls:['[data-od-medium]']},
+        {id:'od-field-switch',label:'极板加场与短路开关',at:'od-field',controls:['[data-od-field]']},
+        {id:'od-polarity-jack',label:'翻转电源接线极性',at:project([157,70,11]),controls:['[data-od-polarity]']},
+        {id:'od-bias-control',label:'板间电压旋钮',at:'od-voltage',controls:['[data-od-voltage]']},
+        {id:'od-timer-part',label:'计时面板',at:'od-timer',controls:['[data-od-mode]','[data-od-lift]','[data-od-fall]','[data-od-rise]']},
+        {id:'od-meter-memory',label:'电压表读数存储',at:project([95,68,32]),controls:['[data-od-balance]','[data-od-record]','[data-od-undo]']},
+        {id:'od-uv-lamp',label:'紫光灯',at:project([30,-20,46]),controls:['[data-od-uv]']},
+      ]);
       redrawData();
       view();
     },
@@ -2982,7 +3351,7 @@ function mountBench(chapter, bench) {
   article.innerHTML=`<header class="hero"><p class="kicker">${chapterName} · 实验 ${experimentId} · 教材 ${pages(lesson.pages)}</p><h1 id="${key}-title">${lesson.title}</h1><p class="lead">${lesson.summary}</p><p class="hint">页码按教材印刷页计。仪器画面和数值用于仿真练习。</p></header>
     <nav class="parts" aria-label="本节目录"><a href="#${key}-rig">仿真实验台</a>${sections.map(section=>`<a href="#${section.id}">${section.title}</a>`).join('')}</nav>
     <section class="rig-lab" id="${key}-rig"><div class="rig-head"><h2>${bench.title}</h2><p>${bench.intro}</p><p><strong>第一次操作</strong>　${bench.task}</p></div>
-    <div class="rig-instrument"><div class="rig-bar"><strong>实验 ${experimentId} · 仪器台</strong><span>点图上的绿色标记，或用 Tab 找到部件，再按 Enter。</span></div><div class="iso rig-host"></div></div>
+    <div class="rig-instrument"><div class="rig-bar"><strong>实验 ${experimentId} · 仪器台</strong><span>在图上点按部件或拖动旋钮。也可用 Tab 选择后按 Enter 或方向键。</span></div><div class="iso rig-host"></div></div>
     <details class="rig-question"><summary>做完后，试着解释读数</summary><p>${bench.question.prompt}</p><div class="rig-choices"></div><p class="rig-feedback" aria-live="polite"></p></details></section>
     ${sections.map((section,n)=>`<section class="lesson-part" id="${section.id}"><div class="part-head"><h2>${section.title}</h2><span class="page-ref">${pages(section.pages)}</span>${n===0?`<a class="page-ref" href="#${key}-rig">前往仿真实验台 ↑</a>`:''}</div>${section.html}</section>`).join('')}`;
   root.append(article);
@@ -3048,7 +3417,11 @@ function mountBench(chapter, bench) {
   function resolveTarget(step) {
     if (!step.usesBench) return step.topic || step.section;
     if (step.target === 'rig') return lab;
-    return Array.from(lab.querySelectorAll(step.target)).find(element=>element.getClientRects().length) || lab;
+    const controls=Array.from(lab.querySelectorAll(step.target));
+    const parts=typeof rigPartFor==='function' ? controls.flatMap(control=>[
+      rigPartFor(control),...Array.from(control.querySelectorAll('[data-part-source]'),rigPartFor),
+    ]).filter(Boolean) : [];
+    return [...parts,...controls].find(element=>element.getClientRects().length) || lab;
   }
 
   nav.replaceChildren();
