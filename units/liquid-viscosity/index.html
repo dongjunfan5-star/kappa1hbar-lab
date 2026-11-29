@@ -135,6 +135,52 @@ SOFTWARE.
 .iso-swatch-crease{stroke:var(--anatomy-lo)!important}
 @media (max-width:560px){.iso-plate{padding:48px 12px 70px}.iso-plate-corner[data-corner="hint"]{bottom:18px}}
 @media (prefers-reduced-motion:reduce){.iso-line[data-flow],.iso-dots circle[data-pulse]{animation:none}}
+
+[data-part-source] { display: none !important; }
+.rig-tools:not(:has(> :not([data-part-source],[hidden]))) { display: none; }
+[data-instrument-part] { cursor: pointer; touch-action: manipulation; outline: none; }
+[data-instrument-part].instrument-part-drag { cursor: ew-resize; touch-action: none; }
+[data-instrument-part].instrument-part-hidden { display: none; }
+.instrument-part-area { fill: transparent; pointer-events: all; }
+.instrument-part-dot {
+  fill: var(--lab-signal, var(--accent, #a9efce));
+  fill-opacity: .8;
+  stroke: var(--anatomy-card, var(--lab-ink, #10232a));
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+[data-instrument-part]:is(:hover,:focus-visible) :is(.rig-hit-area,.instrument-part-area) {
+  fill: var(--lab-signal, var(--accent, #a9efce));
+  fill-opacity: .22;
+  stroke: var(--lab-signal, var(--accent, #a9efce));
+  stroke-opacity: .76;
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+.instrument-part-engaged :is(.rig-hit-marker,.instrument-part-dot) { fill-opacity: 1; stroke-width: 2; }
+.instrument-controls:popover-open {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  width: min(18rem, calc(100vw - 16px));
+  max-height: min(23rem, calc(100dvh - 16px));
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--lab-control-line, #60737f);
+  border-radius: 8px;
+  background: var(--lab-panel, Canvas);
+  color: var(--lab-ink, CanvasText);
+  box-shadow: 0 6px 22px #07101644;
+}
+.instrument-controls > strong { font-size: .92rem; }
+.instrument-controls label { display: grid; gap: 4px; font-size: .87rem; }
+.instrument-controls :is(input, select, button) { width: 100%; min-width: 0; min-height: 38px; font-size: .94rem; }
+@media (max-width: 600px) {
+  .instrument-controls :is(input,select,button) { min-height: 44px; }
+}
 </style>
   <style>
     :root {
@@ -2440,6 +2486,301 @@ function mountBench(chapter, bench) {
     choices.append(button);
   }
 }
+
+const instrumentParts = new WeakMap();
+
+function rigPartFor(control) {
+  return instrumentParts.get(control) || (control.matches('label') ? instrumentParts.get(control.control) : undefined);
+}
+
+function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
+  const svgNamespace = 'http://www.w3.org/2000/svg';
+  const selector = '[data-instrument-part]';
+  const panel = document.createElement('div');
+  panel.className = 'instrument-controls';
+  panel.setAttribute('popover','manual');
+  host.append(panel);
+
+  const states = groups.map(group=>({group, controls:[], marker:null, svg:null}));
+  const existing = new Map(states.map(state=>[state.group.id,state]));
+  let opened;
+  let drag;
+  let restoreFocus;
+  let lastDrag = -Infinity;
+  let scheduled = false;
+
+  function numberControl(control) {
+    return control?.matches('input[type="range"], input[type="number"]');
+  }
+
+  function labelOf(control) {
+    const label = control.labels?.[0]?.cloneNode(true);
+    label?.querySelectorAll('input,select,button,output').forEach(node=>node.remove());
+    return control.getAttribute('aria-label') || label?.textContent.trim() || control.title || control.textContent.trim();
+  }
+
+  function visible(control) {
+    return !control.closest('[hidden]');
+  }
+
+  function activeControls(state) {
+    return state.controls.filter(visible);
+  }
+
+  function drawing() {
+    const figure=host.querySelector(scene);
+    return figure?.matches('svg') ? figure : figure?.querySelector('svg');
+  }
+
+  function makeMarker(svg, state) {
+    const {at, id, label} = state.group;
+    if (typeof at==='string') {
+      return Array.from(svg.querySelectorAll('[data-rig-hit]')).find(element=>element.dataset.rigHit===at);
+    }
+    if (state.svg===svg && svg.contains(state.marker)) return state.marker;
+    const marker=document.createElementNS(svgNamespace,'g');
+    marker.setAttribute('tabindex','0');
+    marker.setAttribute('role','button');
+    marker.setAttribute('aria-label',label);
+    marker.dataset.instrumentPart=id;
+    const title=document.createElementNS(svgNamespace,'title');
+    title.textContent=label;
+    for (const [name,radius] of [['instrument-part-area',22],['instrument-part-dot',7]]) {
+      const ring=document.createElementNS(svgNamespace,'circle');
+      ring.setAttribute('class',name);
+      ring.setAttribute('r',radius);
+      marker.append(ring);
+    }
+    marker.prepend(title);
+    svg.append(marker);
+    return marker;
+  }
+
+  function sync() {
+    scheduled=false;
+    const svg=drawing();
+    if (!svg) return;
+    for (const state of states) {
+      const {group} = state;
+      state.controls=Array.from(host.querySelectorAll(group.controls.join(',')));
+      for (const control of state.controls) {
+        control.dataset.partSource='';
+        if (control.labels) for (const label of control.labels) label.dataset.partSource='';
+      }
+      const marker=makeMarker(svg,state);
+      state.marker=marker;
+      state.svg=svg;
+      if (!marker) continue;
+      marker.dataset.instrumentPart=group.id;
+      if (typeof group.at!=='string') {
+        const point=typeof group.at==='function' ? group.at(svg) : group.at;
+        marker.setAttribute('transform',`translate(${point.join(' ')})`);
+        const bounds=svg.getBoundingClientRect();
+        if (bounds.width>0) {
+          const radius=Math.min(42,Math.max(22,14*svg.viewBox.baseVal.width/bounds.width));
+          marker.querySelector('.instrument-part-area').setAttribute('r',radius);
+        }
+      }
+      const controls=activeControls(state);
+      const available=controls.length>0 && (!group.when || group.when());
+      marker.classList.toggle('instrument-part-hidden',!available);
+      const single=controls.length===1 ? controls[0] : undefined;
+      marker.classList.toggle('instrument-part-drag',numberControl(single));
+      marker.classList.toggle('instrument-part-engaged',single?.getAttribute('aria-pressed')==='true' || single?.checked===true);
+      marker.setAttribute('aria-label',group.label);
+      marker.setAttribute('aria-disabled',String(!available || controls.every(control=>control.disabled)));
+      if (single && numberControl(single)) {
+        marker.setAttribute('aria-description',`${labelOf(single)} ${single.value}。拖动或用方向键调节，按 Enter 可精确输入。`);
+      } else {
+        marker.removeAttribute('aria-description');
+      }
+      for (const control of state.controls) instrumentParts.set(control,marker);
+    }
+    if (opened) {
+      if (!opened.marker?.isConnected || opened.marker.classList.contains('instrument-part-hidden')) closePanel();
+      else placePanel();
+    }
+    if (restoreFocus) {
+      restoreFocus.marker?.focus({preventScroll:true});
+      restoreFocus=undefined;
+    }
+  }
+
+  function schedule() {
+    if (!scheduled) {
+      scheduled=true;
+      requestAnimationFrame(sync);
+    }
+  }
+
+  function setValue(control, value) {
+    control.value=value;
+    control.dispatchEvent(new Event('input',{bubbles:true}));
+    control.dispatchEvent(new Event('change',{bubbles:true}));
+    schedule();
+  }
+
+  function adjust(control, change, initial = Number(control.value)) {
+    const minimum=control.min==='' ? -Infinity : Number(control.min);
+    const maximum=control.max==='' ? Infinity : Number(control.max);
+    const step=Number(control.step) || 1;
+    const origin=Number.isFinite(minimum) ? minimum : 0;
+    const value=origin + Math.round((initial + change - origin)/step)*step;
+    setValue(control, Number(Math.max(minimum,Math.min(maximum,value)).toPrecision(11)));
+  }
+
+  function placePanel() {
+    const box=opened.marker.getBoundingClientRect();
+    const width=panel.offsetWidth;
+    const height=panel.offsetHeight;
+    const left=Math.max(8,Math.min(innerWidth-width-8,box.left+box.width/2-width/2));
+    const above=box.top-height-8;
+    const top=above>8 ? above : Math.max(8,Math.min(innerHeight-height-8,box.bottom+8));
+    panel.style.left=`${left}px`;
+    panel.style.top=`${top}px`;
+  }
+
+  function closePanel(returnFocus=false) {
+    if (!opened) return;
+    const previous=opened;
+    opened=undefined;
+    panel.hidePopover();
+    if (returnFocus) previous.marker?.focus({preventScroll:true});
+  }
+
+  function openPanel(state) {
+    if (opened===state) return closePanel(true);
+    closePanel();
+    opened=state;
+    const heading=document.createElement('strong');
+    heading.textContent=state.group.label;
+    panel.setAttribute('aria-label',state.group.label);
+    panel.replaceChildren(heading);
+    for (const control of activeControls(state)) {
+      const name=labelOf(control) || state.group.label;
+      const copy=control.cloneNode(true);
+      for (const attribute of Array.from(copy.attributes)) {
+        if (/^(?:data-|on|id$|class$|style$|name$|form$)/.test(attribute.name)) copy.removeAttribute(attribute.name);
+      }
+      copy.value=control.value;
+      if ('checked' in copy) copy.checked=control.checked;
+      copy.disabled=control.disabled;
+      if (copy.matches('button')) {
+        copy.type='button';
+        copy.addEventListener('click',()=>{
+          if (visible(control) && !control.disabled) control.click();
+          closePanel(true);
+          schedule();
+        });
+        panel.append(copy);
+      } else {
+        const label=document.createElement('label');
+        label.append(name,copy);
+        panel.append(label);
+        copy.addEventListener('input',()=>{
+          if (!visible(control) || control.disabled) return;
+          if (copy.type==='checkbox' || copy.type==='radio') control.checked=copy.checked;
+          setValue(control,copy.value);
+          if (copy.matches('select')) closePanel(true);
+        });
+      }
+    }
+    panel.showPopover();
+    placePanel();
+    panel.querySelector('button:not(:disabled),input:not(:disabled),select:not(:disabled)')?.focus({preventScroll:true});
+  }
+
+  function stateAt(event) {
+    let marker=event.target.closest(selector);
+    if (!marker) return;
+    if ((event.type==='pointerdown' || event.type==='click'&&event.detail>0) && marker.ownerSVGElement) {
+      let shortest=Infinity;
+      for (const candidate of marker.ownerSVGElement.querySelectorAll(selector)) {
+        const state=existing.get(candidate.dataset.instrumentPart);
+        if (state?.marker!==candidate || candidate.classList.contains('instrument-part-hidden')) continue;
+        const area=candidate.querySelector('.rig-hit-area,.instrument-part-area');
+        const box=area?.getBoundingClientRect();
+        if (!box?.width || !box.height) continue;
+        const dx=event.clientX-(box.left+box.width/2);
+        const dy=event.clientY-(box.top+box.height/2);
+        const distance=dx*dx+dy*dy;
+        if (distance<shortest && (2*dx/box.width)**2+(2*dy/box.height)**2<=1) {
+          marker=candidate;
+          shortest=distance;
+        }
+      }
+    }
+    const state=existing.get(marker.dataset.instrumentPart);
+    return state?.marker===marker ? state : undefined;
+  }
+
+  function activate(event) {
+    const state=stateAt(event);
+    if (!state || state.group.nativeDrag || state.marker.classList.contains('instrument-part-hidden')) return;
+    const controls=activeControls(state);
+    const single=controls.length===1 ? controls[0] : undefined;
+    if (event.type==='keydown' && numberControl(single) && /^Arrow/.test(event.key)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!single.disabled) adjust(single,(Number(single.step)||1)*(['ArrowUp','ArrowRight'].includes(event.key)?1:-1));
+      return;
+    }
+    if (event.type==='keydown' && (event.repeat || ![' ','Enter'].includes(event.key))) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (performance.now()-lastDrag<240 || !controls.some(control=>!control.disabled)) return;
+    if (single?.matches('button')) {
+      closePanel();
+      single.click();
+      if (event.type==='keydown') restoreFocus=state;
+      schedule();
+    } else openPanel(state);
+  }
+
+  host.addEventListener('click',activate,true);
+  host.addEventListener('keydown',activate,true);
+  host.addEventListener('pointerdown',event=>{
+    const state=stateAt(event);
+    const controls=state && activeControls(state);
+    const control=controls?.length===1 ? controls[0] : undefined;
+    if (event.button!==0 || !numberControl(control) || state.group.nativeDrag || control.disabled || state.marker.classList.contains('instrument-part-hidden')) return;
+    event.stopImmediatePropagation();
+    drag={id:event.pointerId,control,x:event.clientX,y:event.clientY,initial:Number(control.value),moving:false};
+  },true);
+  host.addEventListener('pointermove',event=>{
+    if (drag?.id!==event.pointerId) return;
+    const dx=event.clientX-drag.x;
+    const dy=drag.y-event.clientY;
+    const distance=Math.abs(dx)>=Math.abs(dy) ? dx : dy;
+    if (!drag.moving && Math.abs(distance)<5) return;
+    if (!drag.moving) {
+      drag.moving=true;
+      host.setPointerCapture(event.pointerId);
+      closePanel();
+    }
+    const {control,initial}=drag;
+    const span=control.max!=='' && control.min!=='' ? Number(control.max)-Number(control.min) : NaN;
+    const increment=Number.isFinite(span) ? span/170 : (Number(control.step)||1)/3;
+    adjust(control,distance*increment,initial);
+  });
+  for (const action of ['pointerup','pointercancel','lostpointercapture']) host.addEventListener(action,event=>{
+    if (drag?.id!==event.pointerId) return;
+    if (drag.moving) lastDrag=performance.now();
+    drag=undefined;
+  });
+  document.addEventListener('pointerdown',event=>{
+    if (opened && !panel.contains(event.target) && !stateAt(event)) closePanel();
+  });
+  host.addEventListener('keydown',event=>{
+    if (event.key==='Escape' && opened) closePanel(true);
+  });
+  window.addEventListener('scroll',()=>{ if (opened) placePanel(); },{passive:true});
+  host.addEventListener('input',schedule);
+  host.addEventListener('change',schedule);
+  window.addEventListener('resize',schedule,{passive:true});
+  new MutationObserver(schedule).observe(host,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled','hidden','aria-pressed']});
+  sync();
+}
 </script>
 <script>
 (() => {
@@ -2732,12 +3073,19 @@ function mountBench(chapter, bench) {
       body+=G.box(-43,-33,20,6,222,4,'release-rear-arm')+G.box(-29,-27,6,30,222,4,'release-side-arm')+G.box(-23,-3,13,6,222,4,'release-tip-arm')+G.cyl(-5,0,5,217,10,'release-guide','mid')+G.ring(-5,0,2,227,'hi');
       // Small cups visibly hold the three available balls; this is the size selector.
       body+=G.box(40,-35,45,27,0,3,'ball-tray','lo');
-      [1.5,2,3].forEach((v,i)=>{body+=G.cyl(48+i*14,-22,5,3,2,'ball-cup-'+i,'lo')+G.sphere(48+i*14,-22,6,v*1.5,'stored-ball-'+i);});
+      [1.5,2,3].forEach((v,i)=>{
+        body+=G.cyl(48+i*14,-22,5,3,2,'ball-cup-'+i,'lo')+G.sphere(48+i*14,-22,6,v*1.5,'stored-ball-'+i);
+        const [x,y]=at([48+i*14,-22,5.2]);
+        body+=`<ellipse data-fsize="${v}" cx="${x}" cy="${y}" rx="8.5" ry="5" fill="none" stroke="var(--accent)" stroke-width="1.7"/>`;
+      });
       // Mechanical stopwatch with a genuine projected face, crown and moving hand.
       body+=G.cyl(59,33,21,0,7,'stopwatch-case','mid')+G.cyl(59,33,19.5,7,1,'stopwatch-face','hi')+G.ring(59,33,18,8,'lo');
       body+=G.box(54,10,10,6,2,5,'timer-crown-stem')+G.cyl(59,12,4,7,2,'timer-crown')+G.cyl(59,33,1.2,8,1,'timer-hand-hub');
+      body+=G.cyl(78,46,3.3,7,2,'timer-increment','mid')+G.box(-49,-38,14,12,178,5,'guide-reset-latch','mid');
       const ticks=k.radialTicks(59,33,17,60,5,8,[1.2,3],P);body+=k.lineSvg(ticks.minor,{tone:'lo'})+k.lineSvg(ticks.major,{tone:'mid'});
       body+=`<path data-fneedle class="iso-line" data-tone="lit" d="${k.lineOnTop([59,33],[59,18],8.2,P)}"/>`;
+      const [watchX,watchY]=at([59,42,8.5]);
+      body+=`<circle data-fclock-led cx="${watchX}" cy="${watchY}" r="3.2" stroke="var(--anatomy-hi)" stroke-width=".6"/>`;
       const hit=(id,label,p,r)=>svgHit(id,label,...at(p),r);
       body+=hit('f-release','筒口：释放小球',[-5,0,227],23)+hit('f-balls','球盘：切换球径',[62,-22,6],25)+hit('f-timer','秒表：切换计时起点',[59,33,9],24)+hit('f-zone','下标圈：切换计时区段',[15,2,82],21)+hit('f-temp','温度计：查看液体条件',[-57,-36,150],18);
       host.innerHTML=`<div class="rig-scene" data-parts="${G.count}">${k.figureSvg({width:620,height:470,label:'落球测黏度实验台，筒口、球盘、秒表、下标圈和温度计均可操作',body:[body]})}</div><p class="rig-readout" data-fread aria-live="off"></p><p data-fstatus role="status">先辨认两条标圈，再点筒口释放。键盘Tab可选中图中部件，Enter或空格操作。</p><div class="rig-tools"><button type="button" data-act="release">释放小球</button><button type="button" data-act="pause">暂停 / 继续</button><button type="button" data-act="step">前进0.20 s</button><button type="button" data-act="record">记录本次</button><button type="button" data-act="reset">复位</button></div><p class="hint">教学模型：20°C蓖麻油，η＝0.950 Pa·s、ρ₀＝960 kg/m³，钢球ρ＝7800 kg/m³；筒内径50 mm、液深40 cm。动画按物理时间4倍播放，球体放大以便辨认；刻线触发与运动来自同一位置函数，仪表读数含轻微波动。模型含容器修正，按小Re线性阻力计算；本练习的最高Re约0.10。</p><div class="table-wrap"><table><thead><tr><th>d / mm</th><th>L / cm</th><th>t / s</th><th>η₀ / Pa·s</th><th>诊断</th></tr></thead><tbody data-frows></tbody></table></div><p class="hint">依据：教材pp.95–102，尤其落球装置图5-3与p.100操作。图为原创仪器示意；原章节的完整修正与毛细管练习仍可独立使用。</p>`;
@@ -2752,6 +3100,8 @@ function mountBench(chapter, bench) {
         const a=watch()/60*Math.PI*2;q('[data-fneedle]').setAttribute('d',k.lineOnTop([59,33],[59+15*Math.sin(a),33-15*Math.cos(a)],8.2,P));
         const shift=500*(.2-L);q('[data-lower]').setAttribute('transform',k.translateAlong(P,[0,0,shift]));q('[data-rig-hit="f-zone"]').setAttribute('transform',k.translateAlong(P,[0,0,shift]));
         const next=elapsed===0?'ready':elapsed<model.t1?'approach':elapsed<model.t2?'timing':'done';
+        q('[data-fclock-led]').setAttribute('fill',next==='timing'||(mode==='release'&&next==='approach')?'var(--accent)':next==='done'?'#e3b979':'var(--anatomy-shade-2)');
+        host.querySelectorAll('[data-fsize]').forEach(el=>el.style.display=Number(el.dataset.fsize)===dmm?'':'none');
         if(next!==phase){phase=next;announce({ready:'准备释放。',approach:'小球正在接近上标线。',timing:'小球越过上标线：正常计时区开始。',done:'小球已越过下标线：秒表停止，可以记录。'}[phase]);}
         q('[data-fread]').textContent=`球径 ${diameter().toFixed(2)} mm · 区段 ${(distance()*100).toFixed(2)} cm · ${mode==='lines'?'上标线起计':'释放即计（错误示例）'} · 秒表 ${watch().toFixed(3)} s · 入液深度 ${(model.y(elapsed)*100).toFixed(1)} cm`;
       }
@@ -2770,6 +3120,13 @@ function mountBench(chapter, bench) {
       q('.rig-tools').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)actions[b.dataset.act]();});
       bindHits(host,{'f-release':release,'f-balls':()=>{dmm=[1.5,2,3][([1.5,2,3].indexOf(dmm)+1)%3];reset();announce(`已换成${dmm} mm球；其他液体条件相同。`);},'f-zone':()=>{L=L===.2?.1:.2;reset();announce(`两线距离改为${L*100} cm；上标线仍在液面下5 cm。`);},'f-timer':()=>{mode=mode==='lines'?'release':'lines';reset();announce(mode==='lines'?'从上标圈到下标圈辅助计时。':'错误示例：从释放开始计时，距离却仍采用两标圈之间的L。');},'f-temp':()=>announce(`温度计示${temperature()} °C。液体黏度依赖温度；本次比较固定温度、密度和容器，只改变球径或计时区段。`)});
       table(host,'[data-frows]',rows);draw();
+      mountPartControls(host,[
+        {id:'fall-release',label:'投球导向口',at:'f-release',controls:['[data-act="release"]']},
+        {id:'fall-clock-play',label:'秒表表冠（暂停或续走）',at:at([59,12,10]),controls:['[data-act="pause"]']},
+        {id:'fall-clock-next',label:'秒表分段键（慢进）',at:at([78,46,10]),controls:['[data-act="step"]']},
+        {id:'fall-clock-record',label:'秒表读数记录',at:at([48,49,9]),controls:['[data-act="record"]']},
+        {id:'fall-reset',label:'支架上方复位扣',at:at([-42,-32,183]),controls:['[data-act="reset"]']},
+      ]);
       return {dispose:halt};
     }
   });
@@ -2809,7 +3166,11 @@ function mountBench(chapter, bench) {
       for(const [x,y] of [[-8,-16],[38,-16],[-8,25],[38,25]])body+=G.cyl(x,y,2.1,4,47,'platform-guide-'+x+'-'+y);
       body+=G.knob(44,25,10,'platform-handwheel');
       let stage=G.box(-15,-23,60,56,51,5,'moving-platform','mid')+G.cyl(15,4,24,56,2,'beaker-bottom','hi');
-      stage+=`<g opacity=".17">${G.cyl(15,4,24,58,45,'beaker-glass','hi')}</g><g opacity=".12">${G.cyl(15,4,22,58,34,'sample-water','hi')}</g>`+G.ring(15,4,24,103,'hi')+G.ring(15,4,22,92,'hi');
+      const surface=Array.from({length:49},(_,i)=>{
+        const angle=i/48*2*Math.PI;
+        return at([15+22*Math.cos(angle),4+22*Math.sin(angle),92.2]);
+      });
+      stage+=`<g opacity=".17">${G.cyl(15,4,24,58,45,'beaker-glass','hi')}</g><g opacity=".12">${G.cyl(15,4,22,58,34,'sample-water','hi')}</g>`+G.ring(15,4,24,103,'hi')+G.ring(15,4,22,92,'hi')+`<path data-liquid-surface d="${k.pathOf(surface,true)}" fill="#7ac6dc" opacity=".38"/>`;
       body+=`<g data-pstage>${stage}</g>`;
       // The upper carriage moves; the spring lower end and mirror follow equilibrium.
       let upper=G.box(-51,-37,12,12,250,10,'upper-slider','mid')+G.box(-39,-33,57,6,253,5,'upper-carriage-arm')+G.box(12,-27,6,34,253,5,'spring-forward-arm')+G.cyl(15,4,3,249,4,'spring-top-eye');
@@ -2818,13 +3179,13 @@ function mountBench(chapter, bench) {
       let hanger=G.cyl(15,4,1.2,126,25,'hook-stem')+G.cyl(15,4,9,121,2,'weight-pan','hi')+G.ring(15,4,9,123,'hi');
       hanger+=G.box(10,3,10,2,137,10,'mirror-frame','mid')+G.box(11,5.2,8,.6,138,8,'mirror-face','hi');
       hanger+=G.line([15,4,121],[15,4,92],'hi')+G.line([-1,4,86],[-1,4,92],'hi')+G.line([-1,4,92],[31,4,92],'hi')+G.line([31,4,92],[31,4,86],'hi');
-      body+=`<g data-phanger>${hanger}</g><path data-pfilm fill="currentColor" opacity=".11" stroke="currentColor" stroke-width=".6"/>`;
+      body+=`<g data-phanger>${hanger}<g data-pweights-stacked></g></g><path data-pfilm fill="var(--accent)" fill-opacity=".28" stroke="var(--accent)" stroke-width="1.3"/>`;
       body+=G.box(8,9,1.2,2,120,44,'reference-glass-left-rail','lo')+G.box(20.8,9,1.2,2,120,44,'reference-glass-right-rail','lo')+G.box(9.2,9,11.6,2,120,1.2,'reference-glass-bottom-rail','lo')+G.box(9.2,9,11.6,2,162.8,1.2,'reference-glass-top-rail','lo')+`<g opacity=".18">${G.box(9.2,9.2,11.6,.6,121.2,41.6,'reference-glass','hi')}</g>`;
       body+=`<path data-pmirror class="iso-line" data-tone="hi"/><path data-preflection class="iso-line" data-tone="lo"/>`+G.line([9,10,142],[21,10,142],'hi');
       // Engraved vertical ruler and 0.5–5 g weight set.
       body+=G.box(-52,-26,6,2,170,78,'rod-ruler','lo');for(let z=174;z<=246;z+=4)body+=G.line([-52,-24,z],[-52+(z%20===14?6:3),-24,z]);
       body+=G.box(49,-40,30,49,0,3,'weights-tray','lo');
-      for(let i=0;i<10;i++){const x=56+(i%2)*15,y=-33+Math.floor(i/2)*9;body+=G.cyl(x,y,3.1,3,3,'calibration-weight-'+i,'mid')+G.cyl(x,y,1.2,6,1.6,'weight-grip-'+i,'hi');}
+      for(let i=0;i<10;i++){const x=56+(i%2)*15,y=-33+Math.floor(i/2)*9;body+=`<g data-pweight="${i}">${G.cyl(x,y,3.1,3,3,'calibration-weight-'+i,'mid')+G.cyl(x,y,1.2,6,1.6,'weight-grip-'+i,'hi')}</g>`;}
       const hit=(id,label,pt,r)=>svgHit(id,label,...at(pt),r);
       body+=hit('p-platform','平台手轮：下降0.5毫米',[44,25,16],22)+hit('p-upper','上杆手轮：上调0.25毫米',[-43,-35,265],22)+hit('p-mirror','三线镜：检查对齐',[15,10,142],22)+hit('p-pan','挂盘：空挂归零或浸润',[15,4,123],20)+hit('p-cup','烧杯：切换液体',[15,4,70],24)+hit('p-weights','砝码盘：查看下一组标定读数',[63,-15,6],23);
       host.innerHTML=`<div class="rig-scene" data-parts="${G.count}">${k.figureSvg({width:620,height:470,label:'约利弹簧秤，手轮、三线镜、挂盘、烧杯、砝码均可用键盘或点击操作',body:[body]})}</div><p class="rig-readout" data-pread aria-live="off"></p><p data-pstatus role="status">先点挂盘：记录空挂基线。再点一次，浸润金属丝。</p><div class="rig-tools"><button data-pact="prepare" type="button">空挂归零 / 浸润</button><button data-pact="down" type="button">平台下降0.5 mm</button><button data-pact="up" type="button">上杆上调0.25 mm</button><button data-pact="align" type="button">辅助恢复三线对齐</button><button data-pact="record" type="button">记录临界读数</button><button data-pact="reset" type="button">重新浸润</button></div><div class="rig-tools"><label>上杆增量 / mm <input data-pad type="range" min="0" max="5" step="0.05" value="0"></label></div><p data-pcal class="hint">已标定弹簧 k＝2.00 N/m。点击砝码可逐次查看0.5～5 g的模拟标定读数；旧章节保留完整拟合练习。</p><p class="hint">教学模型：有效丝长 s＝50.0 mm，纯水20°C的σ＝72.75 mN/m；肥皂水32.0 mN/m为假设样品。附加伸长由ΔF/k决定；液膜拉力随形状逐渐增大至2σs。6 mm达到极限、6.8 mm破膜是示范用几何阈值，不是教材实测。弹簧位移放大4倍；用杆位移测力，不把液膜高度当成弹簧伸长。</p><div class="table-wrap"><table><thead><tr><th>样品</th><th>上杆增量 / mm</th><th>ΔF / mN</th><th>σ / mN·m⁻¹</th><th>诊断</th></tr></thead><tbody data-prows></tbody></table></div><p class="hint">依据：教材pp.103–108，约利装置图6-3与三线对齐、5次拉脱操作。原创示意；旧章节的毛细管上升模式仍可独立练习。</p>`;
@@ -2833,8 +3194,15 @@ function mountBench(chapter, bench) {
       function draw(){
         let m=model();if(wet&&!broken&&m.span>6.8){broken=true;m=model();say('液膜已经破裂，附加拉力归零。此刻读数不能用来算表面张力；重新浸润后捕捉破裂前的极值。');}
         q('[data-pstage]').setAttribute('transform',k.translateAlong(P,[0,0,-p*4]));q('[data-pupper]').setAttribute('transform',k.translateAlong(P,[0,0,a*4]));q('[data-pspindle]').innerHTML=k.solidSvg(k.cylinder(15,4,3.3,4,Math.max(3,47-p*4),P,40,.35),{tone:'mid'});
-        q('[data-phanger]').setAttribute('transform',k.translateAlong(P,[0,0,-m.error*4]));
-        const c=coil(151-m.error*4,249+a*4);q('[data-pcoil-back]').setAttribute('d',c.back);q('[data-pcoil-front]').setAttribute('d',c.front);
+        const calibrationDrop=zero?0:weight*4.2;
+        q('[data-phanger]').setAttribute('transform',k.translateAlong(P,[0,0,-m.error*4-calibrationDrop]));
+        const c=coil(151-m.error*4-calibrationDrop,249+a*4);q('[data-pcoil-back]').setAttribute('d',c.back);q('[data-pcoil-front]').setAttribute('d',c.front);
+        q('[data-liquid-surface]').setAttribute('fill',liquid==='water'?'#7ac6dc':'#dedb79');
+        const weightsCount=zero?0:Math.round(weight*2);
+        let stack='';
+        for(let i=0;i<weightsCount;i++) stack+=k.solidSvg(k.cylinder(15,4,4.5,123+i*1.2,1.1,P,24,.15),{tone:'hi'});
+        if(q('[data-pweights-stacked]').innerHTML!==stack)q('[data-pweights-stacked]').innerHTML=stack;
+        host.querySelectorAll('[data-pweight]').forEach(el=>el.style.opacity=Number(el.dataset.pweight)<weightsCount?'.2':'1');
         q('[data-pmirror]').setAttribute('d',k.segment([9,10,142-m.error*4],[21,10,142-m.error*4],P));q('[data-preflection]').setAttribute('d',k.segment([9,10,142+m.error*4],[21,10,142+m.error*4],P));
         const zt=92-m.error*4,zb=92-p*4;
         q('[data-pfilm]').setAttribute('d',wet&&!broken?k.pathOf([at([-1,4,zt]),at([31,4,zt]),at([36,4,zb]),at([-6,4,zb])],true):'');
@@ -2843,7 +3211,7 @@ function mountBench(chapter, bench) {
       }
       function move(np,na){cancel();const p0=p,a0=a;moving=true;cancel=timeline(260,t=>{const u=t*t*(3-2*t);p=p0+(np-p0)*u;a=a0+(na-a0)*u;if(t===1){moving=false;ruler.reset();lastRecord=undefined;}draw();});}
       function reset(){cancel();moving=false;p=0;a=0;broken=false;wet=zero;ruler.reset();lastRecord=undefined;draw();say(zero?'重新浸润。请慢慢下降平台，每次都恢复三线对齐。':'先记录空挂基线。');}
-      function prepare(){if(!zero){zero=true;draw();say('空挂基线l₀已记录，金属丝自重由后续读数差扣除。再点挂盘浸润。');}else {wet=true;reset();}}
+      function prepare(){if(!zero){weight=0;zero=true;draw();say('空挂基线l₀已记录，金属丝自重由后续读数差扣除。再点挂盘浸润。');}else {wet=true;reset();}}
       function down(){if(!wet){say('尚未浸润：先空挂归零，再点挂盘。');return;}if(moving)return;if(broken){say('液膜已经破裂；重新浸润后再测。');return;}move(Math.min(10,p+.5),a);}
       function up(){if(!wet){say('先完成空挂基线与浸润。');return;}if(moving)return;move(p,Math.min(5,a+.25));}
       function align(){if(!wet||broken){say('先浸润完整液膜，再调三线。破裂后没有附加表面拉力可读。');return;}if(moving)return;const target=2*sigma()*.05*clamp(p/6,0,1)/2*1000;move(p,target);say('辅助调整上杆，令下端回到固定基准。观察三条线汇合后，再继续下降平台。');}
@@ -2856,12 +3224,22 @@ function mountBench(chapter, bench) {
       }
       const actions={prepare,down,up,align,record,reset};q('.rig-tools').addEventListener('click',e=>{const b=e.target.closest('[data-pact]');if(b)actions[b.dataset.pact]();});
       q('[data-pad]').addEventListener('input',e=>{if(!wet){e.target.value=a;say('先空挂归零并浸润，再调杆位。');return;}move(p,Number(e.target.value));});
-      bindHits(host,{'p-platform':down,'p-upper':up,'p-mirror':()=>{const m=model();say(Math.abs(m.error)<.08?'三线已对齐：弹簧下端回到同一基准。':'三线未重合：调上杆位置，使镜中横线、基准线与反射像重合。');},'p-pan':prepare,'p-cup':()=>{liquid=liquid==='water'?'soap':'water';reset();say(liquid==='water'?'换为20°C纯水，重新测量。':'换为假设肥皂水样品，重新测量，比较临界伸长是否变小。');},'p-weights':()=>{weight=weight>=5?.5:weight+.5;const force=weight*9.81;
+      bindHits(host,{'p-platform':down,'p-upper':up,'p-mirror':()=>{const m=model();say(Math.abs(m.error)<.08?'三线已对齐：弹簧下端回到同一基准。':'三线未重合：调上杆位置，使镜中横线、基准线与反射像重合。');},'p-pan':prepare,'p-cup':()=>{liquid=liquid==='water'?'soap':'water';reset();say(liquid==='water'?'换为20°C纯水，重新测量。':'换为假设肥皂水样品，重新测量，比较临界伸长是否变小。');},'p-weights':()=>{weight=weight>=5?.5:weight+.5;draw();const force=weight*9.81;
         const extension=Number(PhysLabNoise.sample(force/2,.025).toFixed(3));
         q('[data-pcal]').textContent=`标定模拟：m＝${weight.toFixed(1)} g，F＝${force.toFixed(3)} mN，伸长＝${extension.toFixed(3)} mm；F/Δl＝${(force/extension).toFixed(3)} N/m。砝码标定应在测液体之前完成。`;}});
       // Arrow keys on the physical handwheels offer finer control without leaving the figure.
       host.addEventListener('keydown',e=>{const el=e.target.closest('[data-rig-hit]');if(!el||!['ArrowUp','ArrowDown'].includes(e.key))return;const id=el.dataset.rigHit;if(id==='p-upper'&&wet){e.preventDefault();move(p,clamp(a+(e.key==='ArrowUp'?.05:-.05),0,5));}if(id==='p-platform'&&wet&&!broken){e.preventDefault();move(clamp(p+(e.key==='ArrowDown'?.1:-.1),0,10),a);}});
-      table(host,'[data-prows]',rows);draw();return {dispose:()=>cancel()};
+      table(host,'[data-prows]',rows);draw();
+      mountPartControls(host,[
+        {id:'yolly-pan',label:'约利秤挂盘',at:'p-pan',controls:['[data-pact="prepare"]']},
+        {id:'yolly-platform',label:'烧杯平台手轮',at:'p-platform',controls:['[data-pact="down"]']},
+        {id:'yolly-rod-step',label:'上杆手轮',at:'p-upper',controls:['[data-pact="up"]']},
+        {id:'yolly-rod-fine',label:'上杆刻度滑套',at:()=>at([-53,-24,244+a*4]),controls:['[data-pad]']},
+        {id:'yolly-align',label:'上杆对线调节套',at:()=>at([-42,-25,250+a*4]),controls:['[data-pact="align"]']},
+        {id:'yolly-record',label:'三线标尺读数记录',at:at([20,10,159]),controls:['[data-pact="record"]']},
+        {id:'yolly-rewet',label:'烧杯托座复位',at:()=>at([31,19,55-p*4]),controls:['[data-pact="reset"]']},
+      ]);
+      return {dispose:()=>cancel()};
     }
   });
 })();
@@ -2891,7 +3269,7 @@ function mountBench(chapter, bench) {
   </header>
   <nav class="parts" aria-label="本节目录"><a href="#${key}-rig">仿真实验台</a>${sections.map(part => `<a href="#${part.key}">${part.title}</a>`).join('')}</nav>
   <section class="rig-lab" id="${key}-rig"><div class="rig-head"><h2>${bench.title}</h2><p>${bench.intro}</p><p><strong>第一次操作</strong>　${bench.task}</p></div>
-    <div class="rig-instrument"><div class="rig-bar"><strong>实验 ${lesson.id} · 仪器台</strong><span>点击图中绿色标记操作，也可用 Tab 和 Enter。</span></div><div class="iso rig-host"></div></div>
+    <div class="rig-instrument"><div class="rig-bar"><strong>实验 ${lesson.id} · 仪器台</strong><span>在图上点按部件或拖动旋钮。也可用 Tab 选择后按 Enter 或方向键。</span></div><div class="iso rig-host"></div></div>
     <details class="rig-question"><summary>做完后，试着解释读数</summary><p>${bench.question.prompt}</p><div class="rig-choices"></div><p class="rig-feedback" aria-live="polite"></p></details>
   </section>
   ${legacyLink}
@@ -2960,7 +3338,11 @@ function mountBench(chapter, bench) {
   function resolveTarget(step) {
     if (!step.usesBench) return step.topic || step.section;
     if (step.target === 'rig') return lab;
-    return Array.from(lab.querySelectorAll(step.target)).find(element=>element.getClientRects().length) || lab;
+    const controls=Array.from(lab.querySelectorAll(step.target));
+    const parts=typeof rigPartFor==='function' ? controls.flatMap(control=>[
+      rigPartFor(control),...Array.from(control.querySelectorAll('[data-part-source]'),rigPartFor),
+    ]).filter(Boolean) : [];
+    return [...parts,...controls].find(element=>element.getClientRects().length) || lab;
   }
 
   nav.replaceChildren();
