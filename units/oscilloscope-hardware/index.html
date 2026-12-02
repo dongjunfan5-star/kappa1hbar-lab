@@ -122,6 +122,44 @@ body { font-family: var(--lab-font); }
 </head>
 <body>
 <nav class="learning-topbar" aria-label="实验入口"><a href="../../">← 实验目录</a><span>示波器</span></nav>
+<style id="physlab-handout-style">
+.physlab-handout { font: 15px/1.75 var(--lab-font, system-ui, 'Microsoft YaHei', sans-serif); color: var(--lab-ink, #141b21); background: var(--lab-panel, #fff); border-bottom: 1px solid var(--lab-line, #d6dce1); }
+.physlab-handout > summary { cursor: pointer; padding: 10px clamp(14px, 4vw, 28px); font-weight: 650; color: var(--lab-signal, #875200); }
+.physlab-handout > div { max-width: 980px; margin: 0 auto; padding: 0 clamp(14px, 4vw, 28px) 22px; }
+.physlab-handout h3 { font-size: 16px; margin: 20px 0 6px; }
+.physlab-handout p, .physlab-handout li { margin-block: 6px; }
+.physlab-handout .note { color: var(--lab-muted, #46525d); font-size: 14px; }
+.physlab-handout .formula { padding: 8px 12px; border-left: 3px solid var(--lab-signal, #875200); background: var(--lab-stage, #e9edf0); border-radius: 0 6px 6px 0; overflow-x: auto; }
+.physlab-handout table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.physlab-handout th, .physlab-handout td { border-bottom: 1px solid var(--lab-line, #d6dce1); padding: 6px 8px; text-align: left; }
+.physlab-handout .wrap { overflow-x: auto; }
+.physlab-handout details { border-top: 1px solid var(--lab-line, #d6dce1); padding-block: 6px; }
+.physlab-handout details summary { cursor: pointer; font-weight: 600; }
+</style>
+<details class="physlab-handout"><summary>本校讲义要点：仪器型号、参数差异与测量要求（点击展开）</summary><div>
+<p class="note">按本校讲义《示波器的使用》整理。实验室的仪器是 Tektronix TBS1052B 数字示波器和 SIGLENT SDG1032X 任意波形发生器，另有 1 m 同轴线若干、10 m 同轴线 1–2 条（RG174，BNC 接口）。下面页面里与讲义不同的地方以这里为准；页面里的三角波上升时间、RC 积分与微分、整块“模拟 CRT 示波器”来自教材，讲义没有这些任务。</p>
+<h3>成绩与安全</h3>
+<ul>
+<li>预习测 10 分，出门测 5 分，操作 85 分。课前看两个预习视频（示波器、任意波形发生器）。基础、提升内容必做，进阶、高阶选做；当堂交讲义附录二的数据处理单。</li>
+<li>注意人身安全，不得用手直接触摸电路中的导电部分。<strong>信号源输出电压不得超过 20 V。</strong></li>
+<li>连接和取下信号源、示波器的电缆时，按老师指导的方法操作，不得粗暴拉拔。</li>
+<li>离开之前把实验台收拾到初始状态。</li>
+</ul>
+<h3>与页面不同的参数</h3>
+<div class="wrap"><table><thead><tr><th>项目</th><th>页面里的写法</th><th>本校讲义</th></tr></thead><tbody>
+<tr><td>测内置方波周期的时基</td><td>0.1、0.2、0.5 ms/格</td><td>100 μs/cm、<strong>250 μs/cm</strong>、500 μs/cm</td></tr>
+<tr><td>方波幅度</td><td>“幅度 1.0 V，未注明定义”</td><td>峰峰值 V<sub>pp</sub> = 1.0 V</td></tr>
+<tr><td>带宽与采样率</td><td>带宽不是采样率的一半</td><td>讲义的简化说法是“可准确测量的最高频率为采样率的一半”，并要求采样率大于实际带宽的 5–10 倍；两者并不矛盾，后一句才是选用仪器时的依据</td></tr>
+</tbody></table></div>
+<h3>测量任务里页面没写的要求</h3>
+<ul>
+<li><strong>周期要用三种方法测：</strong>从显示屏读格数、用示波器光标、用示波器的测量功能。并回答：哪种时基测出的数据更准确？为什么？</li>
+<li><strong>电压测量的档位：</strong>信号发生器的 V<sub>pp</sub> 依次取 2 mV、4 mV、16 mV、64 mV、256 mV、1 V、4 V、16 V，每个都要重新选合适的垂直档位再读。</li>
+<li><strong>李萨如图形测未知频率：</strong>使 X、Y 轴切点数之比为 2/3 或 3/4 等。公用任意波形发生器的频率由其他同学帮助设置；调节本机任意波形发生器的频率微调旋钮使图形稳定，手绘李萨如图形。</li>
+<li><strong>脉冲测量：</strong>记录时基、发生器的设置值、用光标测量的值、用测量功能测量的值；简述三种波形的异同点。</li>
+<li><strong>反射法测同轴线中的传播速度：</strong>记录输入信号频率、脉冲宽度、待测同轴线长度、反射信号延迟时间；结果表示为真空光速（299792458 m/s）的百分比。延迟时间对应脉冲在线上走一个来回，v = 2L/Δt。</li>
+</ul>
+<p>李萨如、叠加、脉冲、反射法和频差各项的具体数值（25/50/500 μs 与 10 ms；2/4/8 V；0–180°；1.5/2 kHz；16.8 ns、2 μs、20 μs；32.6 ns；999.0–999.9 与 1000.1–1001.0 Hz）页面与讲义一致。</p></div></details><!--/physlab-handout-->
 <iframe id="codex-visualization" sandbox="allow-scripts" referrerpolicy="no-referrer" title="Oscilloscope Lab" data-srcdoc="&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot; data-visualize-standalone&gt;
 &lt;head&gt;

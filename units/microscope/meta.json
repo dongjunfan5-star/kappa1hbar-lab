@@ -1,0 +1,19 @@
+{
+  "title": "显微镜的使用",
+  "chapter": "光学",
+  "summary": "从低倍到高倍找到清晰的像，用标尺给每个物镜定标，再测量单缝、小孔、光纤、头发和孢子的尺寸。",
+  "tags": [
+    "显微镜",
+    "数值孔径",
+    "分辨本领",
+    "定标",
+    "CCD",
+    "仿真实验"
+  ],
+  "level": 1,
+  "entry": "index.html",
+  "interactive": true,
+  "cover": "anatomy-cover.png",
+  "order": 30,
+  "duration": 150
+}

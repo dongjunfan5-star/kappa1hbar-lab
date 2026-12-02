@@ -1992,7 +1992,7 @@ body, .stage iframe, .failed { background-color: var(--lab-page); color: var(--l
   </div>
   <div id="se-frequency">
     <label class="form-label" for="se-freq">信号频率 <output id="se-freq-value">35.00 kHz</output></label>
-    <input class="form-range" id="se-freq" type="range" min="35" max="38" step="0.01" value="35">
+    <input class="form-range" id="se-freq" type="range" min="34" max="38" step="0.01" value="35">
   </div>
   <div id="se-movement" hidden>
     <label class="form-label" for="se-position">接收器向外移动 ΔL <output id="se-position-value">0.000 mm</output></label>
@@ -2031,7 +2031,7 @@ body, .stage iframe, .failed { background-color: var(--lab-page); color: var(--l
   const noise=PhysLabNoise.createSampler();
   let s={mode:'tune',freq:35,position:0,length:100}, frame=0, drawn=null, drag=null;
   const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
-  function apply(v){if(!v||v.kind!=='sound-experiment')return; if(['tune','amplitude','phase','pulse'].includes(v.mode))s.mode=v.mode; for(const k of ['freq','position','length'])if(Number.isFinite(v[k]))s[k]=v[k];s.freq=clamp(s.freq,35,38);s.position=clamp(s.position,0,3*speed/s.freq);s.length=clamp(s.length,100,300);}
+  function apply(v){if(!v||v.kind!=='sound-experiment')return; if(['tune','amplitude','phase','pulse'].includes(v.mode))s.mode=v.mode; for(const k of ['freq','position','length'])if(Number.isFinite(v[k]))s[k]=v[k];s.freq=clamp(s.freq,34,38);s.position=clamp(s.position,0,3*speed/s.freq);s.length=clamp(s.length,100,300);}
   function save(){window.openai?.setWidgetState?.({modelContent:{kind:'sound-experiment',...s},privateContent:null})?.catch(()=>{});}
   function path(points){return points.map((p,i)=>(i?'L':'M')+p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ');}
   function text(x,y,t,anchor='start',cls=''){return `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}">${t}</text>`;}
@@ -2060,7 +2060,7 @@ body, .stage iframe, .failed { background-color: var(--lab-page); color: var(--l
     const receiver=`<rect x="${rx+9}" y="65" width="30" height="55" rx="3" class="frame"/><rect x="${rx}" y="59" width="9" height="67" class="frame"/>`;
     a+=v.mode==='tune'?receiver:`<g data-part="receiver" tabindex="0" role="slider" aria-label="${v.mode==='pulse'?'传播距离':'接收器位置'}" aria-valuemin="${v.mode==='pulse'?100:0}" aria-valuemax="${v.mode==='pulse'?300:(3*lambda).toFixed(3)}" aria-valuenow="${v.mode==='pulse'?v.length.toFixed(0):v.position.toFixed(3)}">${receiver}</g>`;
     const angleFreq=1.4*(v.freq-36.5);
-    if(v.mode==='tune')a+=`<g data-part="frequency" tabindex="0" role="slider" aria-label="信号发生器频率" aria-valuemin="35" aria-valuemax="38" aria-valuenow="${v.freq.toFixed(2)}"><circle cx="${sx-3}" cy="126" r="11" class="frame"/><path d="M${sx-3} 126L${sx-3+8*Math.sin(angleFreq)} ${126-8*Math.cos(angleFreq)}" class="signal"/></g>`;
+    if(v.mode==='tune')a+=`<g data-part="frequency" tabindex="0" role="slider" aria-label="信号发生器频率" aria-valuemin="34" aria-valuemax="38" aria-valuenow="${v.freq.toFixed(2)}"><circle cx="${sx-3}" cy="126" r="11" class="frame"/><path d="M${sx-3} 126L${sx-3+8*Math.sin(angleFreq)} ${126-8*Math.cos(angleFreq)}" class="signal"/></g>`;
     if(v.mode==='pulse')a+=`<path d="M${sx+20} 90H${rx}" stroke="var(--viz-series-1)" stroke-opacity=".55" stroke-width="8"/>`;
     const gap=rx-sx-20;
     for(let j=1;j<=5;j++){const xx=sx+20+gap*j/6; a+=`<path d="M${xx},75 Q${xx+13},92 ${xx},109" class="signal" opacity="${.32+j*.1}"/>`;}
@@ -2128,7 +2128,7 @@ body, .stage iframe, .failed { background-color: var(--lab-page); color: var(--l
   length.addEventListener('input',()=>{s.length=+length.value;render(true);});length.addEventListener('change',save);
   function switchMode() { mode.selectedIndex=(mode.selectedIndex+1)%mode.options.length;mode.dispatchEvent(new Event('change')); }
   function setPart(part,delta,initial=s){
-    if(part==='frequency') {s.freq=clamp(Math.round((initial.freq+delta)*100)/100,35,38);s.position=clamp(s.position,0,3*speed/s.freq);}
+    if(part==='frequency') {s.freq=clamp(Math.round((initial.freq+delta)*100)/100,34,38);s.position=clamp(s.position,0,3*speed/s.freq);}
     else if(s.mode==='pulse')s.length=clamp(Math.round(initial.length+delta),100,300);
     else s.position=clamp(Math.round((initial.position+delta)*1000)/1000,0,3*speed/s.freq);
     render();

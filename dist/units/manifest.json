@@ -1,13 +1,14 @@
 {
   "site": "大学物理实验 · 交互实验站",
-  "generatedAt": "2026-12-02T12:31:35.206Z",
-  "count": 26,
+  "generatedAt": "2026-12-02T16:51:01.813Z",
+  "count": 31,
   "chapters": [
     "力学",
     "热学",
     "电磁学",
     "光学",
-    "近代物理学实验"
+    "近代物理学实验",
+    "综合体验"
   ],
   "items": [
     {
@@ -195,6 +196,29 @@
       "cover": "units/sound-speed/anatomy-cover.png",
       "entry": "anatomy.html",
       "entryUrl": "units/sound-speed/anatomy.html",
+      "interactive": true
+    },
+    {
+      "slug": "simple-pendulum",
+      "title": "单摆法测重力加速度",
+      "chapter": "力学",
+      "order": 27,
+      "summary": "先用不确定度分析决定要数多少个周期，再量摆长、累计计时求 g；改变摆长作 l–T² 直线再求一次。",
+      "tags": [
+        "单摆",
+        "重力加速度",
+        "累积放大法",
+        "不确定度",
+        "方案设计",
+        "仿真实验"
+      ],
+      "level": 1,
+      "duration": 120,
+      "updated": null,
+      "author": "",
+      "cover": "units/simple-pendulum/anatomy-cover.png",
+      "entry": "index.html",
+      "entryUrl": "units/simple-pendulum/index.html",
       "interactive": true
     },
     {
@@ -398,6 +422,29 @@
       "interactive": true
     },
     {
+      "slug": "digital-thermometer",
+      "title": "数字体温计",
+      "chapter": "电磁学",
+      "order": 28,
+      "summary": "把 Pt1000 铂电阻接进直流电桥，先调平衡，再让水升温，用失衡输出的毫伏数读温度。",
+      "tags": [
+        "非平衡电桥",
+        "Pt1000",
+        "温度传感器",
+        "非电量电测",
+        "线性",
+        "仿真实验"
+      ],
+      "level": 2,
+      "duration": 150,
+      "updated": null,
+      "author": "",
+      "cover": "units/digital-thermometer/anatomy-cover.png",
+      "entry": "index.html",
+      "entryUrl": "units/digital-thermometer/index.html",
+      "interactive": true
+    },
+    {
       "slug": "silicon-photocell",
       "title": "硅光电池光电特性的研究",
       "chapter": "光学",
@@ -534,6 +581,53 @@
       "interactive": true
     },
     {
+      "slug": "diffraction",
+      "title": "衍射实验",
+      "chapter": "光学",
+      "order": 29,
+      "summary": "让激光通过单缝、双缝和小孔，用 CCD 扫过衍射图样，由条纹位置反推缝宽、缝间距和孔径。",
+      "tags": [
+        "夫琅禾费衍射",
+        "单缝",
+        "双缝",
+        "圆孔",
+        "艾里斑",
+        "缺级",
+        "仿真实验"
+      ],
+      "level": 2,
+      "duration": 150,
+      "updated": null,
+      "author": "",
+      "cover": "units/diffraction/anatomy-cover.png",
+      "entry": "index.html",
+      "entryUrl": "units/diffraction/index.html",
+      "interactive": true
+    },
+    {
+      "slug": "microscope",
+      "title": "显微镜的使用",
+      "chapter": "光学",
+      "order": 30,
+      "summary": "从低倍到高倍找到清晰的像，用标尺给每个物镜定标，再测量单缝、小孔、光纤、头发和孢子的尺寸。",
+      "tags": [
+        "显微镜",
+        "数值孔径",
+        "分辨本领",
+        "定标",
+        "CCD",
+        "仿真实验"
+      ],
+      "level": 1,
+      "duration": 150,
+      "updated": null,
+      "author": "",
+      "cover": "units/microscope/anatomy-cover.png",
+      "entry": "index.html",
+      "entryUrl": "units/microscope/index.html",
+      "interactive": true
+    },
+    {
       "slug": "photoelectric-effect",
       "title": "光电效应实验",
       "chapter": "近代物理学实验",
@@ -595,6 +689,30 @@
       "entry": "index.html",
       "entryUrl": "units/atomic-spectra/index.html",
       "interactive": true
+    },
+    {
+      "slug": "everyday-physics",
+      "title": "生活中的物理实验",
+      "chapter": "综合体验",
+      "order": 31,
+      "summary": "四十多个与身边现象有关的小实验目录：课堂至少做 7 个，按类别挑选、预读待研究问题，并生成自己的记录单。",
+      "tags": [
+        "观察体验",
+        "演示实验",
+        "记录单",
+        "驻波",
+        "偏振",
+        "角动量",
+        "表面张力"
+      ],
+      "level": 1,
+      "duration": 120,
+      "updated": null,
+      "author": "",
+      "cover": "units/everyday-physics/anatomy-cover.png",
+      "entry": "index.html",
+      "entryUrl": "units/everyday-physics/index.html",
+      "interactive": false
     }
   ]
 }

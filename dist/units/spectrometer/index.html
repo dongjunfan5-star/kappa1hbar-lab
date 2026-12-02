@@ -132,6 +132,64 @@ body { color: var(--lab-ink); font-family: var(--lab-font); }
 </head>
 <body>
 <header class="learning-topbar"><a href="../../index.html">← 实验站目录</a><span>分光计</span></header>
+<style id="physlab-handout-style">
+.physlab-handout { font: 15px/1.75 var(--lab-font, system-ui, 'Microsoft YaHei', sans-serif); color: var(--lab-ink, #141b21); background: var(--lab-panel, #fff); border-bottom: 1px solid var(--lab-line, #d6dce1); }
+.physlab-handout > summary { cursor: pointer; padding: 10px clamp(14px, 4vw, 28px); font-weight: 650; color: var(--lab-signal, #875200); }
+.physlab-handout > div { max-width: 980px; margin: 0 auto; padding: 0 clamp(14px, 4vw, 28px) 22px; }
+.physlab-handout h3 { font-size: 16px; margin: 20px 0 6px; }
+.physlab-handout p, .physlab-handout li { margin-block: 6px; }
+.physlab-handout .note { color: var(--lab-muted, #46525d); font-size: 14px; }
+.physlab-handout .formula { padding: 8px 12px; border-left: 3px solid var(--lab-signal, #875200); background: var(--lab-stage, #e9edf0); border-radius: 0 6px 6px 0; overflow-x: auto; }
+.physlab-handout table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.physlab-handout th, .physlab-handout td { border-bottom: 1px solid var(--lab-line, #d6dce1); padding: 6px 8px; text-align: left; }
+.physlab-handout .wrap { overflow-x: auto; }
+.physlab-handout details { border-top: 1px solid var(--lab-line, #d6dce1); padding-block: 6px; }
+.physlab-handout details summary { cursor: pointer; font-weight: 600; }
+</style>
+<details class="physlab-handout"><summary>本校讲义要点：光栅测波长、三棱镜折射率（点击展开）</summary><div>
+<p class="note">按本校两份讲义《分光计的调节和使用》《用分光计测量三棱镜的折射率》整理。下面页面里的调节、读数、顶角和最小偏向角内容与讲义一致；不同的是：<strong>“分光计的调节和使用”这次课的测量任务是光栅</strong>，页面里只把光栅放在第 10 个主题当作扩展。页头的“实验20 · 教材174–183页”是教材编号。</p>
+<h3>两次课都适用的注意事项</h3>
+<ul>
+<li>汞灯需提前预热 10 分钟，实验过程中不要关闭，不要震动。若关闭，需等完全冷却下来才能再次开启。</li>
+<li>爱护光学元件：轻拿轻放；任何时候都不要用手触及光学表面，只能拿磨砂面（如棱镜的上下底面）；不要对着光学元件表面说话、咳嗽、打喷嚏。</li>
+<li>“转动载物台”是指转动游标盘带动载物台一起转动。</li>
+<li>狭缝宽度 1 mm 左右为宜，切忌狭缝宽度过小，损坏刀口。</li>
+<li>锁紧螺钉锁住即可，不可用力过大。</li>
+</ul>
+<h3>一、分光计的调节和使用：用光栅测波长</h3>
+<p>本实验不写实验报告，当堂把测量结果（光栅常数和光的波长）交给上课老师。</p>
+<div class="formula">正入射：d sin φ = kλ（k = 0, ±1, ±2, …）　　斜入射：d (sin φ − sin i) = kλ</div>
+<p>d 是光栅常数，1/d 叫光栅的空间频率，i 是入射光与光栅法线的夹角。只有正入射才能用第一个式子，所以调完分光计之后还要多调两步：</p>
+<ol>
+<li><strong>使光栅平面与平行光管光轴垂直。</strong>先用汞灯照亮狭缝，让望远镜分划板的中心竖线对准狭缝像，固定望远镜。把光栅放在载物台上，目测使光栅平面垂直平分 a、b 两螺钉的连线，c 在光栅平面内，光栅平面大致垂直于望远镜。再用自准直法调载物台，直到光栅平面反射回来的绿“+”字像与分划板上方的调整叉丝中心重合，随即固定游标盘。只需对光栅的一面调节，不再转 180°。</li>
+<li><strong>使光栅刻痕与仪器转轴平行。</strong>松开望远镜紧固螺丝，转动望远镜找到 0 级两侧的 ±1、±2 级谱线，调螺钉 c 使各条谱线的中点与分划板圆心重合，即两边光谱等高。调好后回头检查第 1 步是否仍然满足，反复调到两个条件同时满足。此后游标盘固定，不要再碰光栅。</li>
+</ol>
+<ul>
+<li><strong>提升内容：</strong>以低压汞灯为光源，整体移动分光计对准光源。测出 k = ±1 级、波长 546.07 nm 绿光的衍射角 φ₊₁ 和 φ₋₁，代入公式求 d。</li>
+<li><strong>进阶内容：</strong>在 k = ±1 级，分别测出汞灯的蓝紫线和两条黄线的衍射角，算出它们的波长。</li>
+<li><strong>高阶内容：</strong>探究影响谱线分辨率的因素，分辨汞灯或钠灯黄光的双线结构（汞灯 Δλ = 2 nm，钠灯 Δλ = 0.6 nm）。</li>
+</ul>
+<div class="wrap"><table><thead><tr><th>记录内容</th><th>读数</th><th>次数</th></tr></thead><tbody>
+<tr><td>0 级位置</td><td>游标 θ₁、θ₂</td><td>3 次</td></tr><tr><td>绿线 +1 级、−1 级</td><td>游标 θ₁、θ₂</td><td>各 3 次</td></tr>
+<tr><td>蓝紫线、内侧黄线、外侧黄线的 ±1 级</td><td>游标 θ₁、θ₂</td><td>各 1 次</td></tr></tbody></table></div>
+<p>由 ±1 级绿线的衍射角（3 次取平均）求 d；再由其余三条谱线 +1、−1 级衍射角的平均值求波长（nm）。讲义的读数示例是图 5 的 311°15′。</p>
+<details><summary>1）使用公式 d sin φ = kλ 应保证什么条件？实验中是如何保证的？如何检查条件是否满足？</summary><p>条件是平行光垂直入射到光栅上，并且刻痕与转轴平行。前者靠自准直法使光栅面垂直于望远镜（此时望远镜已对准平行光管）来保证；后者靠调螺钉 c 使两侧谱线等高来保证。检查：同一条谱线的 +1 级和 −1 级衍射角应相等，相差明显就说明不是正入射。取 ±1 级的平均还能消去小的入射角偏差的一阶影响。</p></details>
+<details><summary>2）放置光栅时为什么要求光栅平面垂直平分 a、b 连线？只垂直而不平分可以吗？</summary><p>垂直平分时，调 a、b 只改变光栅平面的俯仰（法线方向），调 c 只让光栅在自身平面内转动（刻痕方向），两步调节互不干扰。只垂直不平分时，c 不在光栅平面内，调 c 会同时改变俯仰，两个条件来回牵连；仍然能调好，但要反复多次。</p></details>
+<details><summary>3）实验中如果两边光谱线不等高，对测量结果有何影响？</summary><p>说明刻痕与转轴不平行，衍射面不垂直于转轴。度盘量到的是衍射角在水平面上的投影，比真实衍射角小，算出的波长偏小（或 d 偏大）；同时谱线在视场里倾斜、偏离中心，对线也不准。</p></details>
+<h3>二、用分光计测量三棱镜的折射率</h3>
+<p>本实验要求计算三棱镜材料的折射率及其<strong>标准不确定度</strong>，并完成讲义中的实验报告思考题。装置：分光计，汞灯，挡光板，双平面反射镜，三棱镜，放大镜等。</p>
+<div class="formula">n = sin[(δ<sub>min</sub> + A)/2] / sin(A/2)　　柯西公式：n(λ) = a + b/λ² + c/λ⁴</div>
+<ul>
+<li><strong>基础内容：</strong>调整分光计；使棱镜两个光学侧面垂直于望远镜光轴（三个顶角对准三颗螺钉，开目镜照明，用挡光板遮住狭缝；AB 面的像不重合只调 C 角下的螺钉，AC 面的像不重合只调 B 角下的螺钉，反复进行，切勿调节望远镜俯仰螺钉）；用自准直法测顶角。每个螺钉的调节要轻微；棱镜侧面反射的绿十字像亮度较低，在较暗的环境中更容易看清。</li>
+<li><strong>提高内容：</strong>用最小偏向角法测绿线（546.1 nm）的 δ<sub>min</sub>，计算 n 及其标准不确定度。缝宽约 1 mm；转游标盘使谱线向偏向角减小的方向移动，望远镜跟踪，到谱线开始反向移动为止，锁紧后用微调对线；然后取下棱镜（载物台不动），望远镜对准平行光管读入射光位置。</li>
+<li><strong>进阶内容：</strong>测 435.8 nm 蓝紫线、577.0 和 579.0 nm 黄双线（或钠灯、氢灯谱线）的 δ<sub>min</sub> 与 n，求柯西系数。</li>
+<li><strong>高阶内容：</strong>以三棱镜为色散元件，观察比较汞灯、钠灯、手机闪光灯或显示屏的光谱，测谱线波长。</li>
+</ul>
+<div class="wrap"><table><thead><tr><th>表</th><th>读数</th><th>计算</th></tr></thead><tbody>
+<tr><td>顶角（3 次）</td><td>AC 面 θ₁、θ₂；AB 面 θ₁′、θ₂′</td><td>A = 180° − ½[|θ₁ − θ₁′| + |θ₂ − θ₂′|]</td></tr>
+<tr><td>最小偏向角，绿线（3 次）</td><td>最小偏向角位置 θ₁、θ₂；入射光位置 θ₁′、θ₂′</td><td>δ<sub>min</sub> = ½[|θ₁ − θ₁′| + |θ₂ − θ₂′|]</td></tr>
+<tr><td>结果</td><td></td><td>A 和 δ<sub>min</sub> 的平均值，n 及其不确定度</td></tr></tbody></table></div>
+<p>两个游标标记为 1、2，全程不要颠倒；读数跨过 0° 时要加 360° 再相减。</p></div></details><!--/physlab-handout-->
 <iframe id="codex-visualization" sandbox="allow-scripts" referrerpolicy="no-referrer" title="分光计实验交互图" data-srcdoc="&lt;!doctype html&gt;
 &lt;html lang=&quot;zh-CN&quot; data-visualize-standalone&gt;
 &lt;head&gt;

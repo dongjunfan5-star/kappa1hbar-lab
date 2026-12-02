@@ -6,15 +6,16 @@ Kappa1hbar Lab 是面向大学物理实验课程的在线预习与练习平台�
 
 ## 实验目录
 
-站点收录 26 项实验。首页支持按章节筛选和按关键词搜索，实验卡片和实验页标有建议用时。
+站点收录 31 项实验。首页支持按章节筛选和按关键词搜索，实验卡片和实验页标有建议用时。
 
 | 章节 | 数量 | 实验示例 |
 | --- | ---: | --- |
-| 力学 | 8 | [驻波实验](https://dongjunfan5-star.github.io/kappa1hbar-lab/unit.html?u=standing-wave) |
+| 力学 | 9 | [驻波实验](https://dongjunfan5-star.github.io/kappa1hbar-lab/unit.html?u=standing-wave) |
 | 热学 | 3 | [固体比热容的测量](https://dongjunfan5-star.github.io/kappa1hbar-lab/unit.html?u=solid-specific-heat) |
-| 电磁学 | 6 | [数字示波器的原理与使用](https://dongjunfan5-star.github.io/kappa1hbar-lab/unit.html?u=oscilloscope-hardware) |
-| 光学 | 6 | [分光计的调整与使用](https://dongjunfan5-star.github.io/kappa1hbar-lab/unit.html?u=spectrometer) |
+| 电磁学 | 7 | [数字示波器的原理与使用](https://dongjunfan5-star.github.io/kappa1hbar-lab/unit.html?u=oscilloscope-hardware) |
+| 光学 | 8 | [分光计的调整与使用](https://dongjunfan5-star.github.io/kappa1hbar-lab/unit.html?u=spectrometer) |
 | 近代物理学实验 | 3 | [氢原子光谱的测量](https://dongjunfan5-star.github.io/kappa1hbar-lab/unit.html?u=atomic-spectra) |
+| 综合体验 | 1 | [生活中的物理实验](https://dongjunfan5-star.github.io/kappa1hbar-lab/unit.html?u=everyday-physics) |
 
 ## 本地预览
 
