@@ -6,6 +6,9 @@
   const esc = (s) =>
     String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const durationLabel = (minutes) => minutes > 0 ? `建议 ${minutes} 分钟` : '';
+  // 教材实验编号：清单里有 order 时显示，没有就不占位。
+  const numberHTML = (it, cls) => Number.isInteger(it.order)
+    ? `<span class="${cls}" aria-hidden="true">${String(it.order).padStart(2, '0')}</span>` : '';
 
   const WIDE = window.matchMedia('(min-width: 1200px)');
   const icons = {
@@ -55,7 +58,7 @@
         const links = list
           .map((it) => {
             const cur = it.slug === activeSlug ? ' aria-current="page"' : '';
-            return `<li><a class="sb-link" href="./unit.html?u=${encodeURIComponent(it.slug)}"${cur} title="${esc(it.title)}">${esc(it.title)}</a></li>`;
+            return `<li><a class="sb-link" href="./unit.html?u=${encodeURIComponent(it.slug)}"${cur} title="${esc(it.title)}">${numberHTML(it, 'sb-no')}<span class="sb-name">${esc(it.title)}</span></a></li>`;
           })
           .join('');
         return `<div class="sb-group"><div class="sb-chapter">${esc(ch)}</div><ul class="sb-list">${links}</ul></div>`;
@@ -133,6 +136,9 @@
     const count = $('#catalog-count');
     let activeChapter = '全部';
 
+    const kicker = $('#hero-kicker');
+    if (kicker && items.length) kicker.textContent = `${items.length} 项实验 · ${(manifest.chapters || []).length} 个章节`;
+
     $('#foot-meta').textContent = manifest.generatedAt
       ? `目录更新于 ${new Date(manifest.generatedAt).toLocaleDateString('zh-CN')}`
       : '';
@@ -163,7 +169,7 @@
       return `<a class="card" href="./unit.html?u=${encodeURIComponent(it.slug)}">
         <div class="card-cover">${cover}</div>
         <div class="card-body">
-          <div class="card-meta"><span class="card-chapter">${esc(it.chapter)}${it.interactive ? '' : ' · 阅读'}</span>${duration}</div>
+          <div class="card-meta"><span class="card-chapter">${numberHTML(it, 'card-no')}${esc(it.chapter)}${it.interactive ? '' : ' · 阅读'}</span>${duration}</div>
           <h2 class="card-title"><span>${esc(it.title)}</span>${icons.forward}</h2>
           ${it.summary ? `<p class="card-summary">${esc(it.summary)}</p>` : ''}
           ${tags ? `<div class="card-foot">${tags}</div>` : ''}
@@ -198,9 +204,12 @@
 
     if (!item) {
       $('#title').textContent = '未找到该实验';
+      document.title = '未找到该实验 · 物理实验交互站';
       loading.innerHTML = '<p>没有找到该实验。</p><a href="./">返回全部实验</a>';
       $('#open').hidden = true;
       $('#fs').hidden = true;
+      const dataProcessing = $('#data-processing');
+      if (dataProcessing) dataProcessing.hidden = true;
       return;
     }
 
@@ -217,13 +226,8 @@
     $('#open').href = src;
     const dataProcessingLink = $('#data-processing');
     if (dataProcessingLink) dataProcessingLink.href = `./data-processing/index.html?from=${encodeURIComponent(item.slug)}`;
-    frame.addEventListener('load', () => {
-      loading.hidden = true;
-      try {
-        const inner = frame.contentDocument && frame.contentDocument.title;
-        if (inner) document.title = `${inner} · 物理实验交互站`;
-      } catch (_) { /* 跨源时忽略 */ }
-    });
+    // 标签页标题以目录清单为准；实验页要改标题时发送 physlab:title 消息。
+    frame.addEventListener('load', () => { loading.hidden = true; });
     frame.src = src;
 
     const stage = $('#stage');
