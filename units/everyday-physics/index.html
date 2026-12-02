@@ -1,0 +1,606 @@
+<!doctype html>
+<!-- physlab-electric-export -->
+<!--
+MIT License
+
+Copyright (c) 2026 Ryan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>生活中的物理实验 · 大学物理实验</title>
+  <style>
+.iso{
+  --anatomy-page:#0b0b0b;--anatomy-card:#131313;--anatomy-text:#a3a3a3;--anatomy-strong:#e6e6e6;--anatomy-muted:#6e6e6e;
+  --anatomy-paper:#131313;--anatomy-face:#1b1b1b;--anatomy-top:#1c1c1c;
+  --anatomy-shade-0:#0f0f0f;--anatomy-shade-1:#121212;--anatomy-shade-2:#151515;--anatomy-shade-3:#181818;
+  --anatomy-lit-top:#262626;--anatomy-lit-shade:#1d1d1d;
+  --anatomy-hi:#d4d4d4;--anatomy-mid:#6a6a6a;--anatomy-lo:#3e3e3e;--anatomy-faint:#2a2a2a;--anatomy-lit:#ffffff;
+  --anatomy-halo:#050505;--anatomy-halo-opacity:.9;--anatomy-dot:#e6e6e6;
+  --anatomy-red:#ff6b6b;--anatomy-green:#6be0a0;--anatomy-blue:#6b9bff;
+  --anatomy-weight:.6px;--anatomy-ease:cubic-bezier(.32,.72,0,1);
+  --anatomy-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --anatomy-lift:inset 0 1px 0 0 #ffffff0a,inset 0 0 0 1px #ffffff06,0 0 0 1px #00000026,0 1px 1px -.5px #00000014,0 3px 3px -1.5px #00000014,0 6px 6px -3px #00000014,0 12px 12px -6px #00000014;
+}
+.iso[data-theme="light"]{
+  --anatomy-page:#f2f2ef;--anatomy-card:#fbfbfa;--anatomy-text:#57575a;--anatomy-strong:#18181a;--anatomy-muted:#8c8c90;
+  --anatomy-paper:#fbfbfa;--anatomy-face:#ffffff;--anatomy-top:#ffffff;
+  --anatomy-shade-0:#dcdcd9;--anatomy-shade-1:#e5e5e2;--anatomy-shade-2:#ededea;--anatomy-shade-3:#f4f4f1;
+  --anatomy-lit-top:#ffffff;--anatomy-lit-shade:#eeeeeb;
+  --anatomy-hi:#26262a;--anatomy-mid:#8a8a8f;--anatomy-lo:#b4b4b8;--anatomy-faint:#d4d4d6;--anatomy-lit:#000000;
+  --anatomy-halo:#8a8a80;--anatomy-halo-opacity:.32;--anatomy-dot:#3a3a3e;
+  --anatomy-red:#e5484d;--anatomy-green:#30a46c;--anatomy-blue:#3e63dd;
+  --anatomy-lift:inset 0 1px 0 0 #ffffff,0 0 0 1px #0000000f,0 1px 1px -.5px #0000000a,0 3px 3px -1.5px #0000000a,0 6px 6px -3px #0000000a,0 12px 12px -6px #0000000a;
+}
+.iso-svg{display:block;width:100%;height:auto;overflow:visible}
+.iso-svg path,.iso-svg circle{vector-effect:non-scaling-stroke}
+.iso-fill{fill:var(--anatomy-paper);stroke:none}
+.iso-solid[data-lit]>.iso-fill{fill:var(--anatomy-face)}
+.iso-shade,.iso-top{stroke:none}
+.iso-shade[data-shade="0"]{fill:var(--anatomy-shade-0)}
+.iso-shade[data-shade="1"]{fill:var(--anatomy-shade-1)}
+.iso-shade[data-shade="2"]{fill:var(--anatomy-shade-2)}
+.iso-shade[data-shade="3"]{fill:var(--anatomy-shade-3)}
+.iso-top{fill:var(--anatomy-top)}
+.iso-solid[data-lit]>.iso-top{fill:var(--anatomy-lit-top)}
+.iso-solid[data-lit]>.iso-shade{fill:var(--anatomy-lit-shade)}
+.iso-solid[data-seamless]>.iso-shade,.iso-solid[data-seamless]>.iso-top{stroke-width:.4;stroke-linejoin:round}
+.iso-solid[data-seamless]>.iso-shade[data-shade="0"]{stroke:var(--anatomy-shade-0)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="1"]{stroke:var(--anatomy-shade-1)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="2"]{stroke:var(--anatomy-shade-2)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="3"]{stroke:var(--anatomy-shade-3)}
+.iso-solid[data-seamless]>.iso-top{stroke:var(--anatomy-top)}
+.iso-solid[data-seamless][data-lit]>.iso-top{stroke:var(--anatomy-lit-top)}
+.iso-solid[data-seamless][data-lit]>.iso-shade{stroke:var(--anatomy-lit-shade)}
+.iso-solid[data-lit]>.iso-edge{stroke:var(--anatomy-lit)}
+.iso-halo{fill:var(--anatomy-halo);stroke:none;filter:blur(9px);opacity:var(--anatomy-halo-opacity);transform:translateY(3px)}
+.iso-line{fill:none;stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight);stroke-linecap:round;stroke-linejoin:round}
+.iso-line[data-tone="hi"]{stroke:var(--anatomy-hi)}
+.iso-line[data-tone="mid"]{stroke:var(--anatomy-mid)}
+.iso-line[data-tone="lo"]{stroke:var(--anatomy-lo)}
+.iso-line[data-tone="faint"]{stroke:var(--anatomy-faint)}
+.iso-line[data-tone="lit"]{stroke:var(--anatomy-lit)}
+.iso-line[data-tone="red"]{stroke:var(--anatomy-red)}
+.iso-line[data-tone="green"]{stroke:var(--anatomy-green)}
+.iso-line[data-tone="blue"]{stroke:var(--anatomy-blue)}
+.iso-line[data-dotted]{stroke-dasharray:.01 3.5;stroke-width:1}
+.iso-line[data-dashed]{stroke-dasharray:3 3}
+.iso-line[data-flow]{stroke-dasharray:2 6}
+.iso-wire-end{fill:var(--anatomy-paper);stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight)}
+.iso-wire[data-tone="hi"] .iso-wire-end{stroke:var(--anatomy-hi)}
+.iso-wire[data-tone="mid"] .iso-wire-end{stroke:var(--anatomy-mid)}
+.iso-wire[data-tone="faint"] .iso-wire-end{stroke:var(--anatomy-faint)}
+.iso-wire[data-tone="lit"] .iso-wire-end{stroke:var(--anatomy-lit)}
+.iso-dots circle{fill:var(--anatomy-dot);stroke:none;opacity:.32}
+.iso-dots[data-tone="hi"] circle{opacity:.85}
+.iso-dots[data-tone="mid"] circle{opacity:.45}
+.iso-dots[data-tone="lo"] circle{opacity:.22}
+.iso-dots[data-tone="faint"] circle{opacity:.12}
+.iso-face-text{fill:var(--anatomy-mid);font-family:var(--anatomy-mono);letter-spacing:.04em}
+.iso-face-text[data-tone="hi"]{fill:var(--anatomy-hi)}
+.iso-face-text[data-tone="lo"]{fill:var(--anatomy-lo)}
+.iso-face-text[data-tone="faint"]{fill:var(--anatomy-faint)}
+.tb-body{fill:var(--anatomy-shade-2);stroke:none}
+.tb-shine{fill:var(--anatomy-top);stroke:none}
+.tb-shade{fill:var(--anatomy-shade-0);stroke:none}
+.tb-ring{fill:none;stroke:var(--anatomy-lo);stroke-width:.45;stroke-linecap:butt;stroke-linejoin:round}
+.tb-ring[data-tone="mid"]{stroke:var(--anatomy-mid)}
+.tb-ring[data-tone="faint"]{stroke:var(--anatomy-faint)}
+.tb-ring[data-tone="hi"]{stroke:var(--anatomy-hi)}
+@keyframes iso-flow{to{stroke-dashoffset:-32}}
+@keyframes iso-pulse{0%,100%{opacity:.18}12%{opacity:1}40%{opacity:.18}}
+.iso-line[data-flow]{animation:iso-flow 1600ms linear infinite}
+.iso-dots circle[data-pulse]{animation:iso-pulse 1600ms steps(1,end) infinite;animation-delay:var(--pulse-at,0ms)}
+.iso-figure{margin:32px 0 36px}
+.iso-plate{position:relative;padding:52px 24px;border-radius:0;background:var(--anatomy-card);box-shadow:0 0 0 1px var(--anatomy-mid);--anatomy-paper:var(--anatomy-card)}
+.iso-plate-corners{position:absolute;inset:18px 20px;pointer-events:none}
+.iso-plate-corner{position:absolute;color:var(--anatomy-muted);font-family:var(--anatomy-mono);font-size:10.5px;line-height:1;letter-spacing:.04em;white-space:nowrap}
+.iso-plate-corner[data-corner="fig"]{top:0;left:0;color:var(--anatomy-text)}
+.iso-plate-corner[data-corner="title"]{top:0;right:0;text-transform:uppercase;letter-spacing:.1em}
+.iso-plate-corner[data-corner="hint"]{bottom:0;left:0;text-transform:uppercase;letter-spacing:.1em}
+.iso-plate-corner[data-corner="readout"]{right:0;bottom:0;color:var(--anatomy-text);font-variant-numeric:tabular-nums}
+.iso-plate .iso-svg{margin:0 auto}
+.iso-legend{display:grid;gap:8px;margin-top:12px;color:var(--anatomy-muted);font-size:13px;line-height:1.55}
+.iso-keys{display:flex;flex-wrap:wrap;gap:6px 18px}
+.iso-key{display:inline-flex;align-items:center;gap:7px}
+.iso-swatch{width:16px;height:10px;flex:none;overflow:visible}
+.iso-swatch path{fill:none;stroke:var(--anatomy-hi);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.iso-swatch[data-mark="raised"] path,.iso-swatch[data-mark="flat"] path{stroke:var(--anatomy-mid)}
+.iso-swatch[data-mark="lit"] path{stroke:var(--anatomy-lit)}
+.iso-swatch[data-mark="dim"] path{stroke:var(--anatomy-lo)}
+.iso-swatch[data-mark="dotted"] path{stroke-dasharray:.01 3;stroke-width:1.4}
+.iso-swatch[data-mark="dashed"] path{stroke-dasharray:3 2.5}
+.iso-swatch[data-mark="red"] path{stroke:var(--anatomy-red)}
+.iso-swatch[data-mark="green"] path{stroke:var(--anatomy-green)}
+.iso-swatch[data-mark="blue"] path{stroke:var(--anatomy-blue)}
+.iso-swatch-crease{stroke:var(--anatomy-lo)!important}
+@media (max-width:560px){.iso-plate{padding:48px 12px 70px}.iso-plate-corner[data-corner="hint"]{bottom:18px}}
+@media (prefers-reduced-motion:reduce){.iso-line[data-flow],.iso-dots circle[data-pulse]{animation:none}}
+
+[data-part-source] { display: none !important; }
+.rig-tools:not(:has(> :not([data-part-source],[hidden]))) { display: none; }
+[data-instrument-part] { cursor: pointer; touch-action: manipulation; outline: none; }
+[data-instrument-part].instrument-part-drag { cursor: ew-resize; touch-action: none; }
+[data-instrument-part].instrument-part-hidden { display: none; }
+.instrument-part-area { fill: transparent; pointer-events: all; }
+.instrument-part-dot {
+  fill: var(--lab-signal, var(--accent, #a9efce));
+  fill-opacity: .8;
+  stroke: var(--anatomy-card, var(--lab-ink, #10232a));
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+[data-instrument-part]:is(:hover,:focus-visible) :is(.rig-hit-area,.instrument-part-area) {
+  fill: var(--lab-signal, var(--accent, #a9efce));
+  fill-opacity: .22;
+  stroke: var(--lab-signal, var(--accent, #a9efce));
+  stroke-opacity: .76;
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+.instrument-part-engaged :is(.rig-hit-marker,.instrument-part-dot) { fill-opacity: 1; stroke-width: 2; }
+.instrument-controls:popover-open {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  width: min(18rem, calc(100vw - 16px));
+  max-height: min(23rem, calc(100dvh - 16px));
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--lab-control-line, #60737f);
+  border-radius: 8px;
+  background: var(--lab-panel, Canvas);
+  color: var(--lab-ink, CanvasText);
+  box-shadow: 0 6px 22px #07101644;
+}
+.instrument-controls > strong { font-size: .92rem; }
+.instrument-controls label { display: grid; gap: 4px; font-size: .87rem; }
+.instrument-controls :is(input, select, button) { width: 100%; min-width: 0; min-height: 38px; font-size: .94rem; }
+@media (max-width: 600px) {
+  .instrument-controls :is(input,select,button) { min-height: 44px; }
+}
+</style>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#f5f4ef,#191d1b);
+      --paper: light-dark(#fffefa,#232925);
+      --ink: light-dark(#202721,#eeefe8);
+      --muted: light-dark(#626b63,#b8c2b8);
+      --line: light-dark(#d7dcd2,#45534a);
+      --accent: light-dark(#875200,#ffc45e);
+      --accent-soft: light-dark(#e7f0e7,#293e34);
+      --accent-ink: light-dark(#fff,#12281f);
+      --plot-grid: var(--line);
+      --plot-ink: var(--ink);
+      --plot-accent: var(--accent);
+      --plot-secondary: light-dark(#9b4f2d,#ffba91);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 20px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.8 system-ui, 'Microsoft YaHei', sans-serif; }
+    a { color: var(--accent); text-underline-offset: 4px; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    button,input,select { font: inherit; }
+    button,select,input:not([type="range"]):not([type="radio"]):not([type="checkbox"]) { color: var(--ink); background: var(--paper); border: 1px solid var(--line); padding: .43rem .68rem; border-radius: .36rem; }
+    button { cursor: pointer; }
+    button:hover:not(:disabled),button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    button:disabled { cursor: default; opacity: .55; }
+    input { max-width: 100%; accent-color: var(--accent); }
+    input[type="range"] { min-width: 0; display: block; width: 100%; margin: 5px 0; }
+    select { max-width: 100%; }
+    [hidden] { display: none !important; }
+    .top { border-bottom: 1px solid var(--line); }
+    .top-inner { max-width: 1260px; margin: auto; padding: 22px 36px; display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
+    .top-title { font-weight: 650; text-decoration: none; color: var(--ink); }
+    .top-source,.kicker,.page-ref,.caption,.hint,.source { color: var(--muted); font-size: .875rem; }
+    .layout { display: grid; grid-template-columns: 236px minmax(0,1fr); gap: 52px; max-width: 1260px; margin: 0 auto; padding: 38px 36px 70px; }
+    .toc { align-self: start; position: sticky; top: 18px; max-height: calc(100dvh - 36px); overflow: auto; padding: 4px 4px 4px 0; }
+    .toc a { display: grid; grid-template-columns: 2rem 1fr; gap: 4px; align-items: baseline; padding: 9px 10px; color: var(--muted); text-decoration: none; font-size: .9rem; line-height: 1.45; border-left: 3px solid transparent; }
+    .toc a:hover,.toc a[aria-current="page"] { border-left-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .toc a span:first-child { font-variant-numeric: tabular-nums; }
+    h1,h2,h3,h4 { line-height: 1.35; }
+    h1 { font-size: clamp(2rem, 4.3vw, 3.7rem); letter-spacing: -.045em; margin: 9px 0 19px; }
+    h2 { font-size: clamp(1.35rem,2.25vw,1.75rem); margin: 6px 0 14px; }
+    h3 { font-size: 1.11rem; margin: 1.4em 0 .3em; }
+    p { margin: .75em 0; }
+    main { min-width: 0; }
+    .hero { border-bottom: 1px solid var(--line); padding-bottom: 24px; }
+    .hero p { max-width: 44em; }
+    .lead { font-size: clamp(1rem,1.5vw,1.19rem); }
+    .course-list { list-style: none; padding: 0; margin: 8px 0 0; }
+    .course-list li { display: grid; grid-template-columns: 2rem minmax(0,1fr) auto; align-items: start; gap: 10px; border-bottom: 1px solid var(--line); padding: 16px 0; }
+    .course-list .number { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .course-list a { display: inline-block; color: var(--ink); font-weight: 650; }
+    .course-list p { margin: .25em 0 0; color: var(--muted); font-size: .93rem; line-height: 1.55; }
+    .lesson { min-width: 0; }
+    .lesson header h1 { font-size: clamp(1.75rem,3.4vw,2.85rem); }
+    .parts { display: flex; gap: .5rem 1.15rem; flex-wrap: wrap; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: .88rem; }
+    .lesson-part { margin: 1.9rem 0; scroll-margin-top: 1rem; }
+    .lesson-part li { margin: .36em 0; }
+    .lesson-part ul,.lesson-part ol { padding-left: 1.6em; }
+    .page-ref { font-variant-numeric: tabular-nums; }
+    .part-head { display: flex; align-items: baseline; gap: 0 1rem; flex-wrap: wrap; }
+    .formula,.equation { background: var(--paper); border-left: 3px solid var(--line); margin: 1em 0; padding: .75em 1em; overflow-wrap: anywhere; font-family: 'Cambria Math', Cambria, 'Microsoft YaHei', serif; }
+    .table-wrap,.table-responsive { overflow: auto; max-width: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    caption { text-align: left; color: var(--muted); padding: .6rem 0; }
+    td,th { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: .55rem .65rem; }
+    details { border-top: 1px solid var(--line); padding: .68em 0; }
+    summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+    .sim { background: var(--paper); border: 1px solid var(--line); border-radius: .45rem; padding: clamp(12px, 2.8vw, 26px); margin: 1em 0; min-width: 0; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: end; margin: .6em 0 1em; }
+    .sim-controls > label,.sim-controls > div { flex: 1 1 175px; min-width: min(100%,155px); }
+    .sim-controls > label > :is(select,input:not([type="radio"]):not([type="checkbox"])) { display: block; }
+    .sim :is(canvas,svg,img) { display: block; width: 100%; max-width: 100%; object-fit: contain; }
+    .sim svg:not([height]) { height: auto; }
+    .reading { color: var(--accent); font-weight: 650; font-variant-numeric: tabular-nums; }
+    .next-links { border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; padding-top: 1rem; }
+    .rig-lab { margin: 1.85rem 0 2.5rem; min-width: 0; }
+    .rig-head { display: grid; gap: 7px; margin-bottom: 15px; }
+    .rig-head h2,.rig-head p { margin: 0; }
+    .rig-instrument { border: 1px solid var(--line); border-radius: 10px; background: var(--paper); overflow: clip; }
+    .rig-bar { display:flex; justify-content:space-between; gap: 8px 22px; flex-wrap:wrap; border-bottom:1px solid var(--line); padding: 12px 20px; font-size:.91rem; }
+    .rig-bar span { color:var(--muted); }
+    .rig-host { min-width:0; padding: clamp(10px, 2vw, 20px); }
+    .rig-scene { min-width: 0; position:relative; background: var(--anatomy-card,var(--paper)); border: 1px solid var(--line); border-radius: 6px; }
+    .rig-scene-upright { max-width: min(100%,680px); margin-inline:auto; }
+    .rig-scene > svg, .rig-scene > .iso-svg { display:block; width:100%; height:auto; margin:auto; }
+    .rig-host > svg { width:100%; height:auto; display:block; }
+    .rig-hit { cursor:pointer; outline:none; }
+    .rig-hit-area { fill:transparent; stroke:transparent; stroke-width:1.7; }
+    .rig-hit-marker { fill:var(--accent); stroke:var(--paper); stroke-width:2.2; pointer-events:none; }
+    .rig-hit:hover .rig-hit-area,.rig-hit:focus-visible .rig-hit-area { stroke:var(--accent); fill:var(--accent-soft); fill-opacity:.27; }
+    .rig-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin: .65rem 0; }
+    .rig-tools label { min-width:0; }
+    .rig-readout { border-left: 3px solid var(--accent); padding: .4em .75em; color:var(--ink); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+    .rig-question { margin-top:1rem; }
+    .rig-choices { display:flex; flex-wrap:wrap; align-items:start; gap: 7px; }
+    .rig-choices button { text-align:start; }
+    .rig-feedback { color:var(--ink); }
+    .rig-feedback[data-correct=true] { color:var(--accent); }
+    .rig-host .iso-svg { overflow:visible; }
+    @media (max-width:820px) {
+      .layout { display: block; padding: 22px 19px 50px; }
+      .top-inner { padding: 14px 19px; }
+      .toc { position: static; max-height: none; padding: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin-bottom: 27px; border-bottom: 1px solid var(--line); }
+      .toc a { font-size: .82rem; grid-template-columns: 1.55rem 1fr; padding: 7px 5px; }
+      .course-list li { grid-template-columns: 1.5rem minmax(0,1fr); gap: 4px 10px; }
+      .course-list .page-ref { grid-column: 2; }
+      td,th { padding: .45rem .35rem; }
+      .rig-hit-marker { r: 8; }
+    }
+  </style>
+<style>
+    .unit-content,.unit-return { max-width: 1020px; margin-inline:auto; padding-inline:clamp(16px,4vw,52px); }
+    .unit-content { padding-block:clamp(18px,4vw,40px) 60px; }
+    .unit-return { padding-block-start:16px; font-size:.9rem; }
+    .unit-content .hero { padding-bottom:18px; }
+    .parts { overflow-wrap:anywhere; }
+    .rig-scene svg { touch-action:pan-y; }
+  </style>
+<style id="physlab-bench-theme">
+:root {
+  color-scheme: light dark;
+  --lab-page: light-dark(#f3f5f6, #0f1418);
+  --lab-panel: light-dark(#fff, #171e24);
+  --lab-stage: light-dark(#e9edf0, #0b1014);
+  --lab-line: light-dark(#d6dce1, #29333c);
+  --lab-control-line: light-dark(#a9b3bc, #4a5661);
+  --lab-ink: light-dark(#141b21, #e8edf1);
+  --lab-muted: light-dark(#46525d, #a4b0ba);
+  --lab-signal: light-dark(#875200, #ffc45e);
+  --lab-signal-soft: light-dark(#f8eed8, #2e2614);
+  --lab-signal-ink: light-dark(#fff, #1c1300);
+  --lab-font: system-ui, 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  --lab-radius: 10px;
+  --lab-key-radius: 7px;
+  --bg: var(--lab-page);
+  --paper: var(--lab-panel);
+  --ink: var(--lab-ink);
+  --muted: var(--lab-muted);
+  --line: var(--lab-line);
+  --accent: var(--lab-signal);
+  --accent-soft: var(--lab-signal-soft);
+  --accent-ink: var(--lab-signal-ink);
+}
+
+.iso:is(.rig-host, .cover-instrument) {
+  --anatomy-card: var(--lab-stage);
+  --anatomy-paper: var(--lab-stage);
+  --anatomy-text: var(--lab-muted);
+  --anatomy-strong: var(--lab-ink);
+  --anatomy-muted: var(--lab-muted);
+  --anatomy-face: light-dark(#d2e0e8, #314753);
+  --anatomy-top: light-dark(#e0ebf1, #3a505d);
+  --anatomy-shade-0: light-dark(#a2b6c3, #15212a);
+  --anatomy-shade-1: light-dark(#b7c9d4, #1e2e3a);
+  --anatomy-shade-2: light-dark(#c9d9e3, #263945);
+  --anatomy-shade-3: light-dark(#dce8ef, #304552);
+  --anatomy-hi: light-dark(#29424f, #e0ecf0);
+  --anatomy-mid: light-dark(#506b7b, #91adb9);
+  --anatomy-lo: light-dark(#647e8d, #617c8c);
+  --anatomy-faint: light-dark(#829aa8, #455d6a);
+  --anatomy-lit: light-dark(#153d3a, #effaff);
+  --anatomy-lit-top: light-dark(#aad3c6, #3c5e63);
+  --anatomy-lit-shade: light-dark(#8dbab2, #25454c);
+  --anatomy-weight: .86px;
+}
+
+body { font-family: var(--lab-font); }
+.unit-content { padding-block: clamp(16px, 2.8vw, 32px) 56px; }
+.unit-content .hero { padding-bottom: 16px; }
+.unit-content .lesson .hero h1 {
+  font-size: clamp(1.65rem, 3vw, 2.5rem);
+  margin: 4px 0 12px;
+  font-weight: 650;
+  letter-spacing: -.025em;
+}
+.unit-content .hero .kicker { margin: 0; }
+.unit-content .hero .lead { margin: 0 0 8px; line-height: 1.65; }
+.unit-content .hero .hint { margin: 0; }
+.unit-content .parts { gap: 4px 16px; padding-block: 12px; }
+.unit-content .parts a { color: var(--lab-muted); }
+.unit-content .parts a:first-child, .unit-content .parts a:hover { color: var(--lab-signal); }
+.unit-content .parts a:first-child { font-weight: 650; }
+.unit-content .rig-lab { margin-top: 24px; }
+.unit-content .rig-head { gap: 8px; margin-bottom: 12px; }
+.unit-content .rig-head :is(h2, p) { line-height: 1.55; }
+.unit-content .rig-instrument { border-radius: var(--lab-radius); }
+.unit-content .rig-bar { padding: 12px clamp(12px, 2vw, 20px); }
+.unit-content .rig-scene {
+  background: var(--lab-stage);
+  border-color: var(--lab-line);
+  border-radius: var(--lab-key-radius);
+}
+.unit-content .rig-host { padding: clamp(9px, 2vw, 18px); }
+.unit-content :is(button, select, input:not([type="range"]):not([type="radio"]):not([type="checkbox"])) {
+  border-radius: var(--lab-key-radius);
+  border-color: var(--lab-control-line);
+}
+.unit-content :is(button:hover:not(:disabled), button[aria-pressed="true"]) {
+  border-color: var(--lab-signal);
+}
+.unit-content .rig-readout {
+  border: 1px solid var(--lab-line);
+  border-inline-start: 3px solid var(--lab-signal);
+  border-radius: var(--lab-key-radius);
+  padding: .48em .75em;
+  background: var(--lab-stage);
+  font-variant-numeric: tabular-nums;
+}
+.unit-content .rig-readout :is(strong, output) { color: var(--lab-signal); }
+.unit-content :is(.rig-tools, .rig-choices) :is(button, select) { min-block-size: 40px; }
+.unit-content .rig-choices button { line-height: 1.45; }
+.unit-content :is(.sim, .formula, .equation) { border-color: var(--lab-line); }
+.unit-content .sim { border-radius: var(--lab-radius); }
+.unit-content .lesson-part { margin-block: 32px; }
+.unit-content .part-head { margin-bottom: 4px; }
+
+@media (max-width: 580px) {
+  .unit-content .rig-bar { gap: 3px 12px; }
+  .unit-content .rig-bar span { font-size: .83rem; }
+  .unit-content :is(.rig-tools, .rig-choices) :is(button, select) { min-block-size: 44px; }
+}
+</style>
+<style id="physlab-lesson-guide-style">
+.unit-content-with-guide, body:has(.unit-content-with-guide) > .unit-return {
+  max-width: 1280px;
+  padding-inline: clamp(16px, 3vw, 32px);
+}
+.lesson-workspace { min-width: 0; margin-block-start: 16px; }
+.lesson-body { min-width: 0; }
+.lesson-reading-step { min-width: 0; padding-block: 16px 20px; border-block-start: 1px solid var(--lab-line); }
+.lesson-reading-step + .lesson-reading-step { margin-block-start: 12px; }
+.lesson-reading-step .lesson-reading-title { margin: 0 0 8px; font-size: clamp(1.08rem, 1.7vw, 1.38rem); line-height: 1.4; }
+.lesson-reading-step .lesson-reading-instructions { margin: 0 0 12px; color: var(--lab-muted); }
+.unit-content .lesson-reading-step > .lesson-part { margin-block: 16px 0; }
+.unit-content .lesson-bench-slot > .rig-lab { margin-block-start: 12px; }
+.unit-content .lesson-open-bench { margin-block: 6px 0; }
+.lesson-reading-step .rig-question { margin-block: 14px 0; }
+.lesson-body > :is(section[id], [id]) { scroll-margin-block-start: 76px; }
+.lesson-body .rig-question { scroll-margin-block-start: 76px; }
+
+.lesson-rail {
+  position: sticky;
+  inset-block-start: 8px;
+  z-index: 4;
+  display: grid;
+  gap: 8px;
+  align-self: start;
+  min-width: 0;
+  margin: 0 0 16px;
+}
+.lesson-guide, .lesson-task {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--lab-line);
+  border-radius: var(--lab-radius);
+  background: var(--lab-panel);
+}
+.lesson-guide > summary, .lesson-task > summary {
+  min-block-size: 44px;
+  padding: 9px 12px;
+  color: var(--lab-signal);
+  font-size: .92rem;
+  line-height: 1.65;
+}
+.lesson-task > summary { min-block-size: 36px; padding-block: 6px; color: var(--lab-muted); font-size: .86rem; }
+.lesson-task-content { padding: 2px 12px 12px; }
+.lesson-task-title { display: block; color: var(--lab-signal); line-height: 1.4; }
+.lesson-task-text { margin: 5px 0 10px; color: var(--lab-ink); font-size: .86rem; line-height: 1.5; }
+.lesson-task-pager { display: flex; gap: 8px; }
+.unit-content .lesson-task-pager button { flex: 1; min-width: 0; padding: 6px; min-block-size: 38px; font-size: .85rem; }
+.lesson-step-target { outline: 2px solid var(--lab-signal); outline-offset: 3px; }
+.lesson-guide-current {
+  display: inline-block;
+  vertical-align: bottom;
+  margin-inline-start: .65em;
+  max-width: min(calc(100% - 8em), 24em);
+  overflow: hidden;
+  color: var(--lab-muted);
+  font-size: .82rem;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.unit-content .lesson-guide .parts {
+  display: block;
+  max-height: min(48dvh, 400px);
+  margin: 0;
+  padding: 4px 8px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-bottom: 0;
+  font-size: .9rem;
+  line-height: 1.45;
+}
+.lesson-guide-group { margin: 0; padding: 5px 8px; color: var(--lab-muted); font-size: .82rem; }
+.lesson-guide-group:not(:first-child) { margin-block-start: 8px; padding-block-start: 10px; border-top: 1px solid var(--lab-line); }
+.unit-content .lesson-guide .parts a {
+  display: grid;
+  grid-template-columns: 2ch minmax(0,1fr);
+  gap: 8px;
+  align-items: baseline;
+  min-height: 40px;
+  padding: 7px 8px;
+  border-inline-start: 2px solid transparent;
+  border-radius: var(--lab-key-radius);
+  color: var(--lab-ink);
+  font-weight: 400;
+  text-decoration: none;
+}
+.lesson-guide-number { color: var(--lab-muted); font-variant-numeric: tabular-nums; }
+.unit-content .lesson-guide .parts a:hover { background: var(--lab-stage); }
+.unit-content .lesson-guide .parts a[aria-current="step"] {
+  background: var(--lab-signal-soft);
+  border-inline-start-color: var(--lab-signal);
+  color: var(--lab-signal);
+  font-weight: 650;
+}
+.lesson-guide a[aria-current="step"] .lesson-guide-number { color: inherit; }
+
+@media (min-width: 900px) {
+  .lesson-workspace { display: grid; grid-template-columns: clamp(190px, 19vw, 228px) minmax(0, 1fr); gap: clamp(16px, 2.5vw, 28px); }
+  .lesson-rail { inset-block-start: 16px; margin: 0; }
+  .lesson-guide-current { display: none; }
+  .unit-content .lesson-guide .parts { max-height: max(140px, calc(100dvh - 280px)); }
+  .lesson-body > :is(section[id], [id]), .lesson-body .rig-question { scroll-margin-block-start: 24px; }
+}
+@media (max-width: 899px) {
+  .unit-content .lesson-task-pager button { min-block-size: 44px; }
+}
+</style>
+</head>
+<body>
+<main id="course" class="unit-content"><article class="lesson" id="lab-31" aria-labelledby="lab-31-title">
+  <header class="hero"><p class="kicker">综合体验 · 实验 31 · 本校讲义</p><h1 id="lab-31-title">生活中的物理实验</h1>
+    <p class="lead">讲义列了 42 个小实验，大多与身边的现象有关。课堂上至少做 7 个，用自己的话记下看到了什么、可能是什么原因。</p>
+    <p class="hint">内容按本校实验讲义整理。器材更换频繁，讲义配图可能与实物不同，以实验台上的器材为准。</p></header>
+  <section class="lesson-part" id="lab-31-part-1"><div class="part-head"><h2>怎样上这节课</h2><span class="page-ref">本校讲义</span></div>
+    <p>这是大学物理基础实验中的观察、体验和认知系列。目标是仔细观察身边常见的现象，从不同的角度由观察进到思考，而不是套公式算出一个数。</p>
+    <ul><li>课堂上完成<strong>至少 7 个</strong>实验，当堂提交一份实验记录单；不要求课后报告。</li>
+      <li>不需要写预习报告。上课前在实验教学平台完成预习思考题，开始答题后必须在提示时间内完成并提交。</li>
+      <li>在实验课结束时间前后 1 小时内，完成教学平台上的出门测。</li></ul>
+    <h3>课堂注意事项</h3>
+    <ol><li>不了解如何使用实验器材时请咨询老师。</li><li>不要直视激光器出射的激光，避免对视力造成伤害。</li><li>使用加热装置时小心不要被烫伤。</li><li>每个实验有固定的实验台，实验中请不要到其他实验台拿取材料。</li></ol>
+    <p>下面的目录可以按类别筛选或搜索。预习时先挑出感兴趣的七八个，读一读“待研究问题”，想好到时候要看什么、量什么。讲义为其中一些实验附了参考视频链接，可在讲义里查到。</p></section>
+  <section class="lesson-part" id="lab-31-part-2"><div class="part-head"><h2>实验目录</h2><span class="page-ref">共 42 项</span></div>
+    <div class="ev-tools"><label class="ev-search">搜索 <input type="search" id="ev-search" placeholder="例如：驻波、磁铁、偏振" autocomplete="off"></label>
+      <div class="ev-chips" role="group" aria-label="按类别筛选"><button type="button" data-cat="" aria-pressed="true">全部</button><button type="button" data-cat="力学与振动" aria-pressed="false">力学与振动</button><button type="button" data-cat="热学与流体" aria-pressed="false">热学与流体</button><button type="button" data-cat="电与磁" aria-pressed="false">电与磁</button><button type="button" data-cat="光学" aria-pressed="false">光学</button><button type="button" data-cat="声与波" aria-pressed="false">声与波</button><button type="button" data-cat="感知与度量" aria-pressed="false">感知与度量</button></div></div>
+    <p class="hint" id="ev-count" aria-live="polite"></p>
+    <div id="ev-list"></div></section>
+  <section class="lesson-part" id="lab-31-part-3"><div class="part-head"><h2>我的实验记录单</h2><span class="page-ref">讲义模板</span></div>
+    <p>在目录里勾选“选入记录单”，这里会按讲义的模板列出：实验名称，以及你观察到的现象和可能的原理（用自己的话记录实验现象和简单分析）。填写的内容只保存在当前页面里，刷新后会清空；课堂上交的仍是纸质记录单。</p>
+    <p class="reading" id="ev-picked" aria-live="polite"></p>
+    <div class="ev-sheet"><div class="ev-id"><label>姓名 <input type="text" id="ev-name" autocomplete="off"></label><label>学号 <input type="text" id="ev-number" autocomplete="off"></label></div>
+      <div id="ev-records"></div></div>
+    <p><button type="button" id="ev-print">打印记录单</button></p></section>
+</article></main>
+<style>
+  .ev-tools { display:grid; gap:10px; margin-block:12px; }
+  .ev-search input { width:min(100%,340px); padding:8px 10px; border:1px solid var(--line); border-radius:7px; background:var(--panel,transparent); color:inherit; font:inherit; }
+  .ev-chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .ev-chips button, #ev-print { padding:7px 12px; border:1px solid var(--line); border-radius:999px; background:transparent; color:inherit; font:inherit; cursor:pointer; }
+  .ev-chips button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:var(--bg,#fff); }
+  .ev-item { border:1px solid var(--line); border-radius:9px; margin-block:10px; padding:2px 14px; }
+  .ev-item > summary { cursor:pointer; padding-block:10px; display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+  .ev-item .ev-n { font-variant-numeric:tabular-nums; color:var(--muted); min-width:2.2em; }
+  .ev-item .ev-t { font-weight:650; flex:1 1 12em; }
+  .ev-item .ev-c { font-size:.85em; color:var(--muted); }
+  .ev-item .ev-kit { color:var(--muted); }
+  .ev-item .ev-pick { display:inline-flex; gap:6px; align-items:center; margin-block:6px 12px; }
+  .ev-id { display:flex; flex-wrap:wrap; gap:14px; margin-bottom:10px; }
+  .ev-id input { padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:transparent; color:inherit; font:inherit; }
+  .ev-record { display:grid; gap:6px; margin-block:12px; }
+  .ev-record textarea { min-height:5.5em; padding:8px 10px; border:1px solid var(--line); border-radius:7px; background:transparent; color:inherit; font:inherit; resize:vertical; }
+  @media print { .unit-return, .ev-tools, #ev-list, #ev-count, #ev-print, #lab-31-part-1, .hero .hint { display:none !important; } .ev-record { break-inside:avoid; } }
+</style>
+<script>(() => {
+  const data = [{"n":1,"title":"单摆、耦合摆和牛顿摆","cat":"力学与振动","kit":"单摆、耦合摆和牛顿摆，秒表，卷尺","text":"摆的等时性是计时装置的基本原理：小角度下单摆近似作简谐运动，大角度或计入空气阻力时规律更复杂。在两个单摆之间加连接物就成了耦合摆，可以模拟有相互作用的振动体系，它的周期与耦合程度有关。牛顿摆用一排单摆演示周期性的碰撞，直观地展示动量和动能守恒。","questions":["观察不同结构机械摆的周期性运动：单摆、牛顿摆和耦合摆。","探究不同实验条件下摆动周期特性的差异。","尝试用视频追踪方法分析运动过程。","分析周期性摆动中的能量转换过程。"],"safety":""},{"n":2,"title":"同步节拍器","cat":"力学与振动","kit":"多个节拍器，平板，两根圆柱支撑","text":"几个节拍器放在由可自由滚动的圆柱支撑的平板上，平板在它们之间传递能量，摆动相互耦合，最终走向“同步”。可以改变节拍器的个数、平板的约束方式和节拍器的相对位置，观察相位关系怎样演化。","questions":["观察节拍器的同步现象。","观察节拍器相位差随时间的变化。","节拍器的数量、相对位置等条件对实验现象的影响。"],"safety":""},{"n":3,"title":"长串小球链的下落","cat":"力学与振动","kit":"杯子，长串珠子","text":"把一长串珠子放进较大的杯子，让一端自由下落。珠链不是简单地“流”到地面，而是像喷泉一样先自发向上拱起，再落下。可以把珠链看成一串连起来的短杆：被拉起的一端向上转动时，另一端受到容器或后续珠子的向上反推，这个额外的推力把链子顶高。","questions":["观察小球链的下落过程和速度变化。","小球链的放置方式对过程有无影响；在链端加不同质量的重物有什么影响。","用视频追踪探究小球链的下落过程。"],"safety":""},{"n":4,"title":"铅笔导线实验","cat":"电与磁","kit":"白纸，不同标号的铅笔，万用表，电池","text":"铅笔芯的主要成分是黏土和石墨。B 数越高石墨越多、笔芯越软、线越黑；H 数越高黏土越多、笔芯越硬。层状石墨含有自由电子，可以导电。在白纸上画宽度相同、长度不同的笔迹，接上万用表和电池，研究笔迹能否导电。","questions":["观察铅笔笔迹的导电现象。","改变笔迹的长度、宽度和铅笔种类，比较导电性。","利用铅笔笔迹构造简单电路。"],"safety":""},{"n":5,"title":"楞次定律：磁体沿金属管下落","cat":"电与磁","kit":"中空铝管，磁铁块（直径小于铝管内径），钢球或铝块","text":"强磁铁在铝管中下落时，它上方管壁的磁通量减小，下方增大，管壁里产生感应电流，感应电流的磁场反过来阻碍磁铁运动，磁铁缓慢下落。普通铝块不改变磁通量，仍作自由落体。","questions":["把大小、形状相近的铝块和磁铁块从管口释放，观察二者下落过程有何不同。","定量测量不同材料物体在金属管中下落所需的时间。","观察不同磁铁块下落过程的差异。","用视频追踪研究磁铁块的下落过程。"],"safety":""},{"n":6,"title":"表面张力系列：毛细管、铁丝圈、牛奶里的麦圈","cat":"热学与流体","kit":"毛细管，大烧杯，刻度尺，铁丝圈，肥皂水，牛奶，碗，麦圈","text":"表面张力使液面有收缩到最小面积的趋势，它是分子间作用力在表面处的表现，大小与界面的几何尺寸、液体种类和温度有关。毛细管插入水中，管内液面比外面高，管越细升得越高。铁丝圈蘸肥皂水后形成液膜，膜上的棉线圈会被拉成圆形。牛奶在碗边向上弯曲，漂浮的麦圈使液面下陷，两个麦圈靠近时凹陷合并，看起来像互相吸引。","questions":["观察生活中的表面张力现象，探究其作用力的大小和方向有什么特点。","观察表面张力形成液膜的形貌和条件。","你还能想到哪些表面张力现象？设计实验演示一下。"],"safety":""},{"n":7,"title":"光的色散与霓、虹","cat":"光学","kit":"球形瓶，白光源（手电），绿色、红色激光笔","text":"不同波长的光在介质中折射率不同，折射后发生色散。虹是太阳光在水滴里经过一次反射后射出形成的彩色光带；霓（副虹）经过两次反射，光能损失更多，所以更暗，位于虹的外侧，颜色排列与虹相反。实验用装满水的球形瓶和激光来看光在水球中的折射和反射。","questions":["用激光笔或白光源观察入射光在水球中的多次反射。","观察白光的色散：能看到哪些颜色，随角度怎样变化？","用两个三棱镜实现白光的色散和还原。"],"safety":""},{"n":8,"title":"观察布朗运动","cat":"热学与流体","kit":"显微镜，比色皿，花粉粉末，载玻片","text":"1827 年布朗用显微镜观察到悬浮在水中的花粉微粒作无规则运动。作布朗运动的微粒直径一般为 10⁻⁵–10⁻³ cm，它们受到四周液体分子不平衡的碰撞，运动方向不断改变。温度越高，布朗运动越剧烈。","questions":["观察花粉颗粒布朗运动的特征。","观察布朗运动与液体温度的关系。","观察聚苯乙烯微球的布朗运动与分散性的关系。"],"safety":""},{"n":9,"title":"手指微循环显微观察","cat":"光学","kit":"显微镜，香柏油，棉签","text":"微循环是微动脉和微静脉之间的血液循环，血液与组织之间的物质交换在这里完成。在指甲附近涂一点香柏油，用高倍物镜对准，通过粗调和微调找到位置，观察手指的微循环。","questions":["观察手指前端的微循环现象。","比较涂和不涂香柏油时观察效果的差异。","观察皮肤表面的水分蒸发现象。"],"safety":""},{"n":10,"title":"驻波演示实验","cat":"声与波","kit":"绳波振动演示仪","text":"两列频率相同、振幅相近的波在同一直线上相向传播，叠加成驻波：振幅为零的点叫波节，相邻波节相距半个波长。弦线一端接可调频率和振幅的振源，另一端跨过滑轮挂质量为 m 的砝码，张力 T = mg。振源到刀口的距离 L 等于半波长的整数倍时，弦上出现稳定的驻波。","questions":["观察实验中形成的驻波的特点。","改变弦线张力、振源的频率和振幅，观察驻波的个数和形状怎样变化。","从理论上分析驻波产生的原因：弦长和波长满足什么关系才有驻波？","思考能否用其他方式演示驻波。"],"safety":""},{"n":11,"title":"观察和体验角动量守恒","cat":"力学与振动","kit":"旋转圆盘，自行车车轮，陀螺仪","text":"没有外力矩时，系统的角动量守恒。站在可自由转动的转盘上，手持一只转动的自行车轮：改变车轮转轴的方向，转盘就会反向转起来，使总角动量保持不变。高速旋转的陀螺转轴方向稳定；转速慢下来后角动量减小，抵抗倾斜的能力变弱，开始歪斜并最终倒下。","questions":["改变手中车轮的方向时，转盘的角速度怎样变化？","对车轮施加不同大小的力矩时，转盘怎样反应？","改变车轮的质量分布（如加配重），转盘的转动有什么变化？","观察陀螺在不同转速下的稳定性，以及开始倾斜时转轴怎样变化。","给系统一个小扰动，观察系统怎样回应，并讨论这对稳定性的意义。"],"safety":""},{"n":12,"title":"最速降线：不同轨道的运动特性","cat":"力学与振动","kit":"多轨道演示系统（起点同高、终点同水平的三条轨道）和钢球","text":"重力场中，运动时间与路径形状的关系并不直观。直线轨道路程最短，但起始坡度小、加速慢；曲线轨道（尤其是旋轮线）起始坡度大，小球很快把势能变成动能。决定到达时间的是全程的平均速率，曲线多走的路程被更高的平均速率补偿。旋轮线在数学上被证明是只受重力时用时最短的曲线。","questions":["同时释放三个小球，记录撞击终点挡板的先后顺序，验证“路程最短”是否等于“时间最短”。","用计时器多次测量各轨道的运行时间，分析实验值的相对误差。","录制视频，分析各轨道前半段位移所需的时间，讨论为什么“先快后慢”优于“匀速”。","观察不同质量小球的下落行为差异。","滚动摩擦、空气阻力和球的转动动能对各轨道时间的影响程度一致吗？"],"safety":""},{"n":13,"title":"发光二极管 LED","cat":"电与磁","kit":"LED 灯珠，贴片式 LED 光源，电源，照度计","text":"LED 把电能转换成光能，核心是由 GaAs、GaAsP、AlGaAs 等 III-V 族化合物半导体做成的 PN 结，具有正向导通、反向截止和击穿的伏安特性。电子和空穴复合时发出光子，光子能量约等于禁带宽度：hν ≈ E<sub>g</sub>。LED 有固有的发散角，设计灯具时要考虑它的照明特性。","questions":["观察 LED 照明的远场发散角。","观察 LED 发光强度与电压的关系。","观察不同颜色 LED 的发光与电压的关系。"],"safety":""},{"n":14,"title":"磁悬浮陀螺和抗磁性悬浮","cat":"电与磁","kit":"磁性陀螺，磁性底座，磁悬浮热解石墨","text":"同性磁极相斥，但静止的磁体靠斥力悬浮是不稳定平衡，稍一偏离就会翻转飞出。让磁性陀螺先转起来，再用托板慢慢抬到稳定点后撤去托板，陀螺的角动量使它保持取向，可以稳定悬浮一段时间。热解石墨有很强的抗磁性：在外磁场中产生方向相反的弱磁场，足以托起薄片自身的重量，不需要旋转就能悬浮在强磁铁上方。","questions":["观察陀螺悬浮在空中的现象。","陀螺常向某一边飞出，分析原因。","怎样改良装置以提高成功率？","观察热解石墨的悬浮：高度如何，稳定性如何？"],"safety":""},{"n":15,"title":"体验时间：生活中的时间","cat":"感知与度量","kit":"手机秒表，机械秒表，电子秒表","text":"时间是对物理过程的度量。测量时间的历史，就是寻找更普适、更稳定的物理过程的历史：从日月星辰的运转，到晶体振荡和原子能级跃迁。实验中用不同的计时装置测量并体会单摆、自由落体、眨眼等过程的时间。","questions":["体验眨眼、自由落体、单摆等物理过程的时间间隔。","用手机、沙漏、电子表等不同设备体验时间这个物理量。","观察机械钟表的运行过程。","了解更多物理过程所需时间的数量级。"],"safety":""},{"n":16,"title":"体验重量：手感可分辨的最小重量间隔","cat":"感知与度量","kit":"砝码一套，哑铃一套","text":"日常说的“重量”在科学上对应质量和重力两个不同的属性。先握住一定质量的哑铃，再往上加砝码：砝码很小时手感没有变化，逐步加大到刚能感觉出差别，这时砝码的质量就是手感可分辨的最小间隔。也可以自己设计方法测量物体的质量。","questions":["分别体验不同砝码的质量，并用电子秤测量。","体验不同质量的哑铃，建立对质量的直观感受。","用体重秤等测量自己的体重。"],"safety":""},{"n":17,"title":"体验温度：加热和冷却","cat":"热学与流体","kit":"加热台，金属块，水，温度测量装置（热成像仪）","text":"温度表示物体的冷热程度，微观上是分子热运动的剧烈程度，只能通过物体随温度变化的某些特性间接测量。热传导是热量从高温处向低温处转移的过程；金属里还有自由电子参与，所以传热快，石棉等则可作绝热材料。","questions":["水和金属块在加热过程中各出现什么现象？","比较水和金属块升温、冷却的快慢，分析原因。","测量升温和降温过程中温度随时间的变化。","观察加热和降温过程中物体表面的温度分布。"],"safety":""},{"n":18,"title":"体验视觉：目测最小分辨距离、三维立体卡片","cat":"光学","kit":"分辨率卡片，立体卡片","text":"视觉分辨率指在一定距离下刚好能分辨开的两点的间距，通常用角分辨率表示，乘以距离就是空间分辨率。讲义给的例子：1 m 处约 0.29 mm（相当于 1 角分），2 m 处要 0.58 mm 以上。3D 卡片把多幅图像合在一起，从不同角度看到不同的影像，产生立体、缩放或位移的视觉效果。","questions":["体验不同距离下的视觉分辨能力。","观察 3D 卡片，调研其视觉作用原理。","了解视觉成像的原理。"],"safety":""},{"n":19,"title":"雪浪声波实验仪","cat":"声与波","kit":"琴键式雪浪声波演示器（电子琴面板、功放、内装轻质微粒的透明共振管）","text":"按下琴键，对应频率的声音由激振器送入管内，在另一端反射后与入射波叠加。频率满足空气柱共振条件 L = nλ/2 时形成稳定的纵向驻波：波腹处气体振动剧烈，把微粒推开；波节处位移几乎为零，微粒堆积成“沙堤”。相邻沙堤相距半个波长。","questions":["从低音到高音依次弹奏，观察管内“雪浪”波峰数量的变化；记录频率加倍时相邻沙堤的间距怎样缩短，验证 v = fλ。","同时按下两个或多个琴键（和弦），观察微粒是否形成更复杂的图案，讨论不同频率声波的叠加。"],"safety":""},{"n":20,"title":"温差发电","cat":"热学与流体","kit":"温差发电装置","text":"导体两端温度不同时，高温端的自由电子动能更大，向低温端扩散并在那里堆积，导体内建立起电场，两端出现电势差。讲义把这称为汤姆逊效应，它与塞贝克效应、帕尔贴效应一起构成热电转换的三个基本效应。温差发电片直接利用的是两种不同材料接点间的温差电动势，即塞贝克效应。","questions":["观察温差到电能的转换现象和启动过程。","观察这一现象与温差的关系。","测量温差电压和温差的关系。"],"safety":""},{"n":21,"title":"口罩对水和酒精的透过情况","cat":"热学与流体","kit":"口罩，水，酒精","text":"口罩的熔喷聚丙烯是疏水材料：液态水很难渗进纤维，水汽却能通过，所以透气而不透水。酒精降低了水在口罩表面的表面张力，破坏疏水性，喷过酒精的口罩会漏水。把没用过的一次性医用口罩白色一面朝上，缓慢倒入清水观察；再在另一面均匀喷洒酒精，看是否有水滴落。","questions":["体验口罩的防水和疏水性。","观察在口罩表面喷洒酒精对防水性能的影响。"],"safety":""},{"n":22,"title":"认识眼镜的度数","cat":"光学","kit":"白屏，眼镜镜片，凸透镜和凹透镜各一个，卷尺","text":"透镜焦距 f 的倒数叫焦度 Φ = 1/f（f 以米计），眼镜的度数等于 100/f。远视镜是凸透镜，可以让它会聚阳光或远处的灯光，量出最小最亮的光点到镜片的距离得到 f。近视镜是凹透镜，不能直接成实像，需要设计简易方法测焦距。有矫正散光功能的镜片可近似看作柱面镜。","questions":["测量远视镜和近视镜的度数。","设计方法估测镜片的散光度数。","测一测你自己眼镜的度数，与你知道的数值比较。"],"safety":""},{"n":23,"title":"气压、海伦喷泉","cat":"热学与流体","kit":"海伦喷泉装置，热水，吸管，马德堡半球","text":"海伦喷泉利用液体的高度差产生喷泉。热水喷泉：在吸量管里装一部分热水，拇指按住顶部后翻转，热水沿管壁流下把管内空气加热，空气膨胀，把来不及流下的水从小口挤出去。","questions":["海伦喷泉产生喷泉的原理是什么？","调整瓶子的高度，观察水柱高度的变化。","水柱高度的变化与哪些因素有关？","热水喷泉的原理是什么？","体验马德堡半球实验。"],"safety":""},{"n":24,"title":"浮沉子实验","cat":"热学与流体","kit":"瓶子，水，小试管","text":"既能上浮又能下沉的物体叫浮沉子。小试管里留一些空气，倒扣在没有装满水的圆筒里，筒口用塑料膜封住。按压塑料膜，瓶内气压增大，水被压进小试管，管内空气体积缩小，排开的水变少，浮力小于重力，浮沉子下沉；松开后空气膨胀把水压出去，排开的水变多，它又浮起来。","questions":["用力挤压瓶子时，浮沉子上升和下降的原理是什么？","相同的浮沉子在纯水和盐水中现象有什么区别？","用力晃瓶子后，浮沉子有什么变化？","潜水艇的升降原理和浮沉子一样吗？"],"safety":""},{"n":25,"title":"观察蜡烛燃烧","cat":"热学与流体","kit":"蜡烛，烧杯，打火机","text":"蜡烛的主要原料石蜡是几种高级烷烃的混合物。燃烧的不是固体石蜡：烛芯点燃后放出的热使石蜡熔化、汽化，燃烧的是石蜡蒸气。火焰分三层：焰心主要是石蜡蒸气，温度最低；内焰燃烧不充分，含碳粒；外焰与空气充分接触，温度最高。","questions":["用热电偶温度计测量蜡烛火焰不同位置的温度。","观察火焰的形状和颜色分布。","观察液体石蜡凹坑的形状。","观察蜡烛熄灭瞬间的白烟或黑烟，试试能否用火柴点燃这股白烟。","观察单位时间内蜡烛长度的变化量。","观察横置蜡烛时火焰的形状。"],"safety":"使用明火和加热装置时小心，不要被烫伤。"},{"n":26,"title":"静电观察和体验","cat":"电与磁","kit":"橡胶棒，毛皮，丝绸，起电机","text":"摩擦起电是电子从一个物体转移到另一个物体：得到电子的带负电，失去电子的带正电。丝绸摩擦过的玻璃棒带正电，毛皮摩擦过的橡胶棒带负电。带电体靠近不带电的小纸片时，纸片靠近的一侧感应出异号电荷，被吸引过去，这就是静电吸附。","questions":["用橡胶棒与毛皮、玻璃棒与丝绸摩擦产生静电，并用指针验电器检测。","观察静电吸附现象。","用起电机产生静电，观察放电现象。","思考产生静电的原理。"],"safety":""},{"n":27,"title":"折纸层数（软纸、硬纸）","cat":"感知与度量","kit":"软纸和硬纸","text":"一张纸每对折一次，厚度加倍、宽度减半。对折 n 次后厚度是原来的 2ⁿ 倍，需要的力越来越大，纸本身的受力也有极限，所以通常只能折七次左右。","questions":["体验一张纸能对折几次。","软纸（卫生纸）和硬纸（A4 纸）能折的次数有区别吗？","想多折几次，应该选什么样的材料？","想一些其他指数爆炸的例子。"],"safety":""},{"n":28,"title":"理想气体定律的定量研究","cat":"热学与流体","kit":"PASCO 无线压力传感器（0–400 kPa）、无线温度传感器，固定体积的金属气室，注射器，三通阀门及软管，恒温水浴锅，Capstone 软件","text":"理想气体状态方程 PV = nRT。用控制变量法分别验证：温度和物质的量不变时 P ∝ 1/V（玻意耳定律）；体积和物质的量不变时 P ∝ T（查理定律）。把 P–t 直线外推到压强为零，可以得到绝对零度。","questions":["用注射器改变气体体积，记录不同体积下的压强；画 P–V 图看双曲线特征，再画 P–1/V 图检验线性。","把密封气室放进逐渐加热的水浴，同步采集温度和压强，至少记录 5 组，计算 ΔP/ΔT 是否稳定。","在摄氏温标下画 P–t 图，线性拟合求横轴截距，看它是否接近 −273.15 ℃；讨论系统密封性对结果的影响。","快速推动注射器活塞时，压强曲线是否先“过冲”再回落？分析它与绝热过程和热传导恢复平衡的关系。"],"safety":""},{"n":29,"title":"道尔顿板随机分布实验","cat":"力学与振动","kit":"道尔顿板（伽尔顿板）","text":"小球每碰到一颗钉子，向左和向右的概率各一半，单个小球落在哪里是随机的；大量小球落下后，各槽里的小球数却呈现正态分布的形状。它帮助理解自然界里许多正态分布现象的来源。","questions":["观察道尔顿板的结构。","把小球从顶部释放，观察最终的分布。","分析道尔顿板的结构对小球下落和最终分布的影响。","思考自然界中的正态分布现象。"],"safety":""},{"n":30,"title":"音叉和声音：分贝测量","cat":"声与波","kit":"不同材料的音叉，装有 phyphox 的手机，分贝计","text":"音叉靠振动发声，人发声靠声带振动。用手机里的 phyphox 可以记录、分析声音的频率。分贝（dB）是声音强度的相对单位：声压与基准声压之比取以 10 为底的对数再乘以 20，0 dB 对应人耳刚能听到的声音。正常谈话约 40–60 dB，交通噪声约 60–80 dB，割草机可达 100 dB，赛车或飞机可超过 120 dB。","questions":["下载 phyphox，熟悉其功能，测量人发声的特征参数。","敲击不同的音叉，用 phyphox 测量其频率。","感受音叉对口腔的共鸣。","观察音叉之间的共鸣。"],"safety":""},{"n":31,"title":"太阳能电池","cat":"电与磁","kit":"太阳能电池板驱动的简单机械，手电筒或手机照明","text":"太阳能电池由 P 型和 N 型半导体接合而成。光把硅原子中的电子激发出来，电子和空穴在内建电场作用下分别被推向 N 区和 P 区，在两端聚集；用导线接成回路就有电流。","questions":["观察太阳能电池板的结构。","观察太阳能电池板对电能的转化（如给手机充电）。","用手机闪光灯照射太阳能电池板，用万用表测量输出电压的变化。"],"safety":""},{"n":32,"title":"光的折射和透镜的会聚作用","cat":"光学","kit":"凸透镜，凹透镜，三线或五线光源","text":"光射到介质表面会发生反射和折射，传播方向分别满足反射定律和折射定律。透镜和棱镜利用折射改变光的传播方向：凸透镜使平行光会聚，凹透镜使平行光发散。","questions":["观察光的反射、折射、全反射和光路的可逆性。","观察光经过凸透镜和凹透镜的现象：会聚、发散、像差等。"],"safety":"不要直视激光器出射的激光。"},{"n":33,"title":"观察双折射现象","cat":"光学","kit":"水晶晶体，冰洲石，激光笔","text":"光进入各向异性晶体会分成两束、沿不同方向折射，这就是双折射。两束光是振动方向互相垂直、传播速度不同的偏振光，分别叫寻常光（o 光）和非寻常光（e 光）。把冰洲石（方解石）放在书上，下面的字变成双影；沿光轴方向入射时，o 光和 e 光速度相同，不发生双折射。","questions":["转动冰洲石，探究不同入射方向下两束折射光的规律（如光屏上两个光点的距离）。","思考生活中存在的双折射现象。","思考双折射现象的实际应用。","尝试找到双折射晶体的光轴。"],"safety":"不要直视激光器出射的激光。"},{"n":34,"title":"安培旋转线圈","cat":"电与磁","kit":"铜线圈，钕磁铁，干电池","text":"通电导线在磁场中受安培力：F = ILB sin α，α 是电流方向与磁场方向的夹角，方向由左手定则判定。把铜线圈、吸在电池底部的磁铁和干电池接成回路，线圈处在磁铁的磁场里，受安培力驱动持续旋转，直到电池耗尽。","questions":["组装安培旋转线圈装置，观察旋转的启动和过程。","改变线圈的接触情况和形状，观察是否还能旋转。","设计实验方案，测量启动旋转的电流条件。"],"safety":""},{"n":35,"title":"观察光的偏振","cat":"光学","kit":"偏振片，玻璃，自然光源","text":"偏振片只让振动方向与其透振方向一致的光通过。两片偏振片叠在一起转动，透过的光强随夹角 θ 变化：I = I₀cos²θ（马吕斯定律）。光在玻璃等介质表面反射和折射后都成为部分偏振光；入射角等于布儒斯特角时，反射光是线偏振光，可以用偏振片检验。","questions":["设计实验测定布儒斯特角。","观察你手机屏幕的偏振特性。","思考生活中的偏振现象。","思考偏振光在生产生活中的应用。","用偏振片检验实验室里其他地方的光（如水面反射光）的偏振特性。"],"safety":""},{"n":36,"title":"形状记忆合金","cat":"热学与流体","kit":"形状记忆金属丝，热水或打火机","text":"把回形针形状的记忆合金丝拉直后放进热水，它会恢复原来的形状。以镍钛合金为例：低温下是孪晶马氏体，变形时只是晶格发生切变、改变取向，化学键没有断裂，不是塑性形变；加热后转变为对称性更高的奥氏体，晶格回到原来的排列，形状随之恢复。","questions":["观察形状记忆合金的恢复过程。","探究恢复过程的时间特征和水温特征。"],"safety":"使用热水和明火时小心，不要被烫伤。"},{"n":37,"title":"光栅莫尔条纹","cat":"光学","kit":"（讲义未列器材）","text":"两组空间频率相近的周期性刻线以小角度重叠，会出现远比栅距宽的明暗条纹，叫莫尔条纹，它是光栅位移精密测量的基础。三个特点：条纹间距与两光栅夹角 θ 成反比，起放大作用；条纹的移动与栅距的移动成比例，移动方向垂直于光栅的移动方向；一条莫尔条纹由许多刻线共同形成（250 线/mm 的光栅，10 mm 长的条纹含 2500 条刻线），对刻线误差有平均作用。","questions":[],"safety":""},{"n":38,"title":"压电现象演示实验","cat":"电与磁","kit":"（讲义未列器材）","text":"压电材料受到压力时两端面间出现电压。1880 年居里兄弟发现，把重物放在石英晶体上，晶体表面产生与压力成比例的电荷（压电效应）；随后又发现逆压电效应，即在外电场中压电体发生形变。原因是这类晶体对称性较低，形变使晶胞中正负电荷中心不再重合，产生宏观极化。常见材料有石英等压电晶体，以及钛酸钡、锆钛酸铅（PZT）等压电陶瓷。","questions":["观察一定压力下的正压电现象。","测量小重量压力下的电压变化。","观察压电现象的时间特征。"],"safety":""},{"n":39,"title":"望远镜和显微镜","cat":"光学","kit":"望远镜，显微镜（即布朗运动实验用的显微镜）","text":"两者都由物镜和目镜组成。显微镜的物镜先把物体成放大的实像，目镜再像放大镜一样把它放大成虚像。望远镜的物镜焦距长、目镜焦距短：物镜把远处的物体成像在焦点附近，像虽然缩小了，却离眼睛很近，再经目镜放大，远处的物体就像到了眼前。","questions":["体验望远镜和显微镜。","尝试估计它们的放大倍数。"],"safety":""},{"n":40,"title":"照度的测量","cat":"光学","kit":"照度计","text":"照度是单位面积上接收的光通量，单位勒克斯（1 lx = 1 lm/m²）。测量时把照度计平放在待测表面，选好量程读数。自然光的照度从几勒克斯到几万勒克斯；家庭环境一般 200–300 lx，工作和学习区域约 400–500 lx。LED 灯能效高、可调光，但光谱不连续、蓝光成分较强，选用时要注意频闪和蓝光安全。","questions":["日光的照度怎样随一天中的时间变化？与室内人造光源相比有何不同？","光源到工作面的高度怎样影响照度？","不同颜色的光源照度是否有差异？","比较 LED 灯、节能灯、白炽灯的照度输出与能耗。","体验不同照度对阅读舒适度和视觉疲劳的影响。"],"safety":""},{"n":41,"title":"克拉尼图形实验","cat":"声与波","kit":"克拉尼图形实验装置（金属薄板、激励器、细沙）","text":"让金属薄板振动，当激励频率与板的固有频率一致时，板上形成二维驻波。撒在板上的细沙被波腹处的剧烈振动推开，聚集到不动的节线上，勾勒出规则对称的图案。图案取决于板的形状、厚度、材料和边界固定方式。德国物理学家克拉尼在 18 世纪首先系统研究了这一现象。","questions":["不同激励强度下，振动图形怎样演变？","不同激励位置下，振动图形怎样演变？","观察图形的形成过程。"],"safety":""},{"n":42,"title":"基于转动传感器的混沌运动","cat":"力学与振动","kit":"混沌运动实验仪（连着两根弹簧的铝盘、驱动电机、磁阻尼、转动传感器、光电门）","text":"铝盘边缘加一个质点后，振动变成非线性的。改变电机正弦驱动的频率，可以研究运动从可预测到不可预测的过渡；改变磁阻尼可以改变混沌运动的特征。转动传感器记录角位置和角速度，实时画出相图；驱动臂每次挡住光电门时取一个点，叠加成庞加莱散点图。","questions":["用三种方式观察振动：角位移–时间，角速度–角位移（相图），庞加莱散点图。","相图是什么曲线？阻尼对它有什么影响？没有阻尼时会是什么样？","角位移–时间曲线是正弦的吗？周期是多少，与驱动周期相同吗？"],"safety":""}];
+  const list = document.getElementById('ev-list'), count = document.getElementById('ev-count'), records = document.getElementById('ev-records'), pickedNote = document.getElementById('ev-picked');
+  const picked = new Set(), notes = new Map();
+  let category = '', keyword = '';
+  list.innerHTML = data.map(item => `<details class="ev-item" data-n="${item.n}"><summary><span class="ev-n">${item.n}</span><span class="ev-t">${item.title}</span><span class="ev-c">${item.cat}</span></summary>
+    <p class="ev-kit"><strong>器材</strong>　${item.kit}</p><p>${item.text}</p>${item.safety ? `<p class="hint"><strong>注意</strong>　${item.safety}</p>` : ''}
+    ${item.questions.length ? `<p><strong>待研究问题</strong></p><ol>${item.questions.map(q => `<li>${q}</li>`).join('')}</ol>` : '<p class="hint">讲义没有为这一项列出待研究问题。</p>'}
+    <label class="ev-pick"><input type="checkbox" data-pick="${item.n}"> 选入记录单</label></details>`).join('');
+  function filter() {
+    let shown = 0;
+    for (const node of list.children) {
+      const item = data[node.dataset.n - 1];
+      const hay = (item.title + item.kit + item.text + item.questions.join('')).toLowerCase();
+      const ok = (!category || item.cat === category) && (!keyword || hay.includes(keyword));
+      node.hidden = !ok; if (ok) shown++;
+    }
+    count.textContent = `显示 ${shown} / ${data.length} 项`;
+  }
+  function sheet() {
+    for (const area of records.querySelectorAll('textarea')) notes.set(+area.dataset.note, area.value);
+    const chosen = data.filter(item => picked.has(item.n));
+    pickedNote.textContent = chosen.length ? `已选 ${chosen.length} 项${chosen.length < 7 ? `，还差 ${7 - chosen.length} 项才到课堂要求的 7 项` : '，已达到课堂要求的 7 项'}。` : '还没有选入实验。课堂要求至少完成 7 项。';
+    records.innerHTML = chosen.map(item => `<label class="ev-record"><strong>${item.n}. ${item.title}</strong><span class="ev-c">你观察到的现象和可能原理</span><textarea data-note="${item.n}"></textarea></label>`).join('');
+    for (const area of records.querySelectorAll('textarea')) area.value = notes.get(+area.dataset.note) || '';
+  }
+  document.getElementById('ev-search').addEventListener('input', event => { keyword = event.target.value.trim().toLowerCase(); filter(); });
+  for (const chip of document.querySelectorAll('.ev-chips button')) chip.addEventListener('click', () => {
+    category = chip.dataset.cat;
+    for (const other of document.querySelectorAll('.ev-chips button')) other.setAttribute('aria-pressed', String(other === chip));
+    filter();
+  });
+  list.addEventListener('change', event => { const n = +event.target.dataset.pick; if (!n) return; event.target.checked ? picked.add(n) : picked.delete(n); sheet(); });
+  document.getElementById('ev-print').addEventListener('click', () => window.print());
+  filter(); sheet();
+  if (window === window.top) {
+    const nav = document.createElement('nav');
+    nav.className = 'unit-return'; nav.setAttribute('aria-label', '网站目录');
+    nav.innerHTML = '<a href="../../index.html">← 实验站首页</a>';
+    document.getElementById('course').before(nav);
+  }
+})();</script>
+</body>
+</html>

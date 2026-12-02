@@ -1,0 +1,20 @@
+{
+  "title": "衍射实验",
+  "chapter": "光学",
+  "summary": "让激光通过单缝、双缝和小孔，用 CCD 扫过衍射图样，由条纹位置反推缝宽、缝间距和孔径。",
+  "tags": [
+    "夫琅禾费衍射",
+    "单缝",
+    "双缝",
+    "圆孔",
+    "艾里斑",
+    "缺级",
+    "仿真实验"
+  ],
+  "level": 2,
+  "entry": "index.html",
+  "interactive": true,
+  "cover": "anatomy-cover.png",
+  "order": 29,
+  "duration": 150
+}

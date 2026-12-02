@@ -1,0 +1,19 @@
+{
+  "title": "数字体温计",
+  "chapter": "电磁学",
+  "summary": "把 Pt1000 铂电阻接进直流电桥，先调平衡，再让水升温，用失衡输出的毫伏数读温度。",
+  "tags": [
+    "非平衡电桥",
+    "Pt1000",
+    "温度传感器",
+    "非电量电测",
+    "线性",
+    "仿真实验"
+  ],
+  "level": 2,
+  "entry": "index.html",
+  "interactive": true,
+  "cover": "anatomy-cover.png",
+  "order": 28,
+  "duration": 150
+}
