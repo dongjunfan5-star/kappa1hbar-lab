@@ -3,7 +3,7 @@
  * 新建一个单元骨架：node scripts/new-unit.mjs <slug> ["标题"]
  * 生成 units/<slug>/{meta.json,index.html} 并打印接入说明。
  */
-import { mkdir, writeFile } from 'node:fs/promises';
+import { access, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -21,6 +21,13 @@ if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) {
 }
 
 const dir = path.join(root, 'units', slug);
+const exists = async (p) => { try { await access(p); return true; } catch { return false; } };
+for (const name of ['meta.json', 'index.html']) {
+  if (await exists(path.join(dir, name))) {
+    console.error(`units/${slug}/${name} 已存在。为避免覆盖已有实验，未做任何改动；请换一个 slug。`);
+    process.exit(1);
+  }
+}
 await mkdir(dir, { recursive: true });
 
 const meta = {

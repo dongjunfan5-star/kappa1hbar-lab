@@ -7,7 +7,7 @@
 线上站点从 `gh-pages` 分支的根目录发布。仓库的 **Settings → Pages** 设置为 **Deploy from a branch → gh-pages → / (root)**。站点以相对路径加载资源，适用于 `/kappa1hbar-lab/` 子路径。
 
 1. 在 `main` 的仓库根目录执行 `npm run build`，再执行 `npm run serve` 预览。
-2. 将源文件与本次构建的 `dist/` 快照一并提交到 `main`。构建会重建 `dist/`，如果空文件 `dist/.nojekyll` 被清除，可用 `git restore -- dist/.nojekyll` 恢复。
+2. 将源文件与本次构建的 `dist/` 快照一并提交到 `main`。构建会重建 `dist/`，并重新生成空文件 `dist/.nojekyll`。
 3. 将 `dist/` **内部的文件**同步到 `gh-pages` 分支根目录。确认根目录有 `index.html`、`unit.html`、`assets/`、`units/` 和空文件 `.nojekyll`。同步后应清理已从产物中移除的旧文件。
 4. 推送 `gh-pages`，在仓库的 [Actions](https://github.com/dongjunfan5-star/kappa1hbar-lab/actions) 查看发布结果。部署成功后，打开首页和至少一个实验，确认目录、封面和仿真页均能加载。
 

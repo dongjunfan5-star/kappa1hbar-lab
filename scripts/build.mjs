@@ -48,17 +48,20 @@ for (const slug of slugs) {
     continue;
   }
   if (Number.isSafeInteger(meta.order)) textbookOrder.set(slug, meta.order);
+  const hasCover = Boolean(meta.cover) && await exists(path.join(unitsDir, slug, meta.cover));
+  if (meta.cover && !hasCover) console.warn(`[warn] ${slug}/meta.json 的封面 ${meta.cover} 不存在，卡片将显示占位图`);
   items.push({
     slug,
     title: meta.title || slug,
     chapter: meta.chapter || '未分类',
+    order: Number.isSafeInteger(meta.order) ? meta.order : null,
     summary: meta.summary || '',
     tags: Array.isArray(meta.tags) ? meta.tags : [],
     level: meta.level ?? null,
     duration: meta.duration ?? null,
     updated: meta.updated || null,
     author: meta.author || '',
-    cover: meta.cover ? `units/${slug}/${meta.cover}` : null,
+    cover: hasCover ? `units/${slug}/${meta.cover}` : null,
     entry,
     entryUrl: `units/${slug}/${entry}`,
     interactive: meta.interactive !== false,
@@ -88,6 +91,8 @@ const manifest = {
   items,
 };
 await writeFile(path.join(distDir, 'units', 'manifest.json'), JSON.stringify(manifest, null, 2), 'utf8');
+// GitHub Pages 需要这个空文件才会原样发布以下划线开头的路径；每次构建都重新生成。
+await writeFile(path.join(distDir, '.nojekyll'), '', 'utf8');
 
 console.log(`[build] ${items.length} 个单元 → dist/`);
 for (const i of items) console.log(`        · ${i.chapter} / ${i.title}  (${i.slug})`);

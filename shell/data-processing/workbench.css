@@ -1,11 +1,11 @@
 .data-page {
-  --data-bg: light-dark(#eef3f6, #131a22);
-  --data-paper: light-dark(#ffffff, #19242d);
-  --data-well: light-dark(#f2f6f8, #131d26);
-  --data-text: light-dark(#182832, #e7eef3);
-  --data-muted: light-dark(#415563, #a9bac7);
-  --data-line: light-dark(#cad7df, #364b58);
-  --data-accent: light-dark(#17634c, #a9efce);
+  --data-bg: light-dark(#f3f5f6, #0f1418);
+  --data-paper: light-dark(#ffffff, #171e24);
+  --data-well: light-dark(#eef1f3, #10161b);
+  --data-text: light-dark(#141b21, #e8edf1);
+  --data-muted: light-dark(#46525d, #a4b0ba);
+  --data-line: light-dark(#d6dce1, #29333c);
+  --data-accent: light-dark(#875200, #ffc45e);
   --data-error: light-dark(#902f24, #ffc4b4);
   background: var(--data-bg);
   color: var(--data-text);
@@ -57,7 +57,7 @@
 .field input[type=checkbox] { accent-color: var(--data-accent); }
 .input-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 14px; }
 .data-page .btn { font: inherit; font-size: .9rem; }
-.data-page .calculate { min-width: 92px; color: light-dark(#fff, #101d18); background: var(--data-accent); border-color: var(--data-accent); font-weight: 650; }
+.data-page .calculate { min-width: 92px; color: light-dark(#fff, #1c1300); background: var(--data-accent); border-color: var(--data-accent); font-weight: 650; }
 .data-page .calculate:hover { filter: brightness(.9); }
 .result-panel { padding: 13px 16px 16px; border-radius: 10px; background: var(--data-well); }
 .results-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
