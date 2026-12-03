@@ -2800,7 +2800,7 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
       part('接线、读表和记录','161–162',`<ol><li>让信号源输出无直流偏置的正弦波，用示波器确认峰峰值为 10.0 V。</li><li>信号接入半波电路，CH1 观察输入，CH2 观察负载两端。记录波形以及输出的 DCV、ACV。</li><li>换成桥式全波，在相同负载下重复。先加并联电容，再换 π 型 RC，分别记录。比较时保存同一量程下的输入和输出截图。</li><li>切到「π 型 RC」后保持信号设置固定，在 20–2000 Ω 列取约 10–12 个负载点。记录功率和 K，把最大功率附近与 K 刚降至 1% 的区域补密。报告写出这些量对应的<strong>已测负载点</strong>。</li></ol><p>在「直流耦合」看波形整体和直流抬升，在「交流耦合」看去掉均值后的变化。K 需要交流分量的有效值；用峰峰值替代会改变定义。仿真数表给出真有效值。实物万用表应确认交流档的带宽、是否去直流及对非正弦波的准确度。</p>`),
       part('把滤波输出作为测量电源','162',`<p>进阶练习使用经过滤波的输出为三个待测电阻供电，读出与电阻对应的电压和电流，用 R＝U/I 求值。也可切换「直流电桥」，两分压支路共用电源：左臂上段 R₁、下段 Rₓ，右臂上段 R₂、下段电阻箱 R<sub>b</sub>。调到两中点电压相等时，有 Rₓ/R₁＝R<sub>b</sub>/R₂。实验台以两个 1 kΩ 作比率臂，平衡时 Rₓ＝R<sub>b</sub>。</p><p>测电阻时伏安比只使用同一工作点。电桥要让检流计示零才读电阻箱。同一未知电阻用两个方法比较，说明电桥零点、电阻箱分辨率和仪表内阻怎样影响结果。</p>`),
       part('用波形检查理解','162–163',`${question('峰峰值 1 V 的零偏置正弦波，有效值是多少？','振幅为 0.5 V，有效值为 0.5/√2 V，约为 0.354 V。')}${question('整流、滤波各解决什么问题？','整流使电流在负载上主要同向，滤波进一步降低该方向电压随时间的波动。')}${question('把电网交流转换为低纹波 6 V 直流，需要什么功能模块？','应有合规的隔离降压部分、整流器、滤波与稳压部分，以及额定值匹配的保护器件。以低压隔离信号理解这些模块。')}${question('从半波到全波再到滤波，记录里要比较什么？','在相同输入和负载下，比较脉冲重复频率、DCV、ACV、K 与峰峰纹波；再比较加入 π 型串联电阻后直流压降。')}`),
-      part('本校讲义：实验参数、分级任务与思考题','本校讲义',`<p class="hint">本节按本校讲义《整流滤波》整理。实验室用的是信号发生器（不是 50 Hz 市电变压器）和小电容，参数与仿真台的默认值（50 Hz、几十到几百 μF、680 Ω）不同：<strong>正弦波峰峰值 10 V、频率 400 Hz，电容 1 μF 或 10 μF，负载 R<sub>L</sub> = 1 kΩ</strong>。仿真台用来看规律，数值以这里为准。</p>
+      part('本校讲义：实验参数、分级任务与思考题','本校讲义',`<p class="hint">本节按本校讲义《整流滤波》整理。实验室用的是信号发生器（不是 50 Hz 市电变压器）和小电容：<strong>正弦波峰峰值 10 V、频率 400 Hz，电容 1 μF 或 10 μF，负载 R<sub>L</sub> = 1 kΩ</strong>。仿真台的默认值已按这组参数设置，频率可在 10–2000 Hz 间选，电容可选 0.1、0.47、1、10 μF。</p>
 <h3>几种波形的峰值、平均值和有效值（讲义表 1）</h3>
 <div class="table-wrap"><table><thead><tr><th>波形</th><th>峰值</th><th>平均值</th><th>有效值</th></tr></thead><tbody>
 <tr><td>正弦波</td><td>U<sub>p</sub></td><td>0</td><td>U<sub>p</sub>/√2</td></tr>
@@ -2842,15 +2842,18 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
     const warmup=hasCap?Math.ceil(9*frequency*cap*Math.max(load,piResistor)):0;
     const loops=hasCap?Math.min(280,Math.max(8,warmup)):0;
     const input=[], output=[], reservoir=[];
+    const substeps=hasCap?Math.min(4000,Math.max(1,Math.ceil(step/(.25*cap*Math.min(resistance,piResistor,load))))):1, dt=step/substeps;
     let first=0,second=0;
     for(let at=-loops*samples;at<2*samples;at++){
       const x=peak*Math.sin(2*Math.PI*at/samples);
       const rect=Math.max(0,(mode==='half'?x:Math.abs(x))-drop);
       if(hasCap){
-        const feed=Math.max(0,(rect-first)/resistance);
-        const branch=isPi?(first-second)/piResistor:first/load;
-        first=Math.max(0,first+(feed-branch)*step/cap);
-        second=isPi?Math.max(0,second+(branch-second/load)*step/cap):first;
+        for(let n=0;n<substeps;n++){
+          const feed=Math.max(0,(rect-first)/resistance);
+          const branch=isPi?(first-second)/piResistor:first/load;
+          first=Math.max(0,first+(feed-branch)*dt/cap);
+          second=isPi?Math.max(0,second+(branch-second/load)*dt/cap):first;
+        }
       } else {
         first=rect*load/(load+resistance);
         second=first;
@@ -2906,7 +2909,7 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
 
       const generator=slab(-174,-54,96,66,0,51,5,'hi')+slab(-171,-51,90,60,51,2,3,'mid')+
         repeat(10,i=>slab(-163+6.5*i,-42,1.35,17,53,.42,.4,'lo'))+
-        panel(-165,12.3,43,63,15,'#142928')+label(-160,12.4,33,'50 Hz',7,'data-rf-svg-hz="" style="fill:#a9efce"')+
+        panel(-165,12.3,43,63,15,'#142928')+label(-160,12.4,33,'400 Hz',7,'data-rf-svg-hz="" style="fill:#a9efce"')+
         label(-162,12.35,24,'FUNCTION GENERATOR',3.9)+button(-110,12.4,21,4)+button(-97,12.4,22,8)+
         button(-157,12.4,10,4.5)+disc(-117,12.4,9,4.7)+disc(-98,12.4,9,5)+label(-162,12.3,3,'POWER        SYNC     OUT',3.5)+
         `<circle data-rf-svg-active cx="${point([-144,13,10])[0]}" cy="${point([-144,13,10])[1]}" r="3.8" fill="#647783"/>`;
@@ -2934,7 +2937,7 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
         trace([[x-3.3,y,30],[x+3.3,y,30]],'lo')+trace([[x,y-3,30],[x,y+3,30]],'lo');
       const filters=`<g data-rf-svg-c1>${capCan(12,-20)}</g><g data-rf-svg-c2>${capCan(36,-22)}${slab(18,-7,15,5,12,3,1,'mid')}${[22,25,29].map(x=>trace([[x,-6,15.15],[x,-3,15.15]],'lo')).join('')}</g>`;
       const load=slab(-52,39,104,32,0,21,4,'hi')+slab(-49,42,98,26,21,1.2,3,'mid')+top(-44,51,22.4,'VARIABLE LOAD',4.4)+
-        panel(-45,71.3,17,63,12,'#162c2b')+label(-41,71.5,8.6,'680 Ω',7,'data-rf-svg-load="" style="fill:#a9efce"')+button(38,71.3,13,6)+disc(26,71.3,5,3.1,'lo');
+        panel(-45,71.3,17,63,12,'#162c2b')+label(-41,71.5,8.6,'1000 Ω',7,'data-rf-svg-load="" style="fill:#a9efce"')+button(38,71.3,13,6)+disc(26,71.3,5,3.1,'lo');
       const meter=slab(80,33,82,35,0,22,5,'hi')+slab(84,36,74,28,22,1.4,3,'mid')+top(91,46,23.6,'TRUE RMS',4.5)+
         panel(87,68.3,18,48,12,'#142928')+label(91,68.4,10,'—',6.5,'data-rf-svg-volts="" style="fill:#a9efce"')+button(149,68.3,12,5)+label(90,68.3,3,'DIGITAL MULTIMETER',3.5);
       const leads=cable([[-98,14,9],[-94,29,4],[-77,33,4],[-62,22,9],[-49,12,16]],'#d18f67')+
@@ -2961,13 +2964,13 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
       <p class="rig-readout" data-rf-brief>先开启信号发生器。</p>
       <div class="rig-tools"><button type="button" data-rf-power aria-pressed="false">开启信号源</button>
         <label>电路 <select data-rf-mode>${Object.entries(modes).map(([value,text])=>`<option value="${value}">${text}</option>`).join('')}</select></label>
-        <label>负载 Rₗ / Ω <select data-rf-load>${loadSteps.map(value=>`<option${value===680?' selected':''}>${value}</option>`).join('')}</select></label>
+        <label>负载 Rₗ / Ω <select data-rf-load>${loadSteps.map(value=>`<option${value===1000?' selected':''}>${value}</option>`).join('')}</select></label>
         <button type="button" data-rf-record>记录读数</button>
       </div>
       <div class="rig-tools">
         <label>输入峰峰值 / V <select data-rf-amplitude><option>4.0</option><option>6.0</option><option>8.0</option><option selected>10.0</option></select></label>
-        <label>频率 / Hz <select data-rf-frequency><option selected>50</option><option>100</option><option>200</option><option>500</option></select></label>
-        <label>电容 / μF <select data-rf-cap><option>47</option><option>100</option><option selected>220</option><option>470</option></select></label>
+        <label>频率 / Hz <select data-rf-frequency><option>10</option><option>50</option><option>100</option><option>200</option><option selected>400</option><option>1000</option><option>2000</option></select></label>
+        <label>电容 / μF <select data-rf-cap><option>0.1</option><option>0.47</option><option selected>1</option><option>10</option></select></label>
         <label>二极管模型 <select data-rf-model><option value="real">近似硅管</option><option value="ideal">理想二极管</option></select></label>
         <label>CH2 显示 <select data-rf-coupling><option value="dc">直流耦合</option><option value="ac">交流耦合</option></select></label>
         <label>数字表 <select data-rf-meter><option value="dc">DCV</option><option value="ac">ACV</option></select></label>
@@ -2975,7 +2978,7 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
       <svg class="rf-graph" viewBox="0 0 440 154" role="img" aria-label="示波器上的两周期正弦输入和整流输出">
         <path class="rf-axis" d="M43 12V122H421M43 67H421M232 12V122M43 12H421"/>
         <text x="10" y="17">+5</text><text x="19" y="71">0</text><text x="10" y="124">−5</text><text x="49" y="27">电压 / V</text>
-        <text x="43" y="140">0</text><text x="310" y="140" data-rf-time>40 ms</text><text x="219" y="140" data-rf-time-mid>20 ms</text>
+        <text x="43" y="140">0</text><text x="310" y="140" data-rf-time>5.0 ms</text><text x="219" y="140" data-rf-time-mid>2.5 ms</text>
         <path class="rf-trace rf-gold" data-rf-input/><path class="rf-trace rf-compare" data-rf-stage/><path class="rf-trace rf-teal" data-rf-output/>
       </svg>
       <p class="hint rf-minor">金色：信号源输入　绿色：负载输出　灰色虚线：π 型 C₁ 节点（仅在 π 型模式显示）</p>
@@ -3070,8 +3073,8 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
         by('svg-route').innerHTML=lineColor(stages[settings.mode],power?'#f1c975':'#618c92',power?2.7:1.8);
         by('svg-load').textContent=`${settings.load} Ω`;
         by('svg-volts').textContent=power?`${f(digital)} V`:'—';
-        by('time').textContent=`${f(2000/settings.frequency,0)} ms`;
-        by('time-mid').textContent=`${f(1000/settings.frequency,0)} ms`;
+        by('time').textContent=`${f(2000/settings.frequency,settings.frequency>100?1:0)} ms`;
+        by('time-mid').textContent=`${f(1000/settings.frequency,settings.frequency>100?1:0)} ms`;
         by('power').textContent=power?'关闭信号源':'开启信号源';
         by('power').setAttribute('aria-pressed',String(power));
         by('brief').innerHTML=power?`<strong>DCV ${f(stats.average)} V</strong>　ACV ${f(stats.ac)} V　峰峰纹波 ${f(stats.pp)} V　负载功率 ${f(stats.power,2)} mW`:'先开启信号发生器。';
