@@ -2793,7 +2793,7 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
     sections:[
       section('目标与装置','168–170',`
         <p>灯照到硅片，电表会有读数。先学会区分光电池自己向负载供电，以及外部直流电源给硅片加偏压，这两种接法测的是不同特性。</p>
-        <ul><li><b>硅光电池</b>把入射光转成电能。卤钨灯与光电池固定在光学导轨上，并使光斑照到有效受光区。</li><li><b>毫安表</b>串进所测支路，<b>电压表</b>跨接测量端，<b>电阻箱</b>改变负载。</li><li>遮光后测正偏暗特性时，把直流电源接入实验电路。测零偏负载时，移除外加电源，光电池为负载供电。</li></ul>
+        <ul><li><b>硅光电池</b>把入射光转成电能。溴钨灯与光电池固定在光学导轨上，并使光斑照到有效受光区。</li><li><b>毫安表</b>串进所测支路，<b>电压表</b>跨接测量端，<b>电阻箱</b>改变负载。</li><li>遮光后测正偏暗特性时，把直流电源接入实验电路。测零偏负载时，移除外加电源，光电池为负载供电。</li></ul>
         <p class="hint">这里的“零偏”表示没有外加偏置。负载接通后，光电池两端仍可以测得电压。</p>`),
       section('从 PN 结到输出功率','168–170',`
         <p>N 型硅中的磷杂质可提供易进入导带的电子，P 型硅中的硼杂质可形成易移动的空穴。光被硅吸收后生成电子和空穴，PN 结内建电场将它们分开。外电路接通时，分开的电荷可以持续经过负载。</p>
@@ -2804,14 +2804,14 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
         <p>电压和电流的两个端点各自最大，却对应近零输出功率。用同一照度下的多组负载测得 <i>P</i>(<i>R</i>)，在峰附近加密。<i>FF</i> 比较实际最大功率与两个端点乘积，计算光电转换效率则还要知道入射光功率。仿真图以流向负载为正，教材图 18-4 的器件电流采用另一符号约定。</p>`),
       section('基础测量与记录','170–171',`
         <ol><li><b>暗伏安特性</b>。遮光，按教师指导连接直流电源并限流。逐级将正向电流从 0 增至 20 mA，记录对应端电压，画 <i>I</i> 对 <i>U</i> 的图。靠近膝点时多取几个点。</li>
-        <li><b>零偏负载特性</b>。断开偏置电源，固定光路与照度。电阻箱从 100 Ω 变到 10 kΩ，每点同时记 <i>R</i>、<i>U</i>、<i>I</i>，算 <i>P</i>。画 <i>I</i>–<i>U</i> 与 <i>P</i>–<i>R</i> 两条曲线，记录最大功率点及其负载。</li>
+        <li><b>零偏负载特性</b>。断开偏置电源，固定光路与照度。电阻箱从 50 Ω 变到 10 kΩ（本校讲义要求负载不小于 50 Ω），每点同时记 <i>R</i>、<i>U</i>、<i>I</i>，算 <i>P</i>。画 <i>I</i>–<i>U</i> 与 <i>P</i>–<i>R</i> 两条曲线，记录最大功率点及其负载。</li>
         <li>在同一照度下测开路电压和短路电流。开路档把电压表接在电池两端；短路档使用已核对量程的电流表和指定测量回路。换接档位前先断开当前回路。</li></ol>
         <p>记录表至少有照度、档位、负载、电压、电流、功率、温度或升温备注。仿真记录按当前照度或负载筛选对应曲线；照度或负载不同时仍可保留原始表格。</p>`),
       section('提升、进阶与误差','171',`
         <ul><li><b>提升</b>：在 10–100 lx 逐点测 <i>U</i><sub>oc</sub> 和 <i>I</i><sub>sc</sub>，以照度为横轴分别作图。用与负载扫描同照度的端点求 <i>FF</i>。</li>
         <li><b>进阶</b>：固定 1、5、10 kΩ，分别扫照度，比较各负载的工作电流。再按实验仪规定加反偏，研究反向电流随照度的变化。教材要求这两项以电流为横轴、照度为纵轴。</li>
         <li><b>高阶</b>：独立改变温度，在相同光谱、照度和受光面积下重测负载曲线；或为硅片设计照度传感器，选择合适的负载、读出与标定方法。</li></ul>
-        <p>控制灯到硅片的轴向距离和角度、杂散光、灯源热漂移及电表负载。卤钨灯在不同温度时光谱也会变化。照度是经过人眼视见效率加权的光度量，硅片对不同波长的灵敏度也不同，因此只在本实验的固定光谱与受光面积条件下比较短路电流和照度。</p>`),
+        <p>控制灯到硅片的轴向距离和角度、杂散光、灯源热漂移及电表负载。溴钨灯在不同温度时光谱也会变化。照度是经过人眼视见效率加权的光度量，硅片对不同波长的灵敏度也不同，因此只在本实验的固定光谱与受光面积条件下比较短路电流和照度。</p>`),
       section('思考题','171',[
         answer('怎样改变硅片光敏面的照度？','可调光源强度、用合适的衰减片或改变受光面到灯的距离。用照度计复测，保持受光面姿态和光谱条件可比。'),
         answer('怎样测开路电压和短路电流？','同一照度下，开路用高内阻电压表量端电压，短路通过指定低内阻测量回路读电流。记录接法和量程。'),
@@ -2820,13 +2820,13 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
       ].join('')),
       section('本校讲义：只用电压档的测量方案与分级任务','本校讲义',`<p class="hint">本节按本校讲义《硅光电池》整理。与前面各节最大的不同：本校实验<strong>只允许使用数字万用表的电压档</strong>（并说明所用量程），电流一律由负载电阻上的电压算出，I = U/R。前面“同时记 R、U、I”“短路档用电流表”的做法来自教材。</p>
 <h3>仪器</h3>
-<p>硅光电池、直流稳压电源、数字万用表、毫安表、电阻箱、溴钨灯（前面写作卤钨灯，是同一类灯）、光学导轨及支座、开关、导线。照度靠改变溴钨灯到硅光电池的距离 d 来调节：d = 50 cm 时光照强度 L 为 40 lx。</p>
+<p>硅光电池、直流稳压电源、数字万用表、毫安表、电阻箱、溴钨灯、光学导轨及支座、开关、导线。照度靠改变溴钨灯到硅光电池的距离 d 来调节：d = 50 cm 时光照强度 L 为 40 lx。</p>
 <h3>基础内容</h3>
 <ol>
 <li><strong>暗伏安特性。</strong>遮光，按讲义电路（1.5 V 电源加分压盒）给硅光电池加正向电压，测量并绘制暗伏安特性曲线。</li>
 <li><strong>光照下的输出特性。</strong>在 d = 50 cm（L = 40 lx）下改变负载电阻（<strong>负载电阻不小于 50 Ω</strong>），测负载两端电压，绘制输出伏安曲线和 P–R 曲线，求：短路电流 I<sub>SC</sub>、开路电压 U<sub>OC</sub>、最大输出功率 P<sub>m</sub>、对应的最佳负载电阻 R<sub>m</sub>、填充因子 FF = P<sub>m</sub>/(U<sub>OC</sub>·I<sub>SC</sub>)。</li>
 </ol>
-<p>短路电流的测法（讲义图 3）：在光电池两端接 50 Ω 的小电阻，测它两端的电压，I<sub>SC</sub> ≈ U/50 Ω。负载越小，光电流与照度的线性越好，所以讲义说“R<sub>L</sub> 在条件许可的情况下越小越好”。</p>
+<p>短路电流的测法（讲义图 3）：在光电池两端接 50 Ω 的小电阻，测它两端的电压，I<sub>SC</sub> ≈ U/50 Ω。负载越小，光电流与照度的线性越好，所以讲义说“R<sub>L</sub> 在条件许可的情况下越小越好”。仿真台的“短路电流”档就是这样接的，默认照度为 40 lx。</p>
 <h3>提升、进阶与高阶内容</h3>
 <ul>
 <li><strong>提升：</strong>改变距离得到不同照度，绘制 U<sub>OC</sub>–L、I<sub>SC</sub>–L 特性曲线；给出 I<sub>SC</sub>–L 的近似函数关系。</li>
@@ -2998,9 +2998,9 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
     return (left+right)*.5;
   }
   const pvModes=[
-    ['load','零偏负载'],['open','开路电压'],['short','短路电流'],['dark','遮光正偏'],['reverse','受光反偏'],
+    ['load','零偏负载'],['open','开路电压'],['short','短路电流（50 Ω 取样）'],['dark','遮光正偏'],['reverse','受光反偏'],
   ];
-  const pvResistances=[100,120,150,180,220,330,470,680,1000,1500,2200,3300,5000,6800,10000];
+  const pvResistances=[50,68,100,120,150,180,220,330,470,680,1000,1500,2200,3300,5000,6800,10000];
   const pvCurrents=[0,1,2,4,6,8,10,12,15,18,20];
   function pvModel(mode,lux,resistance,current) {
     const nV=.038, i0=2e-10, Rs=18, Rsh=120000, iph=.000045*lux;
@@ -3016,7 +3016,7 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
       const i=bisect(i=>i+junction(v+i*Rs)-iph,0,.025);
       return {v,i,p:null,sign:'反向幅值'};
     }
-    const load=mode==='short'?0:resistance;
+    const load=mode==='short'?50:resistance;
     const i=bisect(i=>i+junction(i*(load+Rs))-iph,0,iph);
     const v=i*load;
     return {v,i,p:v*i,sign:'输出'};
@@ -3024,8 +3024,8 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
 
   registerBench('18',{
     title:'硅光电池和负载测量台',
-    intro:'左侧卤钨灯照亮导轨上的硅片，右侧电阻箱改变负载。量同一个工作点的电流和电压才能算它向负载提供多少功率。',
-    task:'保持 80 lx，按 100、180、330、1000 Ω 记录四组读数。找到最大的 UI，再切开路和短路各记录一次，计算同照度的填充因子。',
+    intro:'左侧溴钨灯照亮导轨上的硅片，右侧电阻箱改变负载。量同一个工作点的电流和电压才能算它向负载提供多少功率。',
+    task:'保持 40 lx（相当于灯距 50 cm），按 50、100、180、330、1000 Ω 记录五组读数。找到最大的 UI，再切开路和短路各记录一次，计算同照度的填充因子。',
     question:{prompt:'哪次测量给出的负载功率更大：开路、短路，还是合适的中间负载？',choices:[
       {label:'合适的中间负载',feedback:'对。中间工作点既有端电压又有负载电流，UI 可以达到峰值。开路和短路读数用于算 FF 的分母。',correct:true},
       {label:'开路，因为电压最大',feedback:'开路没有负载电流，功率乘积仍为零。切回负载档，观察电压减少时电流怎样增长。'},
@@ -3034,7 +3034,7 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
     mount(host,{k,svgHit,bindHits}) {
       const g=getScene(k);
       const {solid,frameBox,polygon,line,cable,bench,stand,tube,cylindricalFace,topLabel,dial,round,pin,hit}=g;
-      let mode='load',lux=80,resistance=100,current=10,plot='pr';
+      let mode='load',lux=40,resistance=100,current=10,plot='pr';
       const records=[];
       const readoutX=-35, readoutY=19;
       const cellX=74, opticalY=-17, opticalZ=44;
@@ -3072,11 +3072,11 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
         +topLabel(-149,40,19.4,'BIAS',7)+pin(-146,25,19,2)+pin(-138,25,19,2)
         +polygon([[-146,25,19.3],[-139,25,19.3],[-139,30,19.3],[-146,30,19.3]],'#8bfac3','none','data-pv-bias-led');
       const shade=solid(cellX-8,opticalY-17,13,34,61,2,'hi',1);
-      const art=k.figureSvg({width,height,label:'卤钨灯沿光学导轨照向硅光电池，光电池通过测试导线接入电表和电阻箱',body:[
+      const art=k.figureSvg({width,height,label:'溴钨灯沿光学导轨照向硅光电池，光电池通过测试导线接入电表和电阻箱',body:[
         bench(),cables,lightHead,rays,stand(cellX,opticalY,26,2),cellPlate,cellRows,shade,
         powerSupply,meter(readoutX,readoutY,'V','data-pv-meter-u'),meter(readoutX+57,readoutY,'mA','data-pv-meter-i'),resistor,
         `<g data-pv-test-lead>${cable([[cellX,-12,27],[cellX,-7,7],[12,3,6],[48,7,6],[readoutX+43,readoutY+28,17]])}</g>`,
-        hit(svgHit,'pv-lamp','卤钨灯：逐级调照度',[-121,opticalY,61],27),
+        hit(svgHit,'pv-lamp','溴钨灯：逐级调照度',[-121,opticalY,61],27),
         hit(svgHit,'pv-cell','硅片端子：切换测量接法',[cellX,opticalY,49],21),
         hit(svgHit,'pv-load','电阻箱：换一个负载',[dialX,dialY,23],21),
         hit(svgHit,'pv-bias','电源：切换正偏暗伏安与反偏',[ -113,32,23],19),
@@ -3181,7 +3181,7 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
       q('[data-pv-clear]').addEventListener('click',()=>{records.length=0;showRows();});
       render();
       mountPartControls(host,[
-        {id:'pv-illumination-control',label:'卤钨灯照度',at:'pv-lamp',controls:['[data-pv-lux]'],when:()=>mode!=='dark'},
+        {id:'pv-illumination-control',label:'溴钨灯照度',at:'pv-lamp',controls:['[data-pv-lux]'],when:()=>mode!=='dark'},
         {id:'pv-circuit-terminal',label:'硅片测量端子',at:'pv-cell',controls:['[data-pv-mode]']},
         {id:'pv-resistor-dial',label:'电阻箱旋钮',at:'pv-load',controls:['[data-pv-load]'],when:()=>mode==='load'},
         {id:'pv-source-current',label:'偏压电源正向电流',at:g.at([-92,32,23]),controls:['[data-pv-current]'],when:()=>mode==='dark'},
@@ -3246,7 +3246,7 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
       const filterNames={none:'无滤片',yellow:'黄色滤片',cyan:'青色滤片',magenta:'品红滤片'};
       const filterFills={none:'none',yellow:'#ffe96b',cyan:'#6ceef6',magenta:'#fe81e0'};
       const amps=[60,0,0];
-      let dist=40,filter='none',aligned=true,mode='mix',channel=0,plot='iv';
+      let dist=20,filter='none',aligned=true,mode='mix',channel=0,plot='iv';
       const records=[];
       const screenCorners=[[screenX-.08,-62,22],[screenX-.08,30,22],[screenX-.08,30,90],[screenX-.08,-62,90]];
       const screenFace=polygon(screenCorners,'#eff3f1','#a9b7b7');
@@ -3288,7 +3288,7 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
         <div class="rig-tools">
           <label>实验接法 <select data-cc-mode><option value="mix">三路配色</option><option value="single">单灯伏安与光强</option></select></label>
           <label>测量通道 <select data-cc-channel>${options([0,1,2],channel,n=>names[n]+' LED')}</select></label>
-          <label>屏距 / cm <input type="range" min="20" max="70" step="10" value="40" data-cc-dist></label>
+          <label>屏距 / cm <input type="range" min="20" max="70" step="10" value="20" data-cc-dist></label>
           <label>滤片 <select data-cc-filter>${options(filters,filter,key=>filterNames[key])}</select></label>
           <button type="button" data-cc-align>切换光斑对准</button>
         </div>

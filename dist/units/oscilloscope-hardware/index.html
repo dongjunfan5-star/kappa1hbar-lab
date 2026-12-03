@@ -137,7 +137,7 @@ body { font-family: var(--lab-font); }
 .physlab-handout details summary { cursor: pointer; font-weight: 600; }
 </style>
 <details class="physlab-handout"><summary>本校讲义要点：仪器型号、参数差异与测量要求（点击展开）</summary><div>
-<p class="note">按本校讲义《示波器的使用》整理。实验室的仪器是 Tektronix TBS1052B 数字示波器和 SIGLENT SDG1032X 任意波形发生器，另有 1 m 同轴线若干、10 m 同轴线 1–2 条（RG174，BNC 接口）。下面页面里与讲义不同的地方以这里为准；页面里的三角波上升时间、RC 积分与微分、整块“模拟 CRT 示波器”来自教材，讲义没有这些任务。</p>
+<p class="note">按本校讲义《示波器的使用》整理。实验室的仪器是 Tektronix TBS1052B 数字示波器和 SIGLENT SDG1032X 任意波形发生器，另有 1 m 同轴线若干、10 m 同轴线 1–2 条（RG174，BNC 接口）。页面里的时基和幅度已按讲义改过；页面里的三角波上升时间、RC 积分与微分、整块“模拟 CRT 示波器”来自教材，讲义没有这些任务。</p>
 <h3>成绩与安全</h3>
 <ul>
 <li>预习测 10 分，出门测 5 分，操作 85 分。课前看两个预习视频（示波器、任意波形发生器）。基础、提升内容必做，进阶、高阶选做；当堂交讲义附录二的数据处理单。</li>
@@ -145,12 +145,12 @@ body { font-family: var(--lab-font); }
 <li>连接和取下信号源、示波器的电缆时，按老师指导的方法操作，不得粗暴拉拔。</li>
 <li>离开之前把实验台收拾到初始状态。</li>
 </ul>
-<h3>与页面不同的参数</h3>
-<div class="wrap"><table><thead><tr><th>项目</th><th>页面里的写法</th><th>本校讲义</th></tr></thead><tbody>
-<tr><td>测内置方波周期的时基</td><td>0.1、0.2、0.5 ms/格</td><td>100 μs/cm、<strong>250 μs/cm</strong>、500 μs/cm</td></tr>
-<tr><td>方波幅度</td><td>“幅度 1.0 V，未注明定义”</td><td>峰峰值 V<sub>pp</sub> = 1.0 V</td></tr>
-<tr><td>带宽与采样率</td><td>带宽不是采样率的一半</td><td>讲义的简化说法是“可准确测量的最高频率为采样率的一半”，并要求采样率大于实际带宽的 5–10 倍；两者并不矛盾，后一句才是选用仪器时的依据</td></tr>
-</tbody></table></div>
+<h3>已按讲义改过的参数</h3>
+<ul>
+<li>测内置方波周期的三档时基：100 μs/格、<strong>250 μs/格</strong>、500 μs/格（原先是 0.1、0.2、0.5 ms/格；水平档位里也加了 250 μs）。</li>
+<li>方波幅度：峰峰值 V<sub>pp</sub> = 1.0 V。</li>
+<li>带宽与采样率：页面说“带宽不是采样率的一半”；讲义的简化说法是“可准确测量的最高频率为采样率的一半”，并要求采样率大于实际带宽的 5–10 倍。两者并不矛盾，后一句才是选用仪器时的依据。</li>
+</ul>
 <h3>测量任务里页面没写的要求</h3>
 <ul>
 <li><strong>周期要用三种方法测：</strong>从显示屏读格数、用示波器光标、用示波器的测量功能。并回答：哪种时基测出的数据更准确？为什么？</li>
@@ -2878,7 +2878,7 @@ const DSO = (() =&gt; {
   {title:&#x27;A/D转换与编码&#x27;,text:&#x27;A/D转换器把样本电压映射到有限的量化等级，并输出二进制码。屏幕上两点之间的连线是显示处理，不能补回没有采到的瞬间。教材没有规定这台系列仪器的ADC位数，图中自选位数应标成教学参数。&#x27;},
   {title:&#x27;存储与CPU&#x27;,text:&#x27;样本按次序写入存储器，CPU读取并进行测量、数学运算和显示。因此Run/Stop停止采集后，已经保存的波形仍可以留在屏幕上。&#x27;},
   {title:&#x27;触发前也在采样&#x27;,text:&#x27;示波器等待触发时已经连续采集，并保存一段近期数据。发生触发后再收集后续数据，组成触发点左、右两侧的记录。触发不等于所有采样从这一刻才开始。&#x27;},
-  {title:&#x27;本书所用系列&#x27;,text:&#x27;附录以TBS1000B系列双踪数字示波器说明按钮。没有指定具体子型号的额定带宽、采样率或存储深度；本图的数值设置不应冒充其产品规格。&#x27;}
+  {title:&#x27;本书所用系列&#x27;,text:&#x27;附录以TBS1000B系列双踪数字示波器说明按钮。本校实验室用的是 Tektronix TBS1052B 和 SIGLENT SDG1032X 任意波形发生器；本图的数值设置是教学参数，不代表其产品规格。&#x27;}
  ],questions:[{q:&#x27;为什么停止采集后还能看到波形？&#x27;,a:&#x27;显示的是存储器里的数字记录。停止更新记录，不会立即删除此前的数据。&#x27;},{q:&#x27;本实验应重点认识哪些内部部件？&#x27;,a:&#x27;沿图15-1追踪输入耦合、垂直增益、采样与A/D、存储、CPU和显示，再看触发电路如何协调记录。&#x27;}]},
  panel:{title:&#x27;前面板：一个按钮改变哪一部分&#x27;,page:&#x27;PDF第7、9–11页 · 图15-9、表15-1&#x27;,intro:&#x27;先区分通道设置、时间窗设置和触发设置，再观察屏幕改变。教材面板是TBS1000B系列的功能示意，两个通道可以独立显示、定位和缩放。&#x27;,details:[
   {title:&#x27;垂直控制：CH1与CH2&#x27;,text:&#x27;各通道的Position上下移动波形，Scale改变V/格；1、2按钮显示或关闭对应通道。位置平移不改变输入电压，改量程也不改变源的峰峰值。&#x27;},
@@ -2933,15 +2933,15 @@ const DSO = (() =&gt; {
   {title:&#x27;为什么会反射&#x27;,text:&#x27;信号到达阻抗不连续处时产生反射。教材实验的末端开路，电压反射与入射同极性。匹配负载无理想反射、短路反相反射，可作为扩展示例。&#x27;},
   {title:&#x27;往返因子2&#x27;,text:&#x27;若线长L，信号先去末端再回来，路程是2L；所以传播速度v=2L/Δt。把L直接除以反射延迟会低估一半。&#x27;},
   {title:&#x27;教材的脉冲设置&#x27;,text:&#x27;可选f=1MHz、Upp=4V、脉宽32.6ns、上升与下降时间各16.8ns。先看输入波，再接入线缆并选适当时基，用游标测反射相对输入的延迟。&#x27;},
-  {title:&#x27;教学参数与真实电缆&#x27;,text:&#x27;PDF没有给待测线长或传播速度。图中若设线长、速度或终端电阻，应明确是可调教学参数；真实实验需要测量线长，并考虑脉冲展宽、损耗和连接器影响。&#x27;}
+  {title:&#x27;教学参数与真实电缆&#x27;,text:&#x27;本校讲义给出的待测线是 10 m 的 RG174 同轴线，传播速度待测。图中若设线长、速度或终端电阻，应明确是可调教学参数；真实实验需要测量线长，并考虑脉冲展宽、损耗和连接器影响。&#x27;}
  ],questions:[{q:&#x27;线长10m，返回脉冲比输入晚100ns，速度是多少？&#x27;,a:&#x27;v=20m/100ns=2×10⁸m/s。这是一组教学算例，不是PDF提供的实测数据。&#x27;},{q:&#x27;为什么不应把两个脉冲的峰值时间差随意当传播时间？&#x27;,a:&#x27;反射可能展宽或畸变，任意峰值位置不一定对应同一特征。应尽量选择可对应的边沿/阈值，并确认延迟是往返过程。&#x27;}]},
  measurement:{title:&#x27;用刻度、游标和自动测量读数&#x27;,page:&#x27;PDF第4、7–9页 · 图15-4&#x27;,intro:&#x27;读数先建立清楚、稳定且充分展开的波形，再选择相同定义的两个点。自动测量和手动游标应使用一致的幅度与时间定义。&#x27;,details:[
   {title:&#x27;电压与周期&#x27;,text:&#x27;Upp=纵向峰峰格数×V/格；T=横向同相位点间格数×时间/格；f=1/T。教材用cm作为网格距离单位，交互图用“格”表达同一读法。&#x27;},
   {title:&#x27;直流分量&#x27;,text:&#x27;先用GND确认通道零参考，再用DC耦合观察相对零线的平均偏移。AC耦合去掉直流，因此不能用其偏移直接测原信号直流分量。&#x27;},
-  {title:&#x27;时间测量实验&#x27;,text:&#x27;内置方波分别用0.1、0.2、0.5ms/格测周期；外部对称方波从200Hz到2kHz，每次200Hz，记录周期与频率，画发生器频率为x、测量频率为y的曲线并求斜率。&#x27;},
+  {title:&#x27;时间测量实验&#x27;,text:&#x27;内置方波分别用100、250、500 μs/格测周期；外部对称方波从200Hz到2kHz，每次200Hz，记录周期与频率，画发生器频率为x、测量频率为y的曲线并求斜率。&#x27;},
   {title:&#x27;三角波与电压实验&#x27;,text:&#x27;三角波分别500、1000、1500Hz，量上升、下降时间和周期；1kHz正弦改变源输出档，测Upp并用双对数坐标比较源读数与示波器读数。理想一致时关系接近y=x。&#x27;},
   {title:&#x27;提高读数精度&#x27;,text:&#x27;稳定触发、正确探头倍率/补偿，让高度覆盖大部分屏幕；周期测量显示约1–2周期，边沿测量则单独放大边沿。避免超量程裁切，并核对采样率和测量定义。&#x27;},
-  {title:&#x27;幅度单位要一致&#x27;,text:&#x27;峰值、峰峰值和有效值不能混用。对零均值正弦，Upp=2Up，Urms=Up/√2；对方波、三角波或带偏置的波形，应使用对应定义。基础方波实验写“幅度1.0V”未细分，模拟器应标明所用定义。&#x27;}
+  {title:&#x27;幅度单位要一致&#x27;,text:&#x27;峰值、峰峰值和有效值不能混用。对零均值正弦，Upp=2Up，Urms=Up/√2；对方波、三角波或带偏置的波形，应使用对应定义。本校讲义写明基础方波实验取峰峰值 Vpp＝1.0 V。&#x27;}
  ],questions:[{q:&#x27;哪种时基通常更适合精确读一个周期？&#x27;,a:&#x27;在完整周期不被裁掉且采样足够的前提下，选择让这一周期横向占更多格的时基。不是越短越好；截不完整时无法按周期定义读数。&#x27;},{q:&#x27;实验中怎样判断频率测量是否与发生器一致？&#x27;,a:&#x27;多取频率点，画源频率x与示波器测得频率y；理想斜率约1、截距约0，再结合偏差与仪器精度判断。&#x27;}]},
  probe:{title:&#x27;探头补偿：先把方波调平&#x27;,page:&#x27;PDF第7页 · 基础内容(1)&#x27;,intro:&#x27;无源探头与示波器输入共同构成频率相关的分压网络。补偿不合适时，不同频率成分被放大的比例不一致，方波就会变形。&#x27;,details:[
   {title:&#x27;按教材接线&#x27;,text:&#x27;探头BNC/Q9端接CH1，探头地接补偿端接地端，探针接面板右下角的方波补偿端。先按Autoset取得合适显示。&#x27;},
@@ -2988,8 +2988,8 @@ const PRESETS=[
  {id:&#x27;record-depth&#x27;,title:&#x27;固定存储容量改变时间窗&#x27;,lesson:&#x27;sampling&#x27;,page:&#x27;PDF第3页&#x27;,instructions:&#x27;固定记录点数，改变显示记录时长，查看采样率如何联动。&#x27;,expected:&#x27;N=fs×T记录，窗口越长，固定点数下样本越稀。&#x27;,params:{memoryPoints:10000,recordDurationOptionsS:[.001,.01,.1],teachingParameters:[&#x27;memoryPoints&#x27;,&#x27;recordDurationOptionsS&#x27;]}},
  {id:&#x27;trigger-level&#x27;,title:&#x27;边沿触发与预触发&#x27;,lesson:&#x27;trigger&#x27;,page:&#x27;PDF第3页&#x27;,instructions:&#x27;改变触发电平与上升/下降沿，观察触发点两边的记录；再把电平移出幅度范围。&#x27;,expected:&#x27;有效交越使波形对齐；Normal等待，Auto可超时刷新；前触发数据仍在。&#x27;,params:{ch1:{wave:&#x27;sine&#x27;,frequencyHz:1000,vpp:4},triggerSource:&#x27;CH1&#x27;,triggerLevelV:0,pretriggerFraction:.5,teachingParameters:[&#x27;pretriggerFraction&#x27;]}},
  {id:&#x27;probe-comp&#x27;,title:&#x27;无源探头补偿&#x27;,lesson:&#x27;probe&#x27;,page:&#x27;PDF第7页&#x27;,instructions:&#x27;探头接CH1和面板补偿方波，按Autoset后调补偿程度。&#x27;,expected:&#x27;依次比较欠补偿、正确平顶和过补偿尖峰。&#x27;,params:{wave:&#x27;square&#x27;,compensationStates:[&#x27;under&#x27;,&#x27;correct&#x27;,&#x27;over&#x27;]}},
- {id:&#x27;builtin-timebase&#x27;,title:&#x27;内置方波的三种时基&#x27;,lesson:&#x27;measurement&#x27;,page:&#x27;PDF第7页&#x27;,instructions:&#x27;分别用0.1、0.2、0.5ms/格测量同一方波周期，比较所占格数和读数精度。&#x27;,expected:&#x27;波形真实周期不变，越充分展开越容易读数，但必须保留完整周期。&#x27;,params:{source:&#x27;probe-comp&#x27;,timePerDivOptionsS:[.0001,.0002,.0005]}},
- {id:&#x27;square-frequency&#x27;,title:&#x27;200Hz至2kHz方波测频&#x27;,lesson:&#x27;measurement&#x27;,page:&#x27;PDF第7页&#x27;,instructions:&#x27;依次设置频率，调到每屏1–2周期，记录周期与频率，并比较源读数。&#x27;,expected:&#x27;理想频率校验图接近y=x，斜率约1。&#x27;,params:{wave:&#x27;square&#x27;,frequencyStartHz:200,frequencyEndHz:2000,frequencyStepHz:200,amplitudeText:&#x27;教材幅度1.0V，未注明峰/峰峰值，界面需明确采用的定义&#x27;}},
+ {id:&#x27;builtin-timebase&#x27;,title:&#x27;内置方波的三种时基&#x27;,lesson:&#x27;measurement&#x27;,page:&#x27;PDF第7页&#x27;,instructions:&#x27;分别用100、250、500 μs/格测量同一方波周期，比较所占格数和读数精度。&#x27;,expected:&#x27;波形真实周期不变，越充分展开越容易读数，但必须保留完整周期。&#x27;,params:{source:&#x27;probe-comp&#x27;,timePerDivOptionsS:[.0001,.00025,.0005]}},
+ {id:&#x27;square-frequency&#x27;,title:&#x27;200Hz至2kHz方波测频&#x27;,lesson:&#x27;measurement&#x27;,page:&#x27;PDF第7页&#x27;,instructions:&#x27;依次设置频率，调到每屏1–2周期，记录周期与频率，并比较源读数。&#x27;,expected:&#x27;理想频率校验图接近y=x，斜率约1。&#x27;,params:{wave:&#x27;square&#x27;,frequencyStartHz:200,frequencyEndHz:2000,frequencyStepHz:200,amplitudeText:&#x27;本校讲义：峰峰值 Vpp＝1.0 V&#x27;}},
  {id:&#x27;triangle-times&#x27;,title:&#x27;三角波的上升与下降&#x27;,lesson:&#x27;measurement&#x27;,page:&#x27;PDF第7页&#x27;,instructions:&#x27;分别输入500、1000、1500Hz三角波，测上升时间、下降时间和周期。&#x27;,expected:&#x27;对称三角的10%→90%上升时间为0.4T，下降时间相同；不是把整个半周期当作10%→90%。&#x27;,params:{wave:&#x27;triangle&#x27;,frequencyOptionsHz:[500,1000,1500]}},
  {id:&#x27;sine-vpp&#x27;,title:&#x27;1kHz正弦测峰峰值&#x27;,lesson:&#x27;measurement&#x27;,page:&#x27;PDF第7页&#x27;,instructions:&#x27;改变发生器输出档，测各档Upp，比较源和示波器读数。&#x27;,expected:&#x27;电压应按同一种幅度定义比较；理想双对数图斜率约1。&#x27;,params:{wave:&#x27;sine&#x27;,frequencyHz:1000}},
  {id:&#x27;xy-baseline&#x27;,title:&#x27;两路1kHz、4Vpp的XY图&#x27;,lesson:&#x27;xy&#x27;,page:&#x27;PDF第8页&#x27;,instructions:&#x27;CH1接Output1，CH2接Output2；调到XY模式并居中。&#x27;,expected:&#x27;相差90°且两轴显示幅度相等时形成圆。&#x27;,params:{ch1:{wave:&#x27;sine&#x27;,frequencyHz:1000,vpp:4,phaseDeg:90},ch2:{wave:&#x27;sine&#x27;,frequencyHz:1000,vpp:4,phaseDeg:0},display:&#x27;XY&#x27;}},
@@ -3029,7 +3029,7 @@ function range(key,label,min,max,step,unit=&#x27;&#x27;,note=&#x27;&#x27;){F[key
 function select(key,label,options,note=&#x27;&#x27;){F[key]={type:&#x27;select&#x27;,label,options,note};}
 function check(key,label,note=&#x27;&#x27;){F[key]={type:&#x27;check&#x27;,label,note};}
 for(const i of [1,2]){check(&#x27;connected&#x27;+i,&#x27;连接 CH&#x27;+i+&#x27; 输入&#x27;);check(&#x27;on&#x27;+i,&#x27;显示 CH&#x27;+i);select(&#x27;ch&#x27;+i+&#x27;.wave&#x27;,&#x27;CH&#x27;+i+&#x27; 波形&#x27;,[[&#x27;sine&#x27;,&#x27;正弦&#x27;],[&#x27;square&#x27;,&#x27;方波&#x27;],[&#x27;triangle&#x27;,&#x27;三角&#x27;],[&#x27;saw&#x27;,&#x27;锯齿&#x27;],[&#x27;pulse&#x27;,&#x27;脉冲&#x27;],[&#x27;dc&#x27;,&#x27;直流&#x27;]]);number(&#x27;ch&#x27;+i+&#x27;.frequency&#x27;,&#x27;CH&#x27;+i+&#x27; 频率&#x27;,.1,1e7,.1,&#x27;Hz&#x27;);number(&#x27;ch&#x27;+i+&#x27;.amplitude&#x27;,&#x27;CH&#x27;+i+&#x27; 峰值 / 脉冲高低差&#x27;,0,50,.1,&#x27;V&#x27;,&#x27;正弦、方波等以峰值输入，Vpp=2A；脉冲以高低电平差输入；直流取偏置。&#x27;);number(&#x27;ch&#x27;+i+&#x27;.offset&#x27;,&#x27;CH&#x27;+i+&#x27; 直流偏置&#x27;,-20,20,.1,&#x27;V&#x27;);range(&#x27;ch&#x27;+i+&#x27;.phase&#x27;,&#x27;CH&#x27;+i+&#x27; 相位&#x27;,0,360,1,&#x27;°&#x27;);select(&#x27;v&#x27;+i,&#x27;CH&#x27;+i+&#x27; Scale · V/div&#x27;,[.02,.05,.1,.2,.5,1,2,5,10].map(v=&gt;[v,fmt(v,&#x27;V/div&#x27;)]));range(&#x27;pos&#x27;+i,&#x27;CH&#x27;+i+&#x27; Position&#x27;,-6,6,.1,&#x27;格&#x27;,&#x27;只改变屏上位置，不改变被测电压。&#x27;);select(&#x27;c&#x27;+i,&#x27;CH&#x27;+i+&#x27; 输入耦合&#x27;,[[&#x27;DC&#x27;,&#x27;DC：保留直流&#x27;],[&#x27;AC&#x27;,&#x27;AC：去除直流&#x27;],[&#x27;GND&#x27;,&#x27;GND：零电压参考&#x27;]]);}
-select(&#x27;tdiv&#x27;,&#x27;Horizontal Scale · s/div&#x27;,[2e-9,5e-9,1e-8,2e-8,5e-8,1e-7,2e-7,5e-7,1e-6,2e-6,5e-6,1e-5,2e-5,25e-6,5e-5,1e-4,2e-4,5e-4,.001,.002,.005,.01,.02,.05,.1].map(v=&gt;[v,fmt(v,&#x27;s/div&#x27;)]));range(&#x27;hpos&#x27;,&#x27;Horizontal Position&#x27;,-5,5,.1,&#x27;格&#x27;,&#x27;移动触发标记相对于屏幕的位置，便于查看事件之前和之后。&#x27;);
+select(&#x27;tdiv&#x27;,&#x27;Horizontal Scale · s/div&#x27;,[2e-9,5e-9,1e-8,2e-8,5e-8,1e-7,2e-7,5e-7,1e-6,2e-6,5e-6,1e-5,2e-5,25e-6,5e-5,1e-4,2e-4,25e-5,5e-4,.001,.002,.005,.01,.02,.05,.1].map(v=&gt;[v,fmt(v,&#x27;s/div&#x27;)]));range(&#x27;hpos&#x27;,&#x27;Horizontal Position&#x27;,-5,5,.1,&#x27;格&#x27;,&#x27;移动触发标记相对于屏幕的位置，便于查看事件之前和之后。&#x27;);
 select(&#x27;triggerSource&#x27;,&#x27;Trigger Menu · 源&#x27;,[[&#x27;CH1&#x27;,&#x27;CH1&#x27;],[&#x27;CH2&#x27;,&#x27;CH2&#x27;],[&#x27;EXT&#x27;,&#x27;外触发 EXT&#x27;]]);select(&#x27;edge&#x27;,&#x27;触发边沿&#x27;,[[&#x27;rise&#x27;,&#x27;上升沿 ＋&#x27;],[&#x27;fall&#x27;,&#x27;下降沿 −&#x27;]]);number(&#x27;level&#x27;,&#x27;Trigger Level&#x27;,-20,20,.1,&#x27;V&#x27;);select(&#x27;triggerMode&#x27;,&#x27;触发方式&#x27;,[[&#x27;auto&#x27;,&#x27;Auto 自动&#x27;],[&#x27;normal&#x27;,&#x27;Normal 正常&#x27;],[&#x27;single&#x27;,&#x27;Single 单次&#x27;]]);number(&#x27;externalFrequency&#x27;,&#x27;外参考频率&#x27;,.1,1e7,.1,&#x27;Hz&#x27;);check(&#x27;externalOn&#x27;,&#x27;接入外参考信号&#x27;);range(&#x27;pre&#x27;,&#x27;触发前记录比例&#x27;,0,90,1,&#x27;%&#x27;);
 select(&#x27;fsPolicy&#x27;,&#x27;采样率策略&#x27;,[[&#x27;auto&#x27;,&#x27;受存储深度约束&#x27;],[&#x27;manual&#x27;,&#x27;固定采样率，记录可短于窗口&#x27;]]);select(&#x27;fs&#x27;,&#x27;采样率上限&#x27;,[100,500,1000,1500,2000,5000,10000,20000,100000,1e6,1e7,1e8,1e9].map(v=&gt;[v,fmt(v,&#x27;S/s&#x27;)]));select(&#x27;memory&#x27;,&#x27;存储深度&#x27;,[100,500,1000,2000,5000,10000].map(v=&gt;[v,v+&#x27; 点&#x27;]));select(&#x27;bits&#x27;,&#x27;ADC 位数（教学可调）&#x27;,[3,4,6,8,10,12].map(v=&gt;[v,v+&#x27; bit&#x27;]));check(&#x27;showPoints&#x27;,&#x27;标出采样点&#x27;);check(&#x27;showOriginal&#x27;,&#x27;显示真实输入作对照&#x27;);
 select(&#x27;display&#x27;,&#x27;显示方式&#x27;,[[&#x27;yt&#x27;,&#x27;Y–T：电压随时间&#x27;],[&#x27;xy&#x27;,&#x27;X–Y：CH1 为 X，CH2 为 Y&#x27;],[&#x27;fft&#x27;,&#x27;FFT：频率与幅度&#x27;]]);select(&#x27;math&#x27;,&#x27;Math 数学运算&#x27;,[[&#x27;off&#x27;,&#x27;关闭&#x27;],[&#x27;add&#x27;,&#x27;CH1 + CH2&#x27;],[&#x27;subtract&#x27;,&#x27;CH1 − CH2&#x27;]]);select(&#x27;mathScale&#x27;,&#x27;M 纵向标度&#x27;,[.1,.2,.5,1,2,5,10].map(v=&gt;[v,fmt(v,&#x27;V/div&#x27;)]));select(&#x27;window&#x27;,&#x27;FFT 窗函数&#x27;,[[&#x27;hann&#x27;,&#x27;Hann 窗&#x27;],[&#x27;rect&#x27;,&#x27;矩形窗&#x27;]]);check(&#x27;removeDC&#x27;,&#x27;FFT 去除平均值&#x27;);
@@ -3116,7 +3116,7 @@ const SCENES=[
  [&#x27;tdrmatch&#x27;,&#x27;TDR：开路 / 匹配 / 短路&#x27;,&#x27;tdr&#x27;,&#x27;6–9（负载对比扩展）&#x27;,{load:&#x27;matched&#x27;},&#x27;切换末端负载，比较反射是否出现及反射极性；不能把往返时间当单程时间。&#x27;],
  [&#x27;probe&#x27;,&#x27;探头补偿：圆钝、平直、过冲&#x27;,&#x27;probe&#x27;,&#x27;7&#x27;,{compensation:&#x27;under&#x27;,on2:false,ch1:sig({wave:&#x27;square&#x27;})},&#x27;切换欠补偿、正常、过补偿。再制造实际10×而菜单1×的失配，观察读数少10倍。&#x27;],
  [&#x27;measure&#x27;,&#x27;时间、电压与游标测量&#x27;,&#x27;measurement&#x27;,&#x27;4、7&#x27;,{ch1:sig({frequency:1000,amplitude:2}),on2:false,tdiv:.0002},&#x27;横向一周期为5格，T=5×0.2 ms=1 ms；纵向峰峰4格，Vpp=4 V。&#x27;],
- [&#x27;squarefreq&#x27;,&#x27;方波200 Hz～2 kHz的测量&#x27;,&#x27;measurement&#x27;,&#x27;7&#x27;,{ch1:sig({wave:&#x27;square&#x27;,frequency:200,amplitude:.5}),on2:false,tdiv:.001},&#x27;本图明确采用1.0 Vpp（教材的1.0 V未注明幅度定义）。以200 Hz步进调整信号频率，测周期与频率；比较发生器设值与示波器记录测量。&#x27;],
+ [&#x27;squarefreq&#x27;,&#x27;方波200 Hz～2 kHz的测量&#x27;,&#x27;measurement&#x27;,&#x27;7&#x27;,{ch1:sig({wave:&#x27;square&#x27;,frequency:200,amplitude:.5}),on2:false,tdiv:.001},&#x27;本图采用1.0 Vpp（本校讲义写明为峰峰值）。以200 Hz步进调整信号频率，测周期与频率；比较发生器设值与示波器记录测量。&#x27;],
  [&#x27;triangle&#x27;,&#x27;三角波500 /1000 /1500 Hz&#x27;,&#x27;measurement&#x27;,&#x27;7&#x27;,{ch1:sig({wave:&#x27;triangle&#x27;,frequency:500}),on2:false,tdiv:.0005},&#x27;依次设置三个频率，测周期及10%～90%的升降时间。理想对称三角波的10%～90%上升时间为0.4T。&#x27;],
  [&#x27;phase&#x27;,&#x27;用两路 Y–T 测相位差&#x27;,&#x27;measurement&#x27;,&#x27;1、4（公式推导）&#x27;,{ch2:sig({phase:90}),tdiv:.0002},&#x27;同频时取相同方向过零点的时间差，φ=360°×Δt/T；注意判断谁超前、谁滞后。&#x27;]
 ];
@@ -3175,7 +3175,7 @@ const nativeAction=action,nativeRender=renderControls,nativeLesson=renderLesson,
 const front={host:null,svg:null,slot:null,screenHome:null,activeKnob:&#x27;v1&#x27;,menu:&#x27;CH1&#x27;,focusScreen:false,continuousMode:&#x27;auto&#x27;,cursorType:&#x27;time&#x27;,cursorSource:1,cursorActive:&#x27;A&#x27;,phase:0,serial:0,raf:0,last:0,drag:null,suppressClick:false,adjustParameter:null,softHTML:&#x27;&#x27;,persistCounter:0};
 const knobNames={multipurpose:&#x27;多功能 / 选择&#x27;,pos1:&#x27;CH1 垂直位置&#x27;,v1:&#x27;CH1 垂直量程&#x27;,pos2:&#x27;CH2 垂直位置&#x27;,v2:&#x27;CH2 垂直量程&#x27;,hpos:&#x27;水平位置&#x27;,tdiv:&#x27;水平时基&#x27;,level:&#x27;触发电平&#x27;};
 const V_STEPS=[.002,.005,.01,.02,.05,.1,.2,.5,1,2,5,10];
-const T_STEPS=[2e-9,5e-9,1e-8,2e-8,5e-8,1e-7,2e-7,5e-7,1e-6,2e-6,5e-6,1e-5,2e-5,5e-5,1e-4,2e-4,5e-4,.001,.002,.005,.01,.02,.05,.1];
+const T_STEPS=[2e-9,5e-9,1e-8,2e-8,5e-8,1e-7,2e-7,5e-7,1e-6,2e-6,5e-6,1e-5,2e-5,5e-5,1e-4,2e-4,25e-5,5e-4,.001,.002,.005,.01,.02,.05,.1];
 const panelLessons=new Set([&#x27;panel&#x27;,&#x27;trigger&#x27;,&#x27;xy&#x27;,&#x27;math&#x27;,&#x27;measurement&#x27;]);
 function panelEnabled(){return panelLessons.has(ui.lesson)&amp;&amp;ui.main===&#x27;digital&#x27;;}
 function probeGain(i){return i===1?p.menuProbe:(p.menuProbe2||1);}

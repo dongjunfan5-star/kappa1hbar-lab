@@ -2785,8 +2785,15 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
 <script src="../../assets/measurement-noise.js"></script>
 <script>(() => {
   const kelvin = temperature => temperature + 273.15;
-  const resistance = temperature => 1000 * Math.exp(3600 * (1/kelvin(temperature) - 1/kelvin(25)));
-  const low = 20, high = 70, source = 1.5, idealBridgeV = 1, meterR = 1000, fullScale = .0001;
+  // 讲义附表 1，2 号台热敏电阻 20–70 ℃ 每 2.5 ℃ 的阻值（Ω）；表内按 ln R 线性插值，表外沿末段外推
+  const ntcTable = [3693,3299,2870,2475,2358,2074,1897,1717,1547,1386,1253,1161,1053,961,873,790,729,648,601,549,504];
+  const resistance = temperature => {
+    const position = Math.min(ntcTable.length-1.000001, Math.max(0,(temperature-20)/2.5));
+    const index = temperature>70 ? ntcTable.length-2 : Math.floor(position);
+    const fraction = (temperature-20)/2.5 - index;
+    return Math.exp(Math.log(ntcTable[index]) + fraction*(Math.log(ntcTable[index+1])-Math.log(ntcTable[index])));
+  };
+  const low = 20, high = 70, source = 1.5, idealBridgeV = 1, meterR = 3453, fullScale = .00005;
   const rLow = resistance(low), rHigh = resistance(high);
   const parallel = (a,b) => a*b/(a+b);
   const idealArm = Math.floor(2*idealBridgeV/fullScale*(.5-rHigh/(rLow+rHigh)) - 2*(meterR+parallel(rLow,rHigh)));
@@ -2805,13 +2812,13 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
     id:'14', title:'半导体温度计的设计和制作', pages:'141–148',
     summary:'用 NTC 和非平衡电桥把温度转换为微安表示值，完成 20–70 ℃ 的刻度标定，并测试 60 ℃、90 ℃ 的 PTC 报警。',
     sections:[
-      section('温度如何变成表针的位置','141–143',`<p>温度先改变 NTC 探头的阻值，电桥失衡后再改变流过微安表的电流。每只探头都有自己的阻温曲线，因此安装在温度计上的应是设计时测过的那一只。</p><p>用万用表在室温和已知水温下检查阻值，并对照热敏参数表。仿真采用 25 ℃ 时约 1 kΩ 的教学 NTC。看图 14-2 的伏安曲线起始段。小电流时近似欧姆电阻；电流过大时自热，元件温度偏离水浴温度，测温会偏高。</p>`),
-      section('计算电桥参数','142–145',`<p>按图 14-3 给电桥的 C、D 两端供电，微安表连接于中点 A、B。以 T₁=20 ℃、T₂=70 ℃ 分别为零点和满量程。由 R–T 曲线查得 R<sub>T1</sub>≈${rLow.toFixed(1)} Ω、R<sub>T2</sub>≈${rHigh.toFixed(1)} Ω。设比例臂 R₁=R₂，取 R₃=R<sub>T1</sub>。</p><div class="formula">I<sub>G</sub> = U<sub>CD</sub>[R₂/(R₁+R₂)−R<sub>T</sub>/(R₃+R<sub>T</sub>)]/[R<sub>G</sub>+(R₁∥R₂)+(R₃∥R<sub>T</sub>)]</div><p>上式是教材式（14-2）对任意待测阻值 R<sub>T</sub> 的表达。按式（14-3）将 70 ℃ 的阻值和 100 μA 满量程代入。仿真采用 R<sub>G</sub>=${meterR} Ω、电桥两端约 1 V、1.5 V 电池，计算 R₁、R₂ 约为 ${idealArm} Ω。串联调压电阻 R 使桥端电压低于电池电动势，实际端电压也随电桥负载略变。</p>`),
+      section('温度如何变成表针的位置','141–143',`<p>温度先改变 NTC 探头的阻值，电桥失衡后再改变流过微安表的电流。每只探头都有自己的阻温曲线，因此安装在温度计上的应是设计时测过的那一只。</p><p>用万用表在室温和已知水温下检查阻值，并对照热敏参数表。仿真采用讲义附表 1 中 2 号台的热敏电阻（20 ℃ 时 3693 Ω，70 ℃ 时 504 Ω）。看图 14-2 的伏安曲线起始段。小电流时近似欧姆电阻；电流过大时自热，元件温度偏离水浴温度，测温会偏高。</p>`),
+      section('计算电桥参数','142–145',`<p>按图 14-3 给电桥的 C、D 两端供电，微安表连接于中点 A、B。以 T₁=20 ℃、T₂=70 ℃ 分别为零点和满量程。由 R–T 曲线查得 R<sub>T1</sub>≈${rLow.toFixed(1)} Ω、R<sub>T2</sub>≈${rHigh.toFixed(1)} Ω。设比例臂 R₁=R₂，取 R₃=R<sub>T1</sub>。</p><div class="formula">I<sub>G</sub> = U<sub>CD</sub>[R₂/(R₁+R₂)−R<sub>T</sub>/(R₃+R<sub>T</sub>)]/[R<sub>G</sub>+(R₁∥R₂)+(R₃∥R<sub>T</sub>)]</div><p>上式是教材式（14-2）对任意待测阻值 R<sub>T</sub> 的表达。按式（14-3）将 70 ℃ 的阻值和 50 μA 满量程代入。仿真采用 R<sub>G</sub>=${meterR} Ω、电桥两端约 1 V、1.5 V 电池，计算 R₁、R₂ 约为 ${idealArm} Ω。串联调压电阻 R 使桥端电压低于电池电动势，实际端电压也随电桥负载略变。</p>`),
       section('制作、调零和定满度','144–145',`<ol><li>按图 14-4 和底板布置图 14-5 准备两只等值比例臂、电位器 R₃、R₄、串联电阻 R、微安表和换档开关。在电路断开时独立检查 R₁ 和 R₂ 的阻值，再依照节点连线。检查相邻焊盘是否误连、是否有漏接或虚焊。</li><li>1 挡用于断开测量；先断开 E 和微安表接线再核对桥臂。接入比较电阻箱后置 3 挡，设箱为 R<sub>T1</sub>，调 R₃ 直至微安表为零。</li><li>3 挡将箱设为 R<sub>T2</sub>，保持 R₃，调串联电阻 R 直到满刻度。随后选 2 挡，调 R₄ 使微安表同样满刻度，把上限的参考阻值存到机内。</li></ol><p>仿真按钮将相应的调节动作集中到一步，也能手动旋调桥臂并观察示值。用小电流避免 NTC 自热。</p>`),
-      section('标刻度，再用两只水浴核对','145',`<p>在 3 挡接电阻箱。每隔 2.5 ℃ 从阻温曲线查出阻值，用电阻箱代替探头并读微安表示值，以 t–I 曲线和表记录刻度。改变到实测时，把电阻箱换回同一只 NTC。比较 35 ℃ 和 55 ℃ 两个恒温点，根据测量值和参考水浴值计算相对误差。</p><div class="formula">相对误差 = |温度计示值−恒温箱参考值| / |恒温箱参考值| × 100%</div><p>这里按教材对摄氏温度参考读数作相对比较，也应报告有物理意义的绝对温差。由于阻温关系非线性，两端校准后的等分电流刻度对应不等分的摄氏温度。</p>`),
+      section('标刻度，再用两只水浴核对','145',`<p>在 3 挡接电阻箱。每隔 5 ℃ 从阻温曲线查出阻值，用电阻箱代替探头并读微安表示值，以 t–I 曲线和表记录刻度。改变到实测时，把电阻箱换回同一只 NTC。比较 32 ℃ 和 58 ℃ 两个恒温点，根据测量值和参考水浴值计算相对误差。</p><div class="formula">相对误差 = |温度计示值−恒温箱参考值| / |恒温箱参考值| × 100%</div><p>这里按教材对摄氏温度参考读数作相对比较，也应报告有物理意义的绝对温差。由于阻温关系非线性，两端校准后的等分电流刻度对应不等分的摄氏温度。</p>`),
       section('单温与双温报警','143–146',`<p>按图 14-6，用 PTC 作桥臂并配发光二极管。参考调试 R₁=R₂=1000 Ω，在 60 ℃ 设定 R₃，让桥路在温度升过阈值时驱动红灯。测试时比较略低和略高于 60 ℃ 的情况。</p><p>图 14-7 用 60 ℃、90 ℃ 两只不同居里点的 PTC。低于 60 ℃ 时两灯都灭，超过 60 ℃ 时观察红灯，再超过 90 ℃ 时观察蓝灯。实际 LED 正向压降、供电与元件离散会影响门槛，须用恒温点核对；仿真把门槛表示为标定后的等效开关。</p>`),
       section('教材思考题与温度传感器','146–148',`<details><summary>为什么 R₁、R₂ 可取略小的等值整数？</summary><p>稍小的比例臂使满刻度更易在可用桥端电压内达到，串联电阻可继续微调。保持 R₁、R₂ 相等，并复核探头电流和满度。</p></details><details><summary>为什么重新量 R₁、R₂ 要置 1 挡并断开 E 和微安表？</summary><p>欧姆表内部会施加测试电流。先隔离供电和并联支路后量测，避免多条电流路径造成误读并保护仪表。</p></details><details><summary>70 ℃ 等效阻值固定后，为什么调 R 能让指针满度？</summary><p>串联 R 改变桥端电压。其余阻值固定时，微安表电流正比于桥端电压。</p></details><details><summary>将 2 挡的 R₄ 调到 70 ℃ 对应阻值有什么用？</summary><p>把满度参考做进仪器。使用前切入 2 挡即可检查端点和电池变化，方便重新调整满程。</p></details><details><summary>附录。还能把温度转换为什么量？</summary><p>金属电阻温度计测金属阻值，NTC 用半导体阻值；热电偶用两结温差产生的热电势，恒流 PN 结用正向结电压。附录区分每点重新调零的平衡电桥和连续输出的非平衡电桥。等臂且 ΔR≪R 时，后者的电压读数近似 U<sub>g</sub>≈EΔR/(4R)，大变化需用完整式（14-6）。</p></details>`),
-      section('本校讲义：课前计算、焊接安全与测试温度','本校讲义',`<p class="hint">本节按本校讲义《半导体温度计》整理。仿真台用的是一组教学参数（表头 100 μA、内阻 1 kΩ、25 ℃ 约 1 kΩ 的 NTC、35 ℃ 和 55 ℃ 两个测试点），与实验室的实物不同，做预习计算时要用讲义附表里<strong>你自己台号</strong>的数据。</p>
+      section('本校讲义：课前计算、焊接安全与测试温度','本校讲义',`<p class="hint">本节按本校讲义《半导体温度计》整理。仿真台按讲义附表 1 的 2 号台设置（表头 50 μA、内阻 3453 Ω，热敏电阻 20 ℃ 时 3693 Ω、70 ℃ 时 504 Ω）。各台的表头和热敏电阻都不一样，做预习计算时要用讲义附表里<strong>你自己台号</strong>的数据。</p>
 <h3>成绩与分级</h3>
 <ul><li>预习测 10 分，出门测 10 分，操作 80 分；做完当堂交测量数据和计算结果。</li><li>基础、提升内容必做；进阶（单温报警）、高阶（双温报警）选做。</li></ul>
 <h3>课前必须完成的设计计算</h3>
@@ -2842,7 +2849,7 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
   registerBench('14',{
     title:'标定微安表，然后把探头放进水浴',
     intro:'左边是桥路底板与微安表，右边是恒温水浴。切换为报警器时，可从红、蓝 LED 观察两个温度门槛。',
-    task:'合上开关，用电阻箱调 20 ℃ 零点与 70 ℃ 满度，标出表盘刻度。换回 NTC 探头，再把水浴调到 55 ℃ 检查。',
+    task:'合上开关，用电阻箱调 20 ℃ 零点与 70 ℃ 满度，标出表盘刻度。换回 NTC 探头，再把水浴调到 32 ℃ 和 58 ℃ 检查。',
     question:{prompt:'已经标定了 20 ℃ 的零点和 70 ℃ 的满度，能直接把中间的温度刻度等分吗？',choices:[
       {label:'要逐点定标，NTC 与电桥提供的是非线性响应',correct:true,feedback:'正确。等分的是微安数值，温度刻线应查 t–I 标定曲线。'},
       {label:'能，任何电流表的刻度都能直接换成等间距温度',feedback:'比较标定表的 35 ℃ 与 55 ℃ 项。桥臂阻值和分压均使电流随温度变化的速度不恒定。'},
@@ -2907,20 +2914,20 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
         .t14-graph .marker{fill:var(--accent)}
       </style><div class="rig-scene">${svg}</div>
       <p class="rig-readout" data-t14-readout></p>
-      <div class="rig-tools"><label>实验电路 <select data-t14-mode><option value="thermo">NTC 温度计</option><option value="single">单温报警 · 60 ℃</option><option value="dual">双温报警 · 60 / 90 ℃</option></select></label><button type="button" data-t14-power>合上电源</button><label>水浴温度 <output data-t14-bath-label>35 ℃</output><input type="range" min="20" max="100" step="1" value="35" data-t14-temperature></label></div>
+      <div class="rig-tools"><label>实验电路 <select data-t14-mode><option value="thermo">NTC 温度计</option><option value="single">单温报警 · 60 ℃</option><option value="dual">双温报警 · 60 / 90 ℃</option></select></label><button type="button" data-t14-power>合上电源</button><label>水浴温度 <output data-t14-bath-label>32 ℃</output><input type="range" min="20" max="100" step="1" value="32" data-t14-temperature></label></div>
       <div data-t14-thermo>
         <div class="rig-tools"><button type="button" data-t14-zero>20 ℃ 调零</button><button type="button" data-t14-span>70 ℃ 调满度</button><button type="button" data-t14-check>2 挡 · R₄ 检查</button><button type="button" data-t14-calibrate>标定表盘</button><button type="button" data-t14-probe>换回 NTC 探头</button><button type="button" data-t14-record>保存本次测温</button></div>
-        <details><summary>查看或调整桥臂参数</summary><div class="rig-tools"><label>R₁=R₂ / Ω <input type="number" min="100" max="12000" step="1" data-t14-arm value="${idealArm}"></label><label>R₃ / Ω <input type="number" min="200" max="4000" step="0.1" data-t14-reference value="1000"></label><label>串联 R / Ω <input type="number" min="0" max="5000" step="0.1" data-t14-series value="750"></label></div><p class="hint">修改桥臂后需重新核对零点和满度，再标定温度刻度。</p></details>
+        <details><summary>查看或调整桥臂参数</summary><div class="rig-tools"><label>R₁=R₂ / Ω <input type="number" min="100" max="12000" step="1" data-t14-arm value="${idealArm}"></label><label>R₃ / Ω <input type="number" min="200" max="4000" step="0.1" data-t14-reference value="3000"></label><label>串联 R / Ω <input type="number" min="0" max="5000" step="0.1" data-t14-series value="750"></label></div><p class="hint">修改桥臂后需重新核对零点和满度，再标定温度刻度。</p></details>
         <svg class="t14-graph" viewBox="0 0 400 194" role="img" aria-label="标定曲线和当前水浴对应的表针读数" data-t14-plot></svg>
         <p class="reading" data-t14-result aria-live="polite">先合上电源，再标定微安表。</p>
         <div class="table-wrap"><table><thead><tr><th>水浴 / ℃</th><th>示值 / ℃</th><th>绝对差 / ℃</th><th>相对差</th></tr></thead><tbody data-t14-rows></tbody></table></div>
-        <details><summary>查看每隔 2.5 ℃ 的刻度标定表</summary><div class="table-wrap"><table><thead><tr><th>参考温度 / ℃</th><th>电阻箱 / Ω</th><th>微安表 / μA</th></tr></thead><tbody data-t14-curve-rows></tbody></table></div></details>
+        <details><summary>查看每隔 5 ℃ 的刻度标定表</summary><div class="table-wrap"><table><thead><tr><th>参考温度 / ℃</th><th>电阻箱 / Ω</th><th>微安表 / μA</th></tr></thead><tbody data-t14-curve-rows></tbody></table></div></details>
       </div>
       <div data-t14-alarm hidden><div class="rig-tools"><button type="button" data-t14-set-alarm>60 ℃ 调 R₃</button><button type="button" data-t14-record-alarm>记一次灯光状态</button></div><p class="reading" data-t14-alarm-result aria-live="polite"></p><div class="table-wrap"><table><thead><tr><th>水浴 / ℃</th><th>红灯</th><th>蓝灯</th></tr></thead><tbody data-t14-alarm-rows></tbody></table></div></div>
       <p class="hint" data-t14-note aria-live="polite"></p>`;
 
       const q=name=>host.querySelector(`[data-t14-${name}]`);
-      const s={power:false,mode:'thermo',temperature:35,arm:idealArm,reference:1000,series:750,case:'box',setting:20,zero:false,span:false,calibrated:false,r4:null,alarmSet:false,curve:[],readings:[],alarms:[]};
+      const s={power:false,mode:'thermo',temperature:32,arm:idealArm,reference:3000,series:750,case:'box',setting:20,zero:false,span:false,calibrated:false,r4:null,alarmSet:false,curve:[],readings:[],alarms:[]};
       const meters=PhysLabNoise.createSampler();
       const f=(value,digits=1)=>value.toFixed(digits);
       const setNote=message=>{q('note').textContent=message;};
@@ -2942,10 +2949,10 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
 
       function plot() {
         const ideal=Array.from({length:21},(_,i)=>({t:20+2.5*i,r:resistance(20+2.5*i)}));
-        const x=t=>51+323*(t-low)/(high-low),y=i=>153-1.07*i;
+        const x=t=>51+323*(t-low)/(high-low),y=i=>153-2.14*i;
         const chart=ideal.map(({t,r})=>({t,i:quantizeUA(idealUA(r))}));
         const graphPath=rows=>rows.map((row,i)=>`${i?'L':'M'}${f(x(row.t),2)} ${f(y(row.i),2)}`).join(' ');
-        q('plot').innerHTML=`<defs><clipPath id="t14-graph-area"><rect x="51" y="28" width="324" height="126"/></clipPath></defs><path class="axis" d="M51 28V153H374M51 46H374M51 99H374"/><text x="51" y="18">微安表 / μA</text><text x="41" y="49" text-anchor="end">100</text><text x="41" y="102" text-anchor="end">50</text><text x="41" y="156" text-anchor="end">0</text><text x="51" y="173">20</text><text x="374" y="173" text-anchor="end">70 ℃</text><g clip-path="url(#t14-graph-area)"><path class="guide" d="${graphPath(chart)}"/><path class="curve" d="${graphPath(s.curve)}"/>${s.curve.filter((_,i)=>i%2===0).map(point=>`<circle class="marker" cx="${x(point.t)}" cy="${y(point.i)}" r="2.8"/>`).join('')}<circle data-t14-graph-sample fill="var(--plot-secondary)" r="4" opacity="0"/></g><text x="374" y="18" text-anchor="end">虚线为当前电桥响应</text>`;
+        q('plot').innerHTML=`<defs><clipPath id="t14-graph-area"><rect x="51" y="28" width="324" height="126"/></clipPath></defs><path class="axis" d="M51 28V153H374M51 46H374M51 99H374"/><text x="51" y="18">微安表 / μA</text><text x="41" y="49" text-anchor="end">50</text><text x="41" y="102" text-anchor="end">25</text><text x="41" y="156" text-anchor="end">0</text><text x="51" y="173">20</text><text x="374" y="173" text-anchor="end">70 ℃</text><g clip-path="url(#t14-graph-area)"><path class="guide" d="${graphPath(chart)}"/><path class="curve" d="${graphPath(s.curve)}"/>${s.curve.map(point=>`<circle class="marker" cx="${x(point.t)}" cy="${y(point.i)}" r="2.8"/>`).join('')}<circle data-t14-graph-sample fill="var(--plot-secondary)" r="4" opacity="0"/></g><text x="374" y="18" text-anchor="end">虚线为当前电桥响应</text>`;
         q('curve-rows').innerHTML=s.curve.map(point=>`<tr><td>${f(point.t)}</td><td>${f(point.r)}</td><td>${f(point.i)}</td></tr>`).join('');
       }
 
@@ -2971,7 +2978,7 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
         dial('test',-64,38,s.case==='check'?.5:2.5);
         dial('power',-119,34,s.power?-1.6:1);
         const u=working(), i=s.power&&thermometer?measuredUA():0;
-        const needle=Math.min(1,Math.max(0,i/100));
+        const needle=Math.min(1,Math.max(0,i/50));
         q('needle').setAttribute('d',path([[-97,-2,25],[-122+55.4*needle,-21-7*Math.sin(needle*Math.PI*.83),25]]));
         if(!thermometer) {
           q('readout').innerHTML=`<strong>水浴 ${f(bath)} ℃ · ${s.mode==='single'?'单温':'双温'}报警</strong><br>PTC1 居里点 60 ℃${s.mode==='dual'?' · PTC2 居里点 90 ℃':''}`;
@@ -2988,7 +2995,7 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
         sample.setAttribute('opacity',value===null?'0':'1');
         if(value!==null) {
           sample.setAttribute('cx',51+323*(value-low)/(high-low));
-          sample.setAttribute('cy',153-1.07*i);
+          sample.setAttribute('cy',153-2.14*i);
         }
         if(!s.power) q('result').textContent='合上电源后观察温度示值。';
         else if(value!==null) q('result').textContent=`温度计示值 ${f(value)} ℃`;
@@ -3018,9 +3025,9 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
         if(!s.zero) return setNote('先把电阻箱设为 20 ℃ 的阻值并完成调零。');
         const test=workingBridge(s.arm,s.reference,rHigh,0);
         const newSeries=test.bridgeR*(test.meterA/fullScale-1);
-        if(!(newSeries>=0)) return setNote('目前桥臂阻值太大，1.5 V 电池下无法达到 100 μA。减小等值桥臂，再调零。');
+        if(!(newSeries>=0)) return setNote('目前桥臂阻值太大，1.5 V 电池下无法达到 50 μA。减小等值桥臂，再调零。');
         s.series=newSeries;s.case='box';s.setting=high;s.span=true;s.r4=null;s.calibrated=false;s.curve.length=0;
-        q('series').value=f(s.series);plot();draw();setNote('70 ℃ 对应的电阻箱已接入。已调节串联电阻 R，使指针到 100 μA。');
+        q('series').value=f(s.series);plot();draw();setNote('70 ℃ 对应的电阻箱已接入。已调节串联电阻 R，使指针到 50 μA。');
       }
       function checkReference() {
         if(!powerRequired()) return;
@@ -3030,12 +3037,12 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
       function calibrate() {
         if(!powerRequired()) return;
         if(!s.span) return setNote('先完成 20 ℃ 调零、70 ℃ 调满度，再逐点标定。');
-        s.curve=Array.from({length:21},(_,index)=>{
-          const t=20+2.5*index,r=resistance(t);
-          const i=quantizeUA(PhysLabNoise.sample(idealUA(r),.18,{min:0,max:100}));
+        s.curve=Array.from({length:11},(_,index)=>{
+          const t=20+5*index,r=resistance(t);
+          const i=quantizeUA(PhysLabNoise.sample(idealUA(r),.18,{min:0,max:50}));
           return {t,r,i};
         });
-        s.calibrated=true;s.case='box';s.setting=high;plot();draw();setNote('电阻箱按每 2.5 ℃ 的等效值扫描了 21 个刻度。换回原探头测量水浴。');
+        s.calibrated=true;s.case='box';s.setting=high;plot();draw();setNote('电阻箱按每 5 ℃ 的等效值标了 11 个刻度。换回原探头测量水浴。');
       }
       function connectProbe() {
         if(!powerRequired()) return;
@@ -3051,7 +3058,7 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
         q('rows').innerHTML=s.readings.map(row=>{const delta=row.value-row.actual;return `<tr><td>${f(row.actual)}</td><td>${f(row.value)}</td><td>${f(delta,2)}</td><td>${f(Math.abs(delta/row.actual)*100,2)}%</td></tr>`;}).join('');
         draw();
         meters.reset();
-        setNote('已保存一次对照。可再选 35 ℃、55 ℃ 比较。');
+        setNote('已保存一次对照。讲义的两个测试点是 32 ℃ 和 58 ℃。');
       }
       function alarmAdjust() {
         if(!powerRequired()) return;
@@ -3371,6 +3378,6 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
   window.addEventListener('hashchange',followFragment);
   mark(steps[0]);
   followFragment();
-})([["用同一只 NTC 设计电桥",[["从阻温曲线查 20 ℃ 与 70 ℃ 对应电阻","part:2","用上个实验标定的同一探头查 Rₜ₁、Rₜ₂。让 R₁＝R₂，并按 70 ℃ 时需达到 100 μA 的条件计算比例臂。"],["核对桥臂、接线与量程开关","part:3","根据图 14-4、14-5 查桥臂和微安表的位置。焊接、检线及独立复测桥臂时，开关置 1 挡断开。"]]],["先设零点，再设满量程",[["合闸并用 20 ℃ 等效阻值调零","[data-t14-zero]","合上电源，选择「NTC 温度计」。在 3 挡把电阻箱设为 20 ℃ 的等效值，调 R₃ 使表针归零。"],["保持 R₃，用 70 ℃ 等效阻值调满度","[data-t14-span]","保持刚确定的 R₃。把电阻箱换成 70 ℃ 对应的阻值，调串联 R 直到微安表指向 100 μA。"],["用 2 挡设置机内满度参考","[data-t14-check]","切到 2 挡，调 R₄ 使表针也满偏。使用前可借这只内置电阻复核满度。"]]],["刻表盘，用恒温水浴检验",[["标定 20–70 ℃ 的 21 个刻度","[data-t14-calibrate]","在 3 挡用电阻箱替代探头，从 20 ℃ 到 70 ℃ 每 2.5 ℃ 取得一组温度和微安表读数。展开标定表查看刻度疏密。"],["换回设计时的那只 NTC","[data-t14-probe]","标定完成后把电阻箱换回原探头。改变水浴温度，观察表针和温度示值一起变化。"],["测 35 ℃ 和 55 ℃，比较示值误差","[data-t14-temperature]","依次设定两个恒温点，点「保存本次测温」。核对表中的示值减去浴温所得的温差，以及温差的绝对值占浴温的比例。"],["解释为什么要逐点标定表盘","quiz","先想同样大小的温升在不同温区是否产生相同的电流改变量，再判断如何为表盘标温度。"]]],["用 PTC 设报警门槛",[["在 60 ℃ 调单温报警","[data-t14-mode]","选「单温报警」。把水浴调到 60 ℃，点「60 ℃ 调 R₃」，再比较略低和略高于门槛时的红灯。"],["让红灯和蓝灯先后触发","[data-t14-mode]","选「双温报警」，按 60 ℃ 重新调试。分别在低于 60 ℃、60–90 ℃、高于 90 ℃ 的温度记录两灯状态。"]]],["对照本校讲义",[["读“本校讲义”一节","part:7","对照本校讲义核对任务分级、仪器参数、提交要求和思考题。与前面各节不一致的地方，以这一节为准。"]]]],[1,1,2,6,10,9,12]);</script>
+})([["用同一只 NTC 设计电桥",[["从阻温曲线查 20 ℃ 与 70 ℃ 对应电阻","part:2","用上个实验标定的同一探头查 Rₜ₁、Rₜ₂。让 R₁＝R₂，并按 70 ℃ 时需达到 50 μA 的条件计算比例臂。"],["核对桥臂、接线与量程开关","part:3","根据图 14-4、14-5 查桥臂和微安表的位置。焊接、检线及独立复测桥臂时，开关置 1 挡断开。"]]],["先设零点，再设满量程",[["合闸并用 20 ℃ 等效阻值调零","[data-t14-zero]","合上电源，选择「NTC 温度计」。在 3 挡把电阻箱设为 20 ℃ 的等效值，调 R₃ 使表针归零。"],["保持 R₃，用 70 ℃ 等效阻值调满度","[data-t14-span]","保持刚确定的 R₃。把电阻箱换成 70 ℃ 对应的阻值，调串联 R 直到微安表指向 50 μA。"],["用 2 挡设置机内满度参考","[data-t14-check]","切到 2 挡，调 R₄ 使表针也满偏。使用前可借这只内置电阻复核满度。"]]],["刻表盘，用恒温水浴检验",[["标定 20–70 ℃ 的 21 个刻度","[data-t14-calibrate]","在 3 挡用电阻箱替代探头，从 20 ℃ 到 70 ℃ 每 5 ℃ 取得一组温度和微安表读数。展开标定表查看刻度疏密。"],["换回设计时的那只 NTC","[data-t14-probe]","标定完成后把电阻箱换回原探头。改变水浴温度，观察表针和温度示值一起变化。"],["测 32 ℃ 和 58 ℃，比较示值误差","[data-t14-temperature]","依次设定两个恒温点，点「保存本次测温」。核对表中的示值减去浴温所得的温差，以及温差的绝对值占浴温的比例。"],["解释为什么要逐点标定表盘","quiz","先想同样大小的温升在不同温区是否产生相同的电流改变量，再判断如何为表盘标温度。"]]],["用 PTC 设报警门槛",[["在 60 ℃ 调单温报警","[data-t14-mode]","选「单温报警」。把水浴调到 60 ℃，点「60 ℃ 调 R₃」，再比较略低和略高于门槛时的红灯。"],["让红灯和蓝灯先后触发","[data-t14-mode]","选「双温报警」，按 60 ℃ 重新调试。分别在低于 60 ℃、60–90 ℃、高于 90 ℃ 的温度记录两灯状态。"]]],["对照本校讲义",[["读“本校讲义”一节","part:7","对照本校讲义核对任务分级、仪器参数、提交要求和思考题。与前面各节不一致的地方，以这一节为准。"]]]],[1,1,2,6,10,9,12]);</script>
 </body>
 </html>

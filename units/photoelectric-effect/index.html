@@ -2820,7 +2820,7 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
       section('作图求 h、红限频率与逸出功','208、211–212',`<p>表 24-2 中保留 U<sub>a</sub> 的负号。拟合前取绝对值，以 ν 为横轴、|U<sub>a</sub>| 为纵轴。同一种判法的五组数据拟合成一条直线，得到斜率 k 和截距 b。再比较三种方法的结果。</p><div class="formula">h = e k　　A = −e b　　ν₀ = −b/k<br>相对误差 = |h − h₀| / h₀ × 100%</div><p>若作图的横轴直接使用教材表中的 ν / 10<sup>14</sup> Hz 数值，乘电子电荷以前，先将图上斜率除以 10<sup>14</sup>。b 以伏特为单位时，−b 的数值恰等于以 eV 表示的逸出功。检查换算后 h 的单位为 J·s。</p><p>写报告时标明滤光片、光阑、距离、读数判法和拟合点数。杂散光、滤光片的通带、读数分辨率、电极状态、暗电流与反向光电流都会影响结果。较小的光电流会让零点附近的判别更困难。</p>`),
       section('用两种方式改变光强','211',`<p>固定一条谱线，把电压固定在饱和区。先固定灯管距离，只换光阑，以 Φ² 为横轴作图，其中 Φ 是光阑直径。再固定同一光阑，只沿导轨移动光电管，以 1/d² 为横轴作图，其中 d 是光源到管口的距离。把两组数据分别列表，检验饱和光电流对相对光强的比例关系。</p><p>每轮一次只变一个量。测光阑时比较相同 d 下的点，测距离时比较相同 Φ 下的点。仿真近似用几何关系描述相对光强，实物中的对准误差和有限光源尺寸会使曲线偏离。</p>`),
       section('光源、光电倍增管与报告思考','206、211–213',`<h3>把教材的开放题变成实验设计</h3><p><strong>换 LED 或钨丝灯。</strong>先确认光源光谱。LED 可以按实测中心波长估算频率，比较带宽对读点的影响。钨丝灯光谱宽，需要滤光后再比较；直接把它当作单一频率会影响拟合。</p><p><strong>光电倍增管。</strong>在光阴极之后加入聚焦极和一串倍增极，每个倍增极用碰撞释放更多电子，最后由阳极收集。教材附录以光通量 Φ 比较光阴极和阳极灵敏度 S<sub>K</sub> = I<sub>K</sub>/Φ、S<sub>A</sub> = I<sub>A</sub>/Φ；增益 G = I<sub>A</sub>/I<sub>K</sub>。设计检验时固定光通量，比较工作电压、倍增增益和遮光时的暗电流。教材还列出光谱响应随波长变化的测法。</p><p><strong>XPS 与 UPS。</strong>用已知能量的 X 射线或紫外光激发样品，再从出射电子动能推断其结合能。能谱仪测的是一组电子动能分布，本台测的是阴极最快电子的截止条件。</p><details><summary>为什么拟合截距依赖光阴极？</summary><p>截距为 −A/e，A 取决于阴极材料及其表面状态。同一表面提高光强时，变的是到达阴极的光子数量。换材料后，应重新从该材料的遏止电压拟合红限。</p></details>`),
-      section('本校讲义：仪器档位、测量范围与注意事项','本校讲义',`<p class="hint">本节按本校讲义《光电效应》整理。实验室用的是 ZKY-GD-4 智能光电效应实验仪（按键调 U<sub>AK</sub>，有手动/自动两种模式），光电管为 GDH-1（阴极 Ag-O-K，阳极镍圈，暗电流约 10⁻¹² A）。仿真台的光阑（3、5、7 mm）、电压范围（−2.4 到 4 V）和电流单位（pA）是教学设定，实物以这里为准。</p>
+      section('本校讲义：仪器档位、测量范围与注意事项','本校讲义',`<p class="hint">本节按本校讲义《光电效应》整理。实验室用的是 ZKY-GD-4 智能光电效应实验仪（按键调 U<sub>AK</sub>，有手动/自动两种模式），光电管为 GDH-1（阴极 Ag-O-K，阳极镍圈，暗电流约 10⁻¹² A）。仿真台的光阑（2、4、8 mm）、距离（30–40 cm）和电压范围（−2 到 50 V）已按本校仪器设置；电流仍以 pA 显示（1 pA = 10×10⁻¹³ A），电流的大小是教学设定。</p>
 <h3>必做与选做</h3>
 <ul>
 <li><strong>必做 1：测普朗克常量 h。</strong>记录表要求“手动零电流法”和“手动补偿法”两行，五条谱线都测。光阑用 4 mm，光电管与汞灯距离约 40 cm 并保持不变。</li>
@@ -2983,12 +2983,12 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
         <div class="rig-tools">
           <button type="button" data-ph-power>开启汞灯与仪表</button><button type="button" data-ph-cover>打开遮光盖</button>
           <label>滤光片 <select data-ph-filter>${light.map((band,i)=>`<option value="${i}">${band.nm.toFixed(1)} nm · ${band.name}</option>`).join('')}</select></label>
-          <label>光阑直径 Φ <select data-ph-aperture>${[3,5,7].map(d=>`<option value="${d}" ${d===5?'selected':''}>${d} mm</option>`).join('')}</select></label>
-          <label>灯管距离 d <output data-ph-distance-value>35 cm</output><input type="range" min="25" max="60" step="1" value="35" data-ph-distance></label>
+          <label>光阑直径 Φ <select data-ph-aperture>${[2,4,8].map(d=>`<option value="${d}" ${d===4?'selected':''}>${d} mm</option>`).join('')}</select></label>
+          <label>灯管距离 d <output data-ph-distance-value>40 cm</output><input type="range" min="30" max="40" step="2" value="40" data-ph-distance></label>
         </div>
         <div class="rig-tools">
-          <label>两极电压粗调 U <input aria-label="两极电压粗调" type="range" min="-2.4" max="4" step="0.05" value="0" data-ph-voltage-scale></label>
-          <label>细调 / V <input aria-label="两极电压细调" type="number" min="-2.4" max="4" step="0.001" value="0.000" data-ph-voltage></label>
+          <label>两极电压粗调 U <input aria-label="两极电压粗调" type="range" min="-2" max="50" step="0.05" value="0" data-ph-voltage-scale></label>
+          <label>细调 / V <input aria-label="两极电压细调" type="number" min="-2" max="50" step="0.001" value="0.000" data-ph-voltage></label>
           <button type="button" data-ph-scan>扫描 I–U 曲线</button>
           <label>观察范围 <select data-ph-zoom><option value="full">完整曲线</option><option value="close">遏止区细看</option></select></label>
         </div>
@@ -3011,13 +3011,13 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
             <label>控制变量 <select data-ph-series><option value="iris">固定距离，改变光阑</option><option value="distance">固定光阑，改变距离</option></select></label>
             <button type="button" data-ph-saturation>记录饱和电流</button><button type="button" data-ph-clear-saturation>清空两组饱和记录</button>
           </div>
-          <p class="hint" data-ph-intensity-report>选定一条谱线，把电压调到 +3.500 V 后先记录一组。</p>
+          <p class="hint" data-ph-intensity-report>选定一条谱线（讲义用 435.8 nm 和 546.1 nm），改变光阑时把电压调到 30 V，改变距离时调到 20 V。</p>
           <div class="ph-table"><table aria-label="饱和光电流记录"><thead><tr><th scope="col">Φ / mm</th><th scope="col">d / cm</th><th scope="col">Φ² / mm²</th><th scope="col">10³/d² / cm⁻²</th><th scope="col">I / pA</th></tr></thead><tbody data-ph-intensity-rows></tbody></table></div>
           <svg class="ph-chart" data-ph-intensity-chart viewBox="0 0 530 202" role="img" aria-label="饱和光电流随光阑直径平方或距离倒平方变化"></svg>
         </div>
       </div>`;
 
-      const state = {on:false, warm:0, covered:true, band:0, voltage:0, aperture:5, distance:35};
+      const state = {on:false, warm:0, covered:true, band:0, voltage:0, aperture:4, distance:40};
       const recorded = light.map(()=>({}));
       const saturation = {iris:[],distance:[]};
       const meters = PhysLabNoise.createSampler();
@@ -3025,17 +3025,17 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
       const q = name => host.querySelector(`[data-ph-${name}]`);
       const mode = () => q('series').value;
       const band = () => light[state.band];
-      const strength = () => (state.aperture/5)**2 * (35/state.distance)**2;
+      const strength = () => (state.aperture/4)**2 * (40/state.distance)**2;
       const stopVoltage = () => workFunction - referenceH*band().nu*1e14/electron;
       const signature = () => `${state.band}:${state.aperture}:${state.distance}`;
       const ready = () => state.on && state.warm===1;
       const beamOn = () => ready() && !state.covered;
       const note = message => { q('note').textContent = message; };
-      const darkSignal = voltage => .24*voltage-.035;
+      const darkSignal = voltage => (voltage<0?.24:.02)*voltage-.035;
       function signal(voltage,covered=state.covered) {
         if (covered) return darkSignal(voltage);
         const acceleration = Math.max(0,voltage-stopVoltage());
-        const forward = 31*strength()*(1-Math.exp(-acceleration/.87));
+        const forward = 31*strength()*(.8*(1-Math.exp(-acceleration/.87))+.2*(1-Math.exp(-acceleration/9)));
         const reverse = -.43*strength()*clamp(-voltage/.145,0,1);
         return forward + reverse + darkSignal(voltage);
       }
@@ -3066,7 +3066,7 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
         q('iris-window').setAttribute('fill',state.warm ? band().color : '#627281');
         q('led').setAttribute('fill',state.on?'#96efbd':'#607078');
         q('scan-lamp').setAttribute('fill',scan?.signature===signature()&&state.on?'#96efbd':'#607078');
-        const angle = (state.voltage+2.4)/(4+2.4)*Math.PI*1.55 - Math.PI*1.275;
+        const angle = (state.voltage+2)/52*Math.PI*1.55 - Math.PI*1.275;
         q('knob').setAttribute('d',outline([[106,57,47.2],[106+7*Math.cos(angle),57+7*Math.sin(angle),47.2]]));
         q('power').textContent = state.on?'关闭汞灯与仪表':'开启汞灯与仪表';
         q('power').setAttribute('aria-pressed',String(state.on));
@@ -3101,7 +3101,7 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
       const wavelengthCurves = new Map();
       function sweep() {
         if (!beamOn()) return note('等汞灯预热完成并打开遮光盖，再扫光照曲线。');
-        const range = Array.from({length:641},(_,i)=>+(-2.4+i*.01).toFixed(2));
+        const range = Array.from({length:401},(_,i)=>+(-2+i*.01).toFixed(2)).concat(Array.from({length:96},(_,i)=>2.5+i*.5));
         scan={signature:signature(),data:range.map(u=>[
           rounded(PhysLabNoise.sample(u,.0013),4),rounded(PhysLabNoise.sample(signal(u,false),.011),3)
         ])};
@@ -3136,7 +3136,7 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
         const selected = scan?.signature===signature() ? scan.data : [];
         const close = selected.length && q('zoom').value==='close';
         const middle = close ? (findCrossing(selected,0)??0) : 0;
-        const xmin = close?middle-.23:-2.4, xmax = close?middle+.22:4;
+        const xmin = close?middle-.23:-2, xmax = close?middle+.22:50;
         const previous = [...wavelengthCurves.entries()].filter(([key])=>{
           const [,aperture,distance] = key.split(':').map(Number);
           return key!==signature() && aperture===state.aperture && distance===state.distance;
@@ -3196,8 +3196,8 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
       }
 
       function saveSaturation() {
-        if (!beamOn() || state.voltage<3.5) return note('开灯、打开遮光盖，固定正向偏压至少 +3.500 V，再记饱和电流。');
-        const kind=mode(), rows=saturation[kind];
+        const kind=mode(), rows=saturation[kind], needed=kind==='iris'?30:20;
+        if (!beamOn() || state.voltage<needed) return note(`开灯、打开遮光盖，把两极电压调到 ${needed} V（讲义：改变光阑时 30 V，改变距离时 20 V），再记饱和电流。`);
         const first=rows[0];
         const control=kind==='iris'?'distance':'aperture';
         const variable=kind==='iris'?'aperture':'distance';
@@ -3222,7 +3222,7 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
       function showSaturation() {
         const irisMode=mode()==='iris', rows=saturation[mode()];
         const points=rows.map(row=>[irisMode?row.aperture**2:1000/row.distance**2,row.current]).sort((a,b)=>a[0]-b[0]);
-        const xmax=irisMode?55:1.8, ymax=Math.max(10,...points.map(point=>point[1]))*1.15;
+        const xmax=irisMode?70:1.2, ymax=Math.max(10,...points.map(point=>point[1]))*1.15;
         const result=fit(points), series=[];
         if (result) {
           const [min,max]=[points[0][0],points.at(-1)[0]];
@@ -3261,7 +3261,7 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
         render();
       }
       function voltage(value,syncNumber=true) {
-        state.voltage=rounded(clamp(Number(value),-2.4,4),3);
+        state.voltage=rounded(clamp(Number(value),-2,50),3);
         q('voltage-scale').value=state.voltage;
         if (syncNumber) q('voltage').value=state.voltage.toFixed(3);
         render();
@@ -3294,9 +3294,9 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
       bindHits(host,{
         'ph-power':power,'ph-cover':cover,
         'ph-filter':()=>setting('band',(state.band+1)%light.length),
-        'ph-iris':()=>setting('aperture',state.aperture===7?3:state.aperture+2),
-        'ph-distance':()=>setting('distance',state.distance>=60?25:Math.min(60,state.distance+5)),
-        'ph-down':()=>voltage(state.voltage<=-2.4?0:state.voltage-.1),
+        'ph-iris':()=>setting('aperture',state.aperture===8?2:state.aperture*2),
+        'ph-distance':()=>setting('distance',state.distance>=40?30:state.distance+2),
+        'ph-down':()=>voltage(state.voltage<=-2?0:state.voltage-.1),
       });
       mountPartControls(host,[
         {id:'ph-lamp-switch',label:'汞灯电源',at:'ph-power',controls:['[data-ph-power]']},
@@ -3591,6 +3591,6 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
   window.addEventListener('hashchange',followFragment);
   mark(steps[0]);
   followFragment();
-})([["认光路，判断电压的作用",[["沿光路找出阴极和阳极","part:1","从汞灯沿导轨看向滤光盘、光阑和光电管。辨认发射电子的 K、收集电子的 A 和两只读数表。"],["开机后先在 0 V 看电流","[data-ph-power]","开机等汞灯稳定，打开遮光盖。保持 U = 0 V 观察电流，想一想电子在电场为零时为何还能到达阳极。"],["调正负电压，扫一条伏安曲线","[data-ph-voltage-scale]","同一个滤光片先调负压再调正压，观察读数。点「扫描 I–U 曲线」，在正压端找饱和平台，在负压端找接近遏止的范围。"]]],["同一条谱线，比较三种读法",[["固定光阑和距离，找 I = 0 交点","[data-ph-zero]","固定 Φ 和 d。建议选择「遏止区细看」，点「记录 I = 0 的电压」从扫线的横轴交点读数，记录 Uₐ 的负号。"],["保持电压不动，遮光测 I₁","[data-ph-dark]","还保留 I = 0 的电压时挡住入光口，记录暗电流 I₁。对照挡住前后两个电流读数。"],["重新照明，用 I₁ 作判据","[data-ph-comp]","移开遮光盖，在同一条扫线上找当前 I = I₁ 的位置，记录补偿所得 Uₐ。比较它与零电流法有多大差别。"],["找负压端由近直线转为抬升的位置","[data-ph-knee]","光照下还可能有阳极反向光电流。观察「遏止区细看」中的负压下部，记录曲线抬头的拐点，并和前两次读数比较。"]]],["补齐五条谱线，拟合普朗克常量",[["依次换滤光片，补齐五条谱线","[data-ph-filter]","保持第一条谱线的光阑和距离，依次选 365.0、404.7、435.8、546.1、577.0 nm。每换一片重扫，再用刚才的三种判据记录。"],["比较三法的 h、红限和逸出功","[data-ph-fit]","每次选同一种判法，把 |Uₐ| 对 ν 作直线拟合。调换判据比较 h 与相对误差。用零点求红限频率，再由截距换算阴极材料的逸出功。"]]],["把饱和电流和光强分开检验",[["固定距离，用光阑改变光强","[data-ph-saturation]","保留任一滤光片，固定距离和正向饱和电压（本台 +3.500 V 起）。换 3、5、7 mm 光阑，分别记录，判断 I 对 Φ² 是否成正比。"],["固定光阑，用滑台改变光强","[data-ph-series]","切换到「固定光阑，改变距离」。电压仍固定在饱和区，移动光电管记录多组数据，画 I 对 1/d² 的图。"],["解释光强为何改变平台高度","quiz","同色光下只开大光阑。试着分别用光子数量和单个光子的能量解释电流和遏止电压的变化。"]]],["延伸光源和光电检测",[["设计换光源或光电倍增管的实验","part:6","考虑如何标定 LED 波长和带宽。阅读光电倍增管的结构及增益，并区分用能谱求结合能的 XPS／UPS 与本台的测量。"]]],["对照本校讲义",[["读“本校讲义”一节","part:7","对照本校讲义核对任务分级、仪器参数、提交要求和思考题。与前面各节不一致的地方，以这一节为准。"]]]],[1,2,4,9,10,13,14]);</script>
+})([["认光路，判断电压的作用",[["沿光路找出阴极和阳极","part:1","从汞灯沿导轨看向滤光盘、光阑和光电管。辨认发射电子的 K、收集电子的 A 和两只读数表。"],["开机后先在 0 V 看电流","[data-ph-power]","开机等汞灯稳定，打开遮光盖。保持 U = 0 V 观察电流，想一想电子在电场为零时为何还能到达阳极。"],["调正负电压，扫一条伏安曲线","[data-ph-voltage-scale]","同一个滤光片先调负压再调正压，观察读数。点「扫描 I–U 曲线」，在正压端找饱和平台，在负压端找接近遏止的范围。"]]],["同一条谱线，比较三种读法",[["固定光阑和距离，找 I = 0 交点","[data-ph-zero]","固定 Φ 和 d。建议选择「遏止区细看」，点「记录 I = 0 的电压」从扫线的横轴交点读数，记录 Uₐ 的负号。"],["保持电压不动，遮光测 I₁","[data-ph-dark]","还保留 I = 0 的电压时挡住入光口，记录暗电流 I₁。对照挡住前后两个电流读数。"],["重新照明，用 I₁ 作判据","[data-ph-comp]","移开遮光盖，在同一条扫线上找当前 I = I₁ 的位置，记录补偿所得 Uₐ。比较它与零电流法有多大差别。"],["找负压端由近直线转为抬升的位置","[data-ph-knee]","光照下还可能有阳极反向光电流。观察「遏止区细看」中的负压下部，记录曲线抬头的拐点，并和前两次读数比较。"]]],["补齐五条谱线，拟合普朗克常量",[["依次换滤光片，补齐五条谱线","[data-ph-filter]","保持第一条谱线的光阑和距离，依次选 365.0、404.7、435.8、546.1、577.0 nm。每换一片重扫，再用刚才的三种判据记录。"],["比较三法的 h、红限和逸出功","[data-ph-fit]","每次选同一种判法，把 |Uₐ| 对 ν 作直线拟合。调换判据比较 h 与相对误差。用零点求红限频率，再由截距换算阴极材料的逸出功。"]]],["把饱和电流和光强分开检验",[["固定距离，用光阑改变光强","[data-ph-saturation]","保留任一滤光片，固定距离，把电压调到 30 V。换 2、4、8 mm 光阑，分别记录，判断 I 对 Φ² 是否成正比。"],["固定光阑，用滑台改变光强","[data-ph-series]","切换到「固定光阑，改变距离」。电压仍固定在饱和区，移动光电管记录多组数据，画 I 对 1/d² 的图。"],["解释光强为何改变平台高度","quiz","同色光下只开大光阑。试着分别用光子数量和单个光子的能量解释电流和遏止电压的变化。"]]],["延伸光源和光电检测",[["设计换光源或光电倍增管的实验","part:6","考虑如何标定 LED 波长和带宽。阅读光电倍增管的结构及增益，并区分用能谱求结合能的 XPS／UPS 与本台的测量。"]]],["对照本校讲义",[["读“本校讲义”一节","part:7","对照本校讲义核对任务分级、仪器参数、提交要求和思考题。与前面各节不一致的地方，以这一节为准。"]]]],[1,2,4,9,10,13,14]);</script>
 </body>
 </html>
