@@ -3703,6 +3703,64 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
   window.addEventListener('hashchange',followFragment);
   mark(steps[0]);
   followFragment();
-})([["先调好分光计",[["辨认狭缝、载物台与双游标","part:1","沿光路找到灯管、平行光管、色散元件和望远镜。先预测直指零级时是否能分开各种颜色。"],["点汞灯，调焦并校正共轴","[data-hs-setup-controls]","开低压汞灯，先调焦至无穷远，再校正共轴与等高。装上透射光栅，刻线平行狭缝。"],["找到零级并记下参考方向","[data-hs-zero-position]","转到零级，确认目镜亮线与十字丝重合，再点「记录参考方向」记下两只游标。"]]],["用汞绿线定光栅周期",[["在零级两侧找同一条绿色一级线","[data-hs-target-controls]","选汞绿线 546.1 nm 和一级。选左侧后转动望远镜使绿线居中并记录，再选右侧重做。比较两个角盘位置，跨零时沿短弧。"],["独立瞄准五组并平均周期","[data-hs-table]","重新瞄准第一级绿线读五组。对每只游标先求左右短弧半角，再取平均。计算 d＝λ/sin φ 并查看重复性。"]]],["换氢灯，测巴耳末谱线",[["分辨 Hα、Hβ 和 Hγ","[data-hs-eyepiece]","换氢灯。保留原光栅与零级参考。先找红色 Hα，再找蓝绿 Hβ、蓝紫 Hγ；同级中波长较长的谱线偏离零级更远。"],["每种颜色记录五对双游标读数","[data-hs-record]","按同一条谱线、同一级次左右配对，每条各做五组。弱紫线可作为补测。别把左右角差直接代入光栅公式。"],["由测得的波长求 R 和 h","[data-hs-result]","检查各颜色的波长与不确定度，核对 n₁＝3、4、5 到 n₂＝2 的跃迁。查看多线拟合所得 R，并比较空气修正前后的值和 h。"]]],["用三棱镜复测",[["记录直射角，跟踪谱线折返点","[data-hs-optic]","换装 60° 三棱镜并改用汞灯。先确认直射双游标，再装回棱镜转动载物台，跟踪一条汞线找最小偏向角。"],["由三条以上已知汞线拟合折射率","[data-hs-line]","依次用汞紫、蓝、绿、黄线记录折返点。每次在折返点还要把望远镜对准。用最小偏向角换算 n，再拟合教材的柯西公式。"],["用氢线反求波长并比较","[data-hs-result]","切回氢灯，测三条线各自的折返点。比较两种方法的波长。棱镜红线在参考汞谱范围之外，注意外推。"]]],["检查读数，延伸到反射光栅",[["比较反射光栅刻线密度与角分散","part:6","换到反射光栅，重新记录正反射参考。试着改变刻线密度，比较同一波长的角度，并思考支架遮挡和衍射极限。"],["确认左右读数差如何变成衍射角","quiz","先画出零级位置与左右同级谱线，给每一侧相对零级的转角作记号，再判断应怎样由两个读数算出一个 φ。"]]]],[1,6,4,8,9,12]);</script>
+})([["先调好分光计",[["辨认狭缝、载物台与双游标","part:1","沿光路找到灯管、平行光管、色散元件和望远镜。先预测直指零级时是否能分开各种颜色。"],["点汞灯，调焦并校正共轴","[data-hs-setup-controls]","开低压汞灯，先调焦至无穷远，再校正共轴与等高。装上透射光栅，刻线平行狭缝。"],["找到零级并记下参考方向","[data-hs-zero-position]","转到零级，确认目镜亮线与十字丝重合，再点「记录参考方向」记下两只游标。"]]],["用汞绿线定光栅周期",[["在零级两侧找同一条绿色一级线","[data-hs-target-controls]","选汞绿线 546.1 nm 和一级。选左侧后转动望远镜使绿线居中并记录，再选右侧重做。比较两个角盘位置，跨零时沿短弧。"],["独立瞄准五组并平均周期","[data-hs-table]","重新瞄准第一级绿线读五组。对每只游标先求左右短弧半角，再取平均。计算 d＝λ/sin φ 并查看重复性。"]]],["换氢灯，测巴耳末谱线",[["分辨 Hα、Hβ 和 Hγ","[data-hs-eyepiece]","换氢灯。保留原光栅与零级参考。先找红色 Hα，再找蓝绿 Hβ、蓝紫 Hγ；同级中波长较长的谱线偏离零级更远。"],["每种颜色记录五对双游标读数","[data-hs-record]","按同一条谱线、同一级次左右配对，每条各做五组。弱紫线可作为补测。别把左右角差直接代入光栅公式。"],["由测得的波长求 R 和 h","[data-hs-result]","检查各颜色的波长与不确定度，核对 n₁＝3、4、5 到 n₂＝2 的跃迁。查看多线拟合所得 R，并比较空气修正前后的值和 h。"]]],["用三棱镜复测",[["记录直射角，跟踪谱线折返点","[data-hs-optic]","换装 60° 三棱镜并改用汞灯。先确认直射双游标，再装回棱镜转动载物台，跟踪一条汞线找最小偏向角。"],["由三条以上已知汞线拟合折射率","[data-hs-line]","依次用汞紫、蓝、绿、黄线记录折返点。每次在折返点还要把望远镜对准。用最小偏向角换算 n，再拟合教材的柯西公式。"],["用氢线反求波长并比较","[data-hs-result]","切回氢灯，测三条线各自的折返点。比较两种方法的波长。棱镜红线在参考汞谱范围之外，注意外推。"]]],["检查读数，延伸到反射光栅",[["比较反射光栅刻线密度与角分散","part:6","换到反射光栅，重新记录正反射参考。试着改变刻线密度，比较同一波长的角度，并思考支架遮挡和衍射极限。"]]]],[1,6,4,8,9,12]);</script>
+<style id="physlab-exam-style">
+.physlab-exam { margin: 22px 0 28px; padding: 18px clamp(14px, 3vw, 24px) 20px; border: 1px solid var(--lab-line, #d6dce1); border-radius: 12px; background: var(--lab-panel, #fff); color: var(--lab-ink, #141b21); font: 15px/1.75 var(--lab-font, system-ui, 'Microsoft YaHei', sans-serif); }
+.physlab-exam-entry { border-top: 4px solid var(--lab-signal, #875200); }
+.physlab-exam-exit { border-bottom: 4px solid var(--lab-signal, #875200); }
+.physlab-exam .exam-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.physlab-exam h2 { margin: 0; font-size: 1.35rem; }
+.physlab-exam h3 { margin: 18px 0 4px; font-size: 1rem; color: var(--lab-muted, #46525d); }
+.physlab-exam .exam-count { color: var(--lab-muted, #46525d); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-lead { margin: 6px 0 4px; color: var(--lab-muted, #46525d); font-size: .92rem; }
+.physlab-exam .exam-list { margin: 8px 0 0; padding-inline-start: 1.9em; }
+.physlab-exam .exam-list > li { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-list > li:last-child { border-bottom: 0; }
+.physlab-exam .exam-list > li::marker { color: var(--lab-muted, #46525d); font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-q, .physlab-exam .exam-options { margin: 0; padding: 0; border: 0; }
+.physlab-exam .exam-options { margin-top: 4px; padding-left: .2em; color: var(--lab-ink, #141b21); }
+.physlab-exam .exam-figure { margin: 8px 0 2px; }
+.physlab-exam .exam-figure img { display: block; max-width: min(100%, 520px); height: auto; border-radius: 6px; background: #fff; border: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-answer { margin-top: 6px; padding: 0; border: 0; background: none; }
+.physlab-exam .exam-answer > summary { display: inline-flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; user-select: none; padding: 2px 10px 2px 8px; border-radius: 999px; border: 1px solid var(--lab-line, #d6dce1); color: var(--lab-signal, #875200); font-size: .88rem; font-weight: 600; }
+.physlab-exam .exam-answer > summary::-webkit-details-marker { display: none; }
+.physlab-exam .exam-answer > summary::marker { content: ''; }
+.physlab-exam .exam-answer > summary::before { content: '▶'; display: inline-block; font-size: .72em; transition: transform .15s ease; }
+.physlab-exam .exam-answer[open] > summary::before { transform: rotate(90deg); }
+.physlab-exam .exam-answer > summary:focus-visible { outline: 2px solid var(--lab-signal, #875200); outline-offset: 2px; }
+.physlab-exam .exam-answer-body { margin-top: 8px; padding: 8px 12px; border-left: 3px solid var(--lab-signal, #875200); background: var(--lab-signal-soft, #f8eed8); border-radius: 0 8px 8px 0; }
+.physlab-exam .exam-answer-body p, .physlab-exam .exam-answer-body ul { margin: 0; }
+.physlab-exam .exam-answer-body ul { padding-inline-start: 1.2em; }
+.physlab-exam .exam-note { margin-top: 6px !important; color: var(--lab-muted, #46525d); font-size: .88rem; }
+.exam-jump { margin: 8px 0 0; font-size: .92rem; }
+.exam-jump a { color: var(--lab-signal, #875200); margin-right: 14px; }
+@media (prefers-reduced-motion: reduce) { .physlab-exam .exam-answer > summary::before { transition: none; } }
+@media print { .physlab-exam .exam-answer > div { display: block; } }
+</style>
+<script id="physlab-exam">(function placeExams() {
+  // 原有的实验台检查题不再显示
+  document.querySelectorAll('.rig-question').forEach(node => node.remove());
+  const take = id => { const t = document.getElementById(id); return t ? t.content.firstElementChild : null; };
+  const entry = take('physlab-exam-entry'), exit = take('physlab-exam-exit');
+  if (!entry && !exit) return;
+  const article = document.querySelector('.unit-content > .lesson, main > article.lesson');
+  if (article) {
+    const hero = article.querySelector(':scope > header.hero');
+    if (entry) (hero ? hero.after(entry) : article.prepend(entry));
+    if (exit) article.append(exit);
+    if (hero) {
+      const jump = document.createElement('p');
+      jump.className = 'exam-jump';
+      jump.innerHTML = (entry ? '<a href="#exam-entry">↓ 入门测</a>' : '') + (exit ? '<a href="#exam-exit">↓ 出门测</a>' : '');
+      hero.append(jump);
+    }
+    return;
+  }
+  const frame = document.getElementById('codex-visualization');
+  const first = document.querySelector('.physlab-handout') || frame || document.body.firstElementChild;
+  const wrap = node => { const box = document.createElement('div'); box.className = 'physlab-exam-wrap'; box.style.cssText = 'max-width:980px;margin:0 auto;padding:0 clamp(12px,3vw,24px)'; box.append(node); return box; };
+  if (entry) first.before(wrap(entry));
+  if (exit) (frame || document.body.lastElementChild).after(wrap(exit));
+})();</script>
 </body>
 </html>

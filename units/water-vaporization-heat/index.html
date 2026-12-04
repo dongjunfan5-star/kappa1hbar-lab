@@ -3469,6 +3469,64 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
   window.addEventListener('hashchange',followFragment);
   mark(steps[0]);
   followFragment();
-})([["校准温度并准备量热器",[["区分冷凝放热与凝结水降温","part:2","追踪一小份水蒸气进入量热器后的过程，先在蒸汽温度下凝结，再以液态降到终温。列式时分别写出两份热量。"],["读 AD590 的标定线","part:5","实物温度计需要在已知温度下用输出电流拟合 I = Bθ + A。仿真测量采用已标定读数，可在补充练习里核对 1 kΩ 取样电阻上的毫伏值怎样换算成微安值。"],["称量内筒、搅拌器和装水总质量","[data-vh-weigh]","依次确定空内筒 m₁、搅拌器 m₂ 和装入冷水后的总质量 m₀。相减得到实际参加吸热的冷水质量。"],["预冷到露点以上并记 θ₁","[data-vh-cool]","把冷水预冷到低于室温且高于露点，仿真默认可在 16 °C 附近操作。待读数稳定后记录初温 θ₁。"]]],["送汽、截止和测终温",[["沸腾排气后读蒸汽温度 θ₃","[data-vh-read-steam]","先敞开烧瓶口加热，排掉起初较凉的水汽，维持稳定沸腾与供汽。等蒸汽温度稳定后记录 θ₃。"],["接入导管并检查入水深度","[data-vh-inlet]","接好送汽管，让出口浸入水面约 1 cm 并离开内筒底部，再开始分次送汽。"],["看升温幅度，及时停止送汽","[data-vh-dose]","设定终温比室温高的量大致等于初温比室温低的量。送汽时看温度变化，接近目标就点击停止。"],["停汽搅匀，读 θ₂ 并复称总质量","[data-vh-stir]","停止送汽后轻轻搅拌，待温度均匀后记录终温 θ₂。立即复称并用总质量的增加量求凝结的水蒸气质量。"]]],["热量结算与误差检验",[["代入凝结水质量求汽化潜热","[data-vh-result]","把冷水、内筒和搅拌器的吸热相加，扣除凝结水从 θ₃ 冷却到 θ₂ 的放热，再除以凝结水质量。用所得 L 反查是否漏记了某部分。"],["比较空气夹层和泡沫夹层","[data-vh-gasket]","换夹层后保持预冷温度、送汽量和停汽后的等待时间相同。两组都可以在停汽后点两次「等待 1 min」，比较终温下降和算得的 L。"],["检验是否算全蒸汽的放热","quiz","拿 100 ℃ 的水蒸气变成 30 ℃ 的水为例，分别找出相变和液态降温对应的两项热量。"]]]],[1,1,3,10,2,11]);</script>
+})([["校准温度并准备量热器",[["区分冷凝放热与凝结水降温","part:2","追踪一小份水蒸气进入量热器后的过程，先在蒸汽温度下凝结，再以液态降到终温。列式时分别写出两份热量。"],["读 AD590 的标定线","part:5","实物温度计需要在已知温度下用输出电流拟合 I = Bθ + A。仿真测量采用已标定读数，可在补充练习里核对 1 kΩ 取样电阻上的毫伏值怎样换算成微安值。"],["称量内筒、搅拌器和装水总质量","[data-vh-weigh]","依次确定空内筒 m₁、搅拌器 m₂ 和装入冷水后的总质量 m₀。相减得到实际参加吸热的冷水质量。"],["预冷到露点以上并记 θ₁","[data-vh-cool]","把冷水预冷到低于室温且高于露点，仿真默认可在 16 °C 附近操作。待读数稳定后记录初温 θ₁。"]]],["送汽、截止和测终温",[["沸腾排气后读蒸汽温度 θ₃","[data-vh-read-steam]","先敞开烧瓶口加热，排掉起初较凉的水汽，维持稳定沸腾与供汽。等蒸汽温度稳定后记录 θ₃。"],["接入导管并检查入水深度","[data-vh-inlet]","接好送汽管，让出口浸入水面约 1 cm 并离开内筒底部，再开始分次送汽。"],["看升温幅度，及时停止送汽","[data-vh-dose]","设定终温比室温高的量大致等于初温比室温低的量。送汽时看温度变化，接近目标就点击停止。"],["停汽搅匀，读 θ₂ 并复称总质量","[data-vh-stir]","停止送汽后轻轻搅拌，待温度均匀后记录终温 θ₂。立即复称并用总质量的增加量求凝结的水蒸气质量。"]]],["热量结算与误差检验",[["代入凝结水质量求汽化潜热","[data-vh-result]","把冷水、内筒和搅拌器的吸热相加，扣除凝结水从 θ₃ 冷却到 θ₂ 的放热，再除以凝结水质量。用所得 L 反查是否漏记了某部分。"],["比较空气夹层和泡沫夹层","[data-vh-gasket]","换夹层后保持预冷温度、送汽量和停汽后的等待时间相同。两组都可以在停汽后点两次「等待 1 min」，比较终温下降和算得的 L。"]]]],[1,1,3,10,2,10]);</script>
+<style id="physlab-exam-style">
+.physlab-exam { margin: 22px 0 28px; padding: 18px clamp(14px, 3vw, 24px) 20px; border: 1px solid var(--lab-line, #d6dce1); border-radius: 12px; background: var(--lab-panel, #fff); color: var(--lab-ink, #141b21); font: 15px/1.75 var(--lab-font, system-ui, 'Microsoft YaHei', sans-serif); }
+.physlab-exam-entry { border-top: 4px solid var(--lab-signal, #875200); }
+.physlab-exam-exit { border-bottom: 4px solid var(--lab-signal, #875200); }
+.physlab-exam .exam-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.physlab-exam h2 { margin: 0; font-size: 1.35rem; }
+.physlab-exam h3 { margin: 18px 0 4px; font-size: 1rem; color: var(--lab-muted, #46525d); }
+.physlab-exam .exam-count { color: var(--lab-muted, #46525d); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-lead { margin: 6px 0 4px; color: var(--lab-muted, #46525d); font-size: .92rem; }
+.physlab-exam .exam-list { margin: 8px 0 0; padding-inline-start: 1.9em; }
+.physlab-exam .exam-list > li { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-list > li:last-child { border-bottom: 0; }
+.physlab-exam .exam-list > li::marker { color: var(--lab-muted, #46525d); font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-q, .physlab-exam .exam-options { margin: 0; padding: 0; border: 0; }
+.physlab-exam .exam-options { margin-top: 4px; padding-left: .2em; color: var(--lab-ink, #141b21); }
+.physlab-exam .exam-figure { margin: 8px 0 2px; }
+.physlab-exam .exam-figure img { display: block; max-width: min(100%, 520px); height: auto; border-radius: 6px; background: #fff; border: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-answer { margin-top: 6px; padding: 0; border: 0; background: none; }
+.physlab-exam .exam-answer > summary { display: inline-flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; user-select: none; padding: 2px 10px 2px 8px; border-radius: 999px; border: 1px solid var(--lab-line, #d6dce1); color: var(--lab-signal, #875200); font-size: .88rem; font-weight: 600; }
+.physlab-exam .exam-answer > summary::-webkit-details-marker { display: none; }
+.physlab-exam .exam-answer > summary::marker { content: ''; }
+.physlab-exam .exam-answer > summary::before { content: '▶'; display: inline-block; font-size: .72em; transition: transform .15s ease; }
+.physlab-exam .exam-answer[open] > summary::before { transform: rotate(90deg); }
+.physlab-exam .exam-answer > summary:focus-visible { outline: 2px solid var(--lab-signal, #875200); outline-offset: 2px; }
+.physlab-exam .exam-answer-body { margin-top: 8px; padding: 8px 12px; border-left: 3px solid var(--lab-signal, #875200); background: var(--lab-signal-soft, #f8eed8); border-radius: 0 8px 8px 0; }
+.physlab-exam .exam-answer-body p, .physlab-exam .exam-answer-body ul { margin: 0; }
+.physlab-exam .exam-answer-body ul { padding-inline-start: 1.2em; }
+.physlab-exam .exam-note { margin-top: 6px !important; color: var(--lab-muted, #46525d); font-size: .88rem; }
+.exam-jump { margin: 8px 0 0; font-size: .92rem; }
+.exam-jump a { color: var(--lab-signal, #875200); margin-right: 14px; }
+@media (prefers-reduced-motion: reduce) { .physlab-exam .exam-answer > summary::before { transition: none; } }
+@media print { .physlab-exam .exam-answer > div { display: block; } }
+</style>
+<script id="physlab-exam">(function placeExams() {
+  // 原有的实验台检查题不再显示
+  document.querySelectorAll('.rig-question').forEach(node => node.remove());
+  const take = id => { const t = document.getElementById(id); return t ? t.content.firstElementChild : null; };
+  const entry = take('physlab-exam-entry'), exit = take('physlab-exam-exit');
+  if (!entry && !exit) return;
+  const article = document.querySelector('.unit-content > .lesson, main > article.lesson');
+  if (article) {
+    const hero = article.querySelector(':scope > header.hero');
+    if (entry) (hero ? hero.after(entry) : article.prepend(entry));
+    if (exit) article.append(exit);
+    if (hero) {
+      const jump = document.createElement('p');
+      jump.className = 'exam-jump';
+      jump.innerHTML = (entry ? '<a href="#exam-entry">↓ 入门测</a>' : '') + (exit ? '<a href="#exam-exit">↓ 出门测</a>' : '');
+      hero.append(jump);
+    }
+    return;
+  }
+  const frame = document.getElementById('codex-visualization');
+  const first = document.querySelector('.physlab-handout') || frame || document.body.firstElementChild;
+  const wrap = node => { const box = document.createElement('div'); box.className = 'physlab-exam-wrap'; box.style.cssText = 'max-width:980px;margin:0 auto;padding:0 clamp(12px,3vw,24px)'; box.append(node); return box; };
+  if (entry) first.before(wrap(entry));
+  if (exit) (frame || document.body.lastElementChild).after(wrap(exit));
+})();</script>
 </body>
 </html>

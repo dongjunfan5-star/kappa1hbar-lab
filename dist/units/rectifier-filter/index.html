@@ -3420,6 +3420,66 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
   window.addEventListener('hashchange',followFragment);
   mark(steps[0]);
   followFragment();
-})([["建立输入正弦波基准",[["区分峰峰值、平均值和有效值","part:1","先辨认中心到波峰的振幅与波峰到波谷的峰峰值。零直流偏置的输入正弦波平均值为零。"],["开信号源，确认输入 10.0 V 峰峰值","[data-rf-power]","开启信号源，保持无直流偏置，把输入峰峰值定为 10.0 V。之后用 CH1 作同一输入的对照。"]]],["固定负载，比一周期的脉冲数",[["接半波电路并记录输出","[data-rf-mode]","选「半波整流」，用相同负载观察 CH2。数一周期几个输出脉冲，记下波形、DCV、ACV。"],["换桥式全波，观察两个半周期","[data-rf-mode]","改为「桥式全波」。保留输入和负载，比较波峰和脉冲重复频率，再记录一次。"]]],["从并联电容到 π 型 RC 滤波",[["加并联电容，观察峰间放电","[data-rf-mode]","选「全波＋电容」。比较整流输出的谷底和未滤波时的谷底，再改变电容观察纹波变化。"],["加一级 RC，比较平滑程度与压降","[data-rf-mode]","选「全波＋π 型 RC」，观察虚线 C₁ 节点和绿色负载输出。固定负载并记录直流压降和纹波。"],["切换 DCV 与 ACV，算纹波系数","[data-rf-meter]","用 DCV 读输出的平均值，再用 ACV 读交流分量的有效值。用 ACV÷DCV×100%，并用 CH2 的交流耦合看残余波动。"]]],["扫负载，判断输出能力",[["在 20–2000 Ω 内记录约 10–12 个点","[data-rf-load]","保持 π 型 RC 和信号源设置。逐档换负载并记录输出功率、DCV、ACV 与 K，在变化较快处多取点。"],["从已测点找功率峰和 K＜1% 边界","details:has([data-rf-best]) > summary","展开负载点比较，读最大功率对应的已测阻值，再找 K＜1% 的最小已测阻值。必要时在相邻阻值补点。"]]],["把滤波输出用于电阻测量",[["用伏安法测三只电阻，再选一只调桥","details:has([data-rf-resistance]) > summary","展开测未知电阻，用伏安法求三只阻值，再用直流电桥把其中一只调到中点电压差为零。比较两种结果。"],["解释并联大电容为何抬高谷底","quiz","对照未滤波和并联电容的输出，想一想相邻两个波峰之间由哪个元件向负载供电。"]]],["对照本校讲义",[["读“本校讲义”一节","part:7","对照本校讲义核对任务分级、仪器参数、提交要求和思考题。与前面各节不一致的地方，以这一节为准。"]]]],[1,3,5,2,10,11,12]);</script>
+})([["建立输入正弦波基准",[["区分峰峰值、平均值和有效值","part:1","先辨认中心到波峰的振幅与波峰到波谷的峰峰值。零直流偏置的输入正弦波平均值为零。"],["开信号源，确认输入 10.0 V 峰峰值","[data-rf-power]","开启信号源，保持无直流偏置，把输入峰峰值定为 10.0 V。之后用 CH1 作同一输入的对照。"]]],["固定负载，比一周期的脉冲数",[["接半波电路并记录输出","[data-rf-mode]","选「半波整流」，用相同负载观察 CH2。数一周期几个输出脉冲，记下波形、DCV、ACV。"],["换桥式全波，观察两个半周期","[data-rf-mode]","改为「桥式全波」。保留输入和负载，比较波峰和脉冲重复频率，再记录一次。"]]],["从并联电容到 π 型 RC 滤波",[["加并联电容，观察峰间放电","[data-rf-mode]","选「全波＋电容」。比较整流输出的谷底和未滤波时的谷底，再改变电容观察纹波变化。"],["加一级 RC，比较平滑程度与压降","[data-rf-mode]","选「全波＋π 型 RC」，观察虚线 C₁ 节点和绿色负载输出。固定负载并记录直流压降和纹波。"],["切换 DCV 与 ACV，算纹波系数","[data-rf-meter]","用 DCV 读输出的平均值，再用 ACV 读交流分量的有效值。用 ACV÷DCV×100%，并用 CH2 的交流耦合看残余波动。"]]],["扫负载，判断输出能力",[["在 20–2000 Ω 内记录约 10–12 个点","[data-rf-load]","保持 π 型 RC 和信号源设置。逐档换负载并记录输出功率、DCV、ACV 与 K，在变化较快处多取点。"],["从已测点找功率峰和 K＜1% 边界","details:has([data-rf-best]) > summary","展开负载点比较，读最大功率对应的已测阻值，再找 K＜1% 的最小已测阻值。必要时在相邻阻值补点。"]]],["把滤波输出用于电阻测量",[["用伏安法测三只电阻，再选一只调桥","details:has([data-rf-resistance]) > summary","展开测未知电阻，用伏安法求三只阻值，再用直流电桥把其中一只调到中点电压差为零。比较两种结果。"]]],["对照本校讲义",[["读“本校讲义”一节","part:7","对照本校讲义核对任务分级、仪器参数、提交要求和思考题。与前面各节不一致的地方，以这一节为准。"]]]],[1,3,5,2,10,10,11]);</script>
+<template id="physlab-exam-entry"><section class="physlab-exam physlab-exam-entry" id="exam-entry" aria-labelledby="exam-entry-title"><div class="exam-head"><h2 id="exam-entry-title">入门测</h2><span class="exam-count">共 7 题</span></div><p class="exam-lead">进实验室之前先做一遍。题目整理自往届入门测（预习测）题库，点 ▶ 查看答案；答案仅供参考，以考试系统为准。</p><ol class="exam-list"><li><p class="exam-q">大电容电路的充放电时间常数是否比小电容的充放电时间常数长？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>不一定</p></div></details></li><li><p class="exam-q">正弦波经过全波整流滤波电路后，峰值电压比半波整流后的峰值电压：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>半波整流峰值电压高（考虑二极管的导通电压）。</p></div></details></li><li><p class="exam-q">正弦波经过半波整流电路后，负载上电压大于 0 的时长与等于 0 时长的关系：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>大于 0 时长 &lt; 等于 0 时长（同样考虑二极管的导通电压）。</p></div></details></li><li><p class="exam-q">我国市政供电是交流电，频率是多少：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>50 Hz</p></div></details></li><li><p class="exam-q">输入方波 U<sub>p</sub> 为 5.00 V，请问有效值为多少？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>5.00 V</p></div></details></li><li><p class="exam-q">输入方波，U<sub>p</sub> 为 5.00 V，U<sub>p-p</sub> 为 10.00 V，占空比为 50%，请问有效值为多少？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>5.00 V</p><p class="exam-note">注：原题库注明本题答案有争议，仅供参考。</p></div></details></li><li><p class="exam-q">输入方波，U<sub>p</sub> 为 5.00 V，U<sub>p-p</sub> 为 10.00 V，平均电压为零，请问有效值为多少？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>5.00 V</p></div></details></li></ol></section></template>
+<template id="physlab-exam-exit"><section class="physlab-exam physlab-exam-exit" id="exam-exit" aria-labelledby="exam-exit-title"><div class="exam-head"><h2 id="exam-exit-title">出门测</h2><span class="exam-count">共 5 题</span></div><p class="exam-lead">做完实验再来自测。题目整理自往届出门测题库，点 ▶ 查看答案；答案仅供参考，以考试系统为准。</p><ol class="exam-list"><li><p class="exam-q">在同样负载和电路情况下，经过整流滤波电路后，以下对于纹波系数和电路元件参数的关系描述正确的是：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>电容越大，纹波系数越小；频率越高，纹波系数越小。</p><p class="exam-note">注：原题库注明 2022 年系统上的答案“电容越大，纹波系数越大”是错误的。</p></div></details></li><li><p class="exam-q">同样电容容量和负载情况下，单电容滤波输出电压值（　　）π 型滤波输出电压值。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>大于</p></div></details></li><li><p class="exam-q">全波整流输出电压峰值（　　）半波整流输出电压峰值。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>小于</p></div></details></li><li><p class="exam-q">全波整流滤波电路中，同样负载情况下，10 μF 单电容 RC 滤波电路的输出电压比 1 μF 电容 RC 滤波电路（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>大</p></div></details></li><li><p class="exam-q">对整流滤波输出电压纹波系数有影响的因素是：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>负载大小；电容大小；信号源频率。</p></div></details></li></ol></section></template>
+<style id="physlab-exam-style">
+.physlab-exam { margin: 22px 0 28px; padding: 18px clamp(14px, 3vw, 24px) 20px; border: 1px solid var(--lab-line, #d6dce1); border-radius: 12px; background: var(--lab-panel, #fff); color: var(--lab-ink, #141b21); font: 15px/1.75 var(--lab-font, system-ui, 'Microsoft YaHei', sans-serif); }
+.physlab-exam-entry { border-top: 4px solid var(--lab-signal, #875200); }
+.physlab-exam-exit { border-bottom: 4px solid var(--lab-signal, #875200); }
+.physlab-exam .exam-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.physlab-exam h2 { margin: 0; font-size: 1.35rem; }
+.physlab-exam h3 { margin: 18px 0 4px; font-size: 1rem; color: var(--lab-muted, #46525d); }
+.physlab-exam .exam-count { color: var(--lab-muted, #46525d); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-lead { margin: 6px 0 4px; color: var(--lab-muted, #46525d); font-size: .92rem; }
+.physlab-exam .exam-list { margin: 8px 0 0; padding-inline-start: 1.9em; }
+.physlab-exam .exam-list > li { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-list > li:last-child { border-bottom: 0; }
+.physlab-exam .exam-list > li::marker { color: var(--lab-muted, #46525d); font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-q, .physlab-exam .exam-options { margin: 0; padding: 0; border: 0; }
+.physlab-exam .exam-options { margin-top: 4px; padding-left: .2em; color: var(--lab-ink, #141b21); }
+.physlab-exam .exam-figure { margin: 8px 0 2px; }
+.physlab-exam .exam-figure img { display: block; max-width: min(100%, 520px); height: auto; border-radius: 6px; background: #fff; border: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-answer { margin-top: 6px; padding: 0; border: 0; background: none; }
+.physlab-exam .exam-answer > summary { display: inline-flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; user-select: none; padding: 2px 10px 2px 8px; border-radius: 999px; border: 1px solid var(--lab-line, #d6dce1); color: var(--lab-signal, #875200); font-size: .88rem; font-weight: 600; }
+.physlab-exam .exam-answer > summary::-webkit-details-marker { display: none; }
+.physlab-exam .exam-answer > summary::marker { content: ''; }
+.physlab-exam .exam-answer > summary::before { content: '▶'; display: inline-block; font-size: .72em; transition: transform .15s ease; }
+.physlab-exam .exam-answer[open] > summary::before { transform: rotate(90deg); }
+.physlab-exam .exam-answer > summary:focus-visible { outline: 2px solid var(--lab-signal, #875200); outline-offset: 2px; }
+.physlab-exam .exam-answer-body { margin-top: 8px; padding: 8px 12px; border-left: 3px solid var(--lab-signal, #875200); background: var(--lab-signal-soft, #f8eed8); border-radius: 0 8px 8px 0; }
+.physlab-exam .exam-answer-body p, .physlab-exam .exam-answer-body ul { margin: 0; }
+.physlab-exam .exam-answer-body ul { padding-inline-start: 1.2em; }
+.physlab-exam .exam-note { margin-top: 6px !important; color: var(--lab-muted, #46525d); font-size: .88rem; }
+.exam-jump { margin: 8px 0 0; font-size: .92rem; }
+.exam-jump a { color: var(--lab-signal, #875200); margin-right: 14px; }
+@media (prefers-reduced-motion: reduce) { .physlab-exam .exam-answer > summary::before { transition: none; } }
+@media print { .physlab-exam .exam-answer > div { display: block; } }
+</style>
+<script id="physlab-exam">(function placeExams() {
+  // 原有的实验台检查题不再显示
+  document.querySelectorAll('.rig-question').forEach(node => node.remove());
+  const take = id => { const t = document.getElementById(id); return t ? t.content.firstElementChild : null; };
+  const entry = take('physlab-exam-entry'), exit = take('physlab-exam-exit');
+  if (!entry && !exit) return;
+  const article = document.querySelector('.unit-content > .lesson, main > article.lesson');
+  if (article) {
+    const hero = article.querySelector(':scope > header.hero');
+    if (entry) (hero ? hero.after(entry) : article.prepend(entry));
+    if (exit) article.append(exit);
+    if (hero) {
+      const jump = document.createElement('p');
+      jump.className = 'exam-jump';
+      jump.innerHTML = (entry ? '<a href="#exam-entry">↓ 入门测</a>' : '') + (exit ? '<a href="#exam-exit">↓ 出门测</a>' : '');
+      hero.append(jump);
+    }
+    return;
+  }
+  const frame = document.getElementById('codex-visualization');
+  const first = document.querySelector('.physlab-handout') || frame || document.body.firstElementChild;
+  const wrap = node => { const box = document.createElement('div'); box.className = 'physlab-exam-wrap'; box.style.cssText = 'max-width:980px;margin:0 auto;padding:0 clamp(12px,3vw,24px)'; box.append(node); return box; };
+  if (entry) first.before(wrap(entry));
+  if (exit) (frame || document.body.lastElementChild).after(wrap(exit));
+})();</script>
 </body>
 </html>

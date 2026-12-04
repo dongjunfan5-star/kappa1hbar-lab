@@ -2871,7 +2871,7 @@ const SAMPLES = {
   hole:   {name:'小孔', D:198},
   fiber:  {name:'去掉涂覆层的单模光纤', w:125},
   hair:   {name:'头发', w:74},
-  spore:  {name:'孢子', long:33, short:24},
+  spore:  {name:'灵芝孢子（长约 8–11 μm）', long:10, short:7},
 };
 const resolutionOf = na => .61 * .55 / na;   // d = 0.61λ/NA，λ 取 0.55 μm
 
@@ -3345,6 +3345,66 @@ registerBench('30', {
   window.addEventListener('hashchange',followFragment);
   mark(steps[0]);
   followFragment();
-})([["认识显微镜",[["对着编号认部件","part:1","找到转换器、粗调和微调手轮、X/Y 移动手轮和调光旋钮。"],["两级放大和分辨距离","part:2","记住 d = 0.61λ/NA，以及目镜不提高分辨率。"]]],["找到清晰的像",[["先用最低倍物镜","[data-p30-objective]","样品选标尺，物镜保持 4×。"],["粗调：先升到最高，再往下找像","[data-p30-coarse]","把粗调拉到最高，再慢慢往下，直到视场里出现刻线的影子。"],["微调到最清楚","[data-p30-fine]","动微调，让刻线边缘最锐利。读数区会告诉你像是否已经清晰。"],["读十二步操作和注意事项","part:3","特别是换物镜的方法，以及为什么只朝降低载物台的方向找像。"]]],["定标和测量",[["用标尺给当前物镜定标","[data-p30-calibrate]","让两条测量线各对准一条长刻线，数出中间有多少格（每格 10 μm），填入实际长度后点定标。"],["读定标和软件的要求","part:4","换到 10× 和 40×，各再定标一次。"],["换样品，测缝宽、孔径和直径","[data-p30-sample]","依次测单缝、双缝中心间距、小孔、光纤、头发；孢子要分别测水平和竖直方向。每测一个点“记录测量值”。"],["对照实验内容的四个层级","part:5","用 125 μm 的光纤检查你的定标是否可靠。"],["解释为什么每只物镜都要定标","quiz","想一想同一段长度在不同倍数下占多少像素。"]]]],[1,2,6,8,10]);</script>
+})([["认识显微镜",[["对着编号认部件","part:1","找到转换器、粗调和微调手轮、X/Y 移动手轮和调光旋钮。"],["两级放大和分辨距离","part:2","记住 d = 0.61λ/NA，以及目镜不提高分辨率。"]]],["找到清晰的像",[["先用最低倍物镜","[data-p30-objective]","样品选标尺，物镜保持 4×。"],["粗调：先升到最高，再往下找像","[data-p30-coarse]","把粗调拉到最高，再慢慢往下，直到视场里出现刻线的影子。"],["微调到最清楚","[data-p30-fine]","动微调，让刻线边缘最锐利。读数区会告诉你像是否已经清晰。"],["读十二步操作和注意事项","part:3","特别是换物镜的方法，以及为什么只朝降低载物台的方向找像。"]]],["定标和测量",[["用标尺给当前物镜定标","[data-p30-calibrate]","让两条测量线各对准一条长刻线，数出中间有多少格（每格 10 μm），填入实际长度后点定标。"],["读定标和软件的要求","part:4","换到 10× 和 40×，各再定标一次。"],["换样品，测缝宽、孔径和直径","[data-p30-sample]","依次测单缝、双缝中心间距、小孔、光纤、头发；孢子要分别测水平和竖直方向。每测一个点“记录测量值”。"],["对照实验内容的四个层级","part:5","用 125 μm 的光纤检查你的定标是否可靠。"]]]],[1,2,6,8,10]);</script>
+<template id="physlab-exam-entry"><section class="physlab-exam physlab-exam-entry" id="exam-entry" aria-labelledby="exam-entry-title"><div class="exam-head"><h2 id="exam-entry-title">入门测</h2><span class="exam-count">共 18 题</span></div><p class="exam-lead">进实验室之前先做一遍。题目整理自往届入门测（预习测）题库，点 ▶ 查看答案；答案仅供参考，以考试系统为准。</p><ol class="exam-list"><li><p class="exam-q">显微镜的总放大倍率等于：（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>物镜放大倍率和目镜放大倍率的乘积</p></div></details></li><li><p class="exam-q">显微镜的分辨力由哪个器件的分辨力来决定？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>物镜</p></div></details></li><li><p class="exam-q">显微镜的分辨力由物镜和目镜的分辨力来决定。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>错误</p></div></details></li><li><p class="exam-q">光学显微镜的分辨极限为：（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>200 nm</p></div></details></li><li><p class="exam-q">将低倍物镜转换成高倍物镜观察时，视野中的物像范围如何变化？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>缩小</p></div></details></li><li><p class="exam-q">物镜的分辨力是由哪两项决定的？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>照明光的波长；数值孔径</p></div></details></li><li><p class="exam-q">物镜的工作距离与其焦距成负相关，焦距越长，工作距离越小。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>错误</p></div></details></li><li><p class="exam-q">当旋转粗调手轮寻找样品像时，应先升高载物台，再降低载物台，实验者从目镜中进行观察，当样品模糊的像出现时停止旋转，换用细调手轮把样品的像调至清晰。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>正确</p></div></details></li><li><p class="exam-q">切换物镜时，应当小心地用手扳着物镜转动，当旋转到位后，物镜会自动卡位。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>错误</p></div></details></li><li><p class="exam-q">近代光学显微镜通常采用两级放大，其物镜和目镜均为会聚透镜。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>正确</p></div></details></li><li><p class="exam-q">物镜的放大倍数与其长度成正相关，放大倍数越大，物镜越长。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>正确</p></div></details></li><li><p class="exam-q">使用显微镜时，为了使视野明亮，光源的亮度越大越好。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>错误</p></div></details></li><li><p class="exam-q">物镜的放大倍数与其长度负相关，即物镜越长，放大倍数越小。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>错误</p></div></details></li><li><p class="exam-q">光学显微镜的分辨率受到物镜数值孔径的影响。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>正确</p></div></details></li><li><p class="exam-q">在本实验室的光学显微镜中，分别配置了干燥物镜和浸液物镜，下列物镜属于干燥物镜的是：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>×40；×10；×4</p></div></details></li><li><p class="exam-q">取下样品或做完实验后，应转动物镜转换器，将物镜移出光路（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>如转换器上物镜已装满，则将最低放大倍数物镜移入光路</p></div></details></li><li><p class="exam-q">近代光学显微镜通常采用两级放大，其物镜和目镜均为：（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>会聚透镜</p></div></details></li><li><p class="exam-q">显微镜放大原理光路图如图所示。经目镜观察到的像为被观察物体的：（　　）。</p><figure class="exam-figure"><img src="./exam/microscope-optics.jpg" alt="题图" loading="lazy"></figure><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>倒立放大的虚像</p></div></details></li></ol></section></template>
+<template id="physlab-exam-exit"><section class="physlab-exam physlab-exam-exit" id="exam-exit" aria-labelledby="exam-exit-title"><div class="exam-head"><h2 id="exam-exit-title">出门测</h2><span class="exam-count">共 9 题</span></div><p class="exam-lead">做完实验再来自测。题目整理自往届出门测题库，点 ▶ 查看答案；答案仅供参考，以考试系统为准。</p><ol class="exam-list"><li><p class="exam-q">使用显微镜时，应按照哪种顺序？（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>先低倍再高倍，先目镜再 CCD</p></div></details></li><li><p class="exam-q">你离开实验室时，显微镜的调光旋钮处于什么状态？（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>调至最小</p></div></details></li><li><p class="exam-q">你离开实验室时，把显微镜的哪个物镜切换到光路中？（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>4 倍</p></div></details></li><li><p class="exam-q">你测量得到的剥去涂覆层后的光纤（包含纤芯和包层）直径约为？（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>125 μm</p></div></details></li><li><p class="exam-q">你离开实验室时，显微镜的载物台位于哪个位置？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>最低位置</p></div></details></li><li><p class="exam-q">实验完成离开实验室时，仪器状态为：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>将最低放大倍数的物镜移入光路中；载物台降至最低位置；关闭显微镜电源；调光旋钮调至最小；样品整齐放回样品盒；电脑主机关闭。</p></div></details></li><li><p class="exam-q">观察衍射元件时，如果照明光源很强，会导致：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>测量值大于真实值；干扰对狭缝位置的聚焦；衍射效应加强。</p></div></details></li><li><p class="exam-q">观察灵芝孢子时，下列选择正确的是：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><ul><li>孢子容易团聚在一起。</li><li>孢子的长度约为 8～11 μm。</li><li>先使用低倍物镜找到孢子，再逐步更换更高放大倍数的物镜，直至在 40× 物镜下测量。</li></ul></div></details></li><li><p class="exam-q">头发直径约为：（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>几十至 100 μm</p></div></details></li></ol></section></template>
+<style id="physlab-exam-style">
+.physlab-exam { margin: 22px 0 28px; padding: 18px clamp(14px, 3vw, 24px) 20px; border: 1px solid var(--lab-line, #d6dce1); border-radius: 12px; background: var(--lab-panel, #fff); color: var(--lab-ink, #141b21); font: 15px/1.75 var(--lab-font, system-ui, 'Microsoft YaHei', sans-serif); }
+.physlab-exam-entry { border-top: 4px solid var(--lab-signal, #875200); }
+.physlab-exam-exit { border-bottom: 4px solid var(--lab-signal, #875200); }
+.physlab-exam .exam-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.physlab-exam h2 { margin: 0; font-size: 1.35rem; }
+.physlab-exam h3 { margin: 18px 0 4px; font-size: 1rem; color: var(--lab-muted, #46525d); }
+.physlab-exam .exam-count { color: var(--lab-muted, #46525d); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-lead { margin: 6px 0 4px; color: var(--lab-muted, #46525d); font-size: .92rem; }
+.physlab-exam .exam-list { margin: 8px 0 0; padding-inline-start: 1.9em; }
+.physlab-exam .exam-list > li { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-list > li:last-child { border-bottom: 0; }
+.physlab-exam .exam-list > li::marker { color: var(--lab-muted, #46525d); font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-q, .physlab-exam .exam-options { margin: 0; padding: 0; border: 0; }
+.physlab-exam .exam-options { margin-top: 4px; padding-left: .2em; color: var(--lab-ink, #141b21); }
+.physlab-exam .exam-figure { margin: 8px 0 2px; }
+.physlab-exam .exam-figure img { display: block; max-width: min(100%, 520px); height: auto; border-radius: 6px; background: #fff; border: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-answer { margin-top: 6px; padding: 0; border: 0; background: none; }
+.physlab-exam .exam-answer > summary { display: inline-flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; user-select: none; padding: 2px 10px 2px 8px; border-radius: 999px; border: 1px solid var(--lab-line, #d6dce1); color: var(--lab-signal, #875200); font-size: .88rem; font-weight: 600; }
+.physlab-exam .exam-answer > summary::-webkit-details-marker { display: none; }
+.physlab-exam .exam-answer > summary::marker { content: ''; }
+.physlab-exam .exam-answer > summary::before { content: '▶'; display: inline-block; font-size: .72em; transition: transform .15s ease; }
+.physlab-exam .exam-answer[open] > summary::before { transform: rotate(90deg); }
+.physlab-exam .exam-answer > summary:focus-visible { outline: 2px solid var(--lab-signal, #875200); outline-offset: 2px; }
+.physlab-exam .exam-answer-body { margin-top: 8px; padding: 8px 12px; border-left: 3px solid var(--lab-signal, #875200); background: var(--lab-signal-soft, #f8eed8); border-radius: 0 8px 8px 0; }
+.physlab-exam .exam-answer-body p, .physlab-exam .exam-answer-body ul { margin: 0; }
+.physlab-exam .exam-answer-body ul { padding-inline-start: 1.2em; }
+.physlab-exam .exam-note { margin-top: 6px !important; color: var(--lab-muted, #46525d); font-size: .88rem; }
+.exam-jump { margin: 8px 0 0; font-size: .92rem; }
+.exam-jump a { color: var(--lab-signal, #875200); margin-right: 14px; }
+@media (prefers-reduced-motion: reduce) { .physlab-exam .exam-answer > summary::before { transition: none; } }
+@media print { .physlab-exam .exam-answer > div { display: block; } }
+</style>
+<script id="physlab-exam">(function placeExams() {
+  // 原有的实验台检查题不再显示
+  document.querySelectorAll('.rig-question').forEach(node => node.remove());
+  const take = id => { const t = document.getElementById(id); return t ? t.content.firstElementChild : null; };
+  const entry = take('physlab-exam-entry'), exit = take('physlab-exam-exit');
+  if (!entry && !exit) return;
+  const article = document.querySelector('.unit-content > .lesson, main > article.lesson');
+  if (article) {
+    const hero = article.querySelector(':scope > header.hero');
+    if (entry) (hero ? hero.after(entry) : article.prepend(entry));
+    if (exit) article.append(exit);
+    if (hero) {
+      const jump = document.createElement('p');
+      jump.className = 'exam-jump';
+      jump.innerHTML = (entry ? '<a href="#exam-entry">↓ 入门测</a>' : '') + (exit ? '<a href="#exam-exit">↓ 出门测</a>' : '');
+      hero.append(jump);
+    }
+    return;
+  }
+  const frame = document.getElementById('codex-visualization');
+  const first = document.querySelector('.physlab-handout') || frame || document.body.firstElementChild;
+  const wrap = node => { const box = document.createElement('div'); box.className = 'physlab-exam-wrap'; box.style.cssText = 'max-width:980px;margin:0 auto;padding:0 clamp(12px,3vw,24px)'; box.append(node); return box; };
+  if (entry) first.before(wrap(entry));
+  if (exit) (frame || document.body.lastElementChild).after(wrap(exit));
+})();</script>
 </body>
 </html>

@@ -2809,7 +2809,7 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
         <p>视网膜相当于固定像屏。近视眼看远处时焦点落在视网膜前，可加凹透镜减弱会聚。远视眼的焦点落在视网膜后，可加凸透镜加强会聚。在光具座上可先固定屏的位置，再改变会聚透镜与屏的相对距离并验证两类矫正。</p>
         <p><strong>球差。</strong>开大光圈后，边缘光和靠近光轴的光可能无法聚到同一点。教材用扩束后的单色光照亮“1”字物，靠近透镜装可调光圈，分别找近轴和离轴光的清晰像并记位置、高度。位置差给纵向球差，高度差给横向球差。常见球面正透镜的边缘光较早会聚。</p>
         <p><strong>色差。</strong>换滤光片，用同样的近轴孔径分别测不同波长的焦距并画 f–λ 曲线。不同波长的像位置差是轴向色差，像高之差是横向色差。教材高阶任务还包括装配望远镜、显微镜，以及用密位码测距。</p>`},
-      {title:'自测与实验报告',pages:'189–190',html:`
+      {title:'教材思考题',pages:'189–190',html:`
         <details><summary>为什么要共轴？怎样粗估焦距？</summary><p>共轴让物、透镜和屏对准，减小像偏和斜成像造成的系统误差。用远处目标作近似平行入射，找到凸透镜后清晰像面，镜屏距离可作焦距初估。若入射平行光过透镜后发散，该透镜是凹透镜。</p></details>
         <details><summary>位移法为什么选 L 略大于 4f′？</summary><p>小于 4f′ 时找不到两个实像位置，等于时两位置重合。L 过大时一像过大、另一个过小，屏的接收范围和判焦都会变差。在光具座尺寸允许下选两个像都较易判断的距离。</p></details>
         <details><summary>自准直中镜距和镜面倾斜各有什么影响？</summary><p>准直时透镜和镜面之间的光近平行，垂直于轴的镜面前后移动，理论焦点条件仍是物在前焦面。镜面法向改变 α，反射方向改变约 2α，返像会偏移。先把镜面调正，再用回像与物的位置关系判读。</p></details>
@@ -3383,6 +3383,66 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
   window.addEventListener('hashchange',followFragment);
   mark(steps[0]);
   followFragment();
-})([["上光具座前先学会共轴与读数",[["认出物屏、镜架和像屏","part:1","沿导轨找出发光物、待测透镜和成像屏，辨认各自的位置指针。记录距离时用两个位置的差。"],["粗调同高，再用清晰像检查共轴","part:3","实物先让物、镜、像屏中心大致等高，移屏或移镜微调，直到像清晰且靠近屏中心。仿真可以沿导轨拖镜架，核对各位置与清晰度提示。"]]],["比较凸透镜焦距的测法",[["选直接法，找平行光的焦点","[data-lens-mode]","把像屏移到远物像最清晰的位置，仿真直接用平行入射光，调到屏上光斑最小。记下大致焦距，用于选位移法的物屏间距。"],["物像距法量 u 和 v","[data-lens-mode]","切到物像距法，移动像屏到图样清晰，分别读物、镜、屏位置，算出 u 和 v，再用 1/f = 1/u + 1/v 求 f。换测法前先抄下结果。"],["位移法设定物屏距离 L > 4f","[data-lens-length]","切到位移法，用估测焦距检查所选 L 能形成两个清晰像。同一轮读数把物和屏固定下来。"],["找一大一小两个清晰像","[data-lens-position]","沿导轨只移动透镜，先找靠近物端的放大像，再找靠近屏端的缩小像。分别记录透镜位置，取两位置差 e，按 f = (L²−e²)/(4L) 求焦距。"],["用自准直法让回像贴近物","[data-lens-mode]","切到自准直法，让透镜出射光经平面镜返回，移动透镜直至回像在物所在平面清晰。此时从物到透镜的距离给出焦距。"]]],["用辅助像测凹透镜并汇总结果",[["先记凸镜的实像，再插入凹镜","[data-lens-mode]","切到凹透镜辅助法，先确定凸透镜原本形成实像的位置，再在会聚光束中插入凹透镜，移动像屏找新实像，记录两次像位置和凹镜位置。"],["核对虚物符号并比较测量结果","part:4","用前后两个像位置判定凹镜的虚物与实像，按教材符号约定代入并检查是否得到负焦距。对凸镜不同测法分别保存记录，比较结果及重复读数的不确定度。"],["从离轴模糊区分球差和色差","part:5","用教材的光线示意判断，同色的边缘光线与近轴光线为何聚焦不同，不同颜色的焦点又为何分开。"],["核对位移法中必须固定的距离","quiz","回看求焦距时使用的物屏距离 L 和透镜位移 e，判断移动白屏会改变哪个量。"]]],["对照本校讲义",[["读“本校讲义”一节","part:7","对照本校讲义核对任务分级、仪器参数、提交要求和思考题。与前面各节不一致的地方，以这一节为准。"]]]],[1,3,2,9,10,11,12]);</script>
+})([["上光具座前先学会共轴与读数",[["认出物屏、镜架和像屏","part:1","沿导轨找出发光物、待测透镜和成像屏，辨认各自的位置指针。记录距离时用两个位置的差。"],["粗调同高，再用清晰像检查共轴","part:3","实物先让物、镜、像屏中心大致等高，移屏或移镜微调，直到像清晰且靠近屏中心。仿真可以沿导轨拖镜架，核对各位置与清晰度提示。"]]],["比较凸透镜焦距的测法",[["选直接法，找平行光的焦点","[data-lens-mode]","把像屏移到远物像最清晰的位置，仿真直接用平行入射光，调到屏上光斑最小。记下大致焦距，用于选位移法的物屏间距。"],["物像距法量 u 和 v","[data-lens-mode]","切到物像距法，移动像屏到图样清晰，分别读物、镜、屏位置，算出 u 和 v，再用 1/f = 1/u + 1/v 求 f。换测法前先抄下结果。"],["位移法设定物屏距离 L > 4f","[data-lens-length]","切到位移法，用估测焦距检查所选 L 能形成两个清晰像。同一轮读数把物和屏固定下来。"],["找一大一小两个清晰像","[data-lens-position]","沿导轨只移动透镜，先找靠近物端的放大像，再找靠近屏端的缩小像。分别记录透镜位置，取两位置差 e，按 f = (L²−e²)/(4L) 求焦距。"],["用自准直法让回像贴近物","[data-lens-mode]","切到自准直法，让透镜出射光经平面镜返回，移动透镜直至回像在物所在平面清晰。此时从物到透镜的距离给出焦距。"]]],["用辅助像测凹透镜并汇总结果",[["先记凸镜的实像，再插入凹镜","[data-lens-mode]","切到凹透镜辅助法，先确定凸透镜原本形成实像的位置，再在会聚光束中插入凹透镜，移动像屏找新实像，记录两次像位置和凹镜位置。"],["核对虚物符号并比较测量结果","part:4","用前后两个像位置判定凹镜的虚物与实像，按教材符号约定代入并检查是否得到负焦距。对凸镜不同测法分别保存记录，比较结果及重复读数的不确定度。"],["从离轴模糊区分球差和色差","part:5","用教材的光线示意判断，同色的边缘光线与近轴光线为何聚焦不同，不同颜色的焦点又为何分开。"]]],["对照本校讲义",[["读“本校讲义”一节","part:7","对照本校讲义核对任务分级、仪器参数、提交要求和思考题。与前面各节不一致的地方，以这一节为准。"]]]],[1,3,2,9,10,10,11]);</script>
+<template id="physlab-exam-entry"><section class="physlab-exam physlab-exam-entry" id="exam-entry" aria-labelledby="exam-entry-title"><div class="exam-head"><h2 id="exam-entry-title">入门测</h2><span class="exam-count">共 10 题</span></div><p class="exam-lead">进实验室之前先做一遍。题目整理自往届入门测（预习测）题库，点 ▶ 查看答案；答案仅供参考，以考试系统为准。</p><ol class="exam-list"><li><p class="exam-q">凸透镜成像时，所成像为缩小倒立的实像，则物距为：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>大于两倍焦距</p></div></details></li><li><p class="exam-q">用平面镜反射法测量凸透镜焦距时，在物屏上所成的像为：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>倒立等大的实像</p></div></details></li><li><p class="exam-q">透镜的色差是由于透镜材料对不同波长光的折射率不同导致的。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>正确</p></div></details></li><li><p class="exam-q">在取放光学元件的过程中，要轻拿轻放，可以用手拿元件的光学表面或磨砂面。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>错误</p></div></details></li><li><p class="exam-q">用位移法测量凸透镜焦距时，两次所成的像分别为：（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>一个放大的实像、一个缩小的实像</p></div></details></li><li><p class="exam-q">用位移法测量凸透镜焦距时，物和像屏之间的最佳距离为：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>略大于 4 倍焦距</p></div></details></li><li><p class="exam-q">高斯成像公式中，p，p′ 分别对应物距，像距，在用辅助透镜法测凸透镜焦距时：p，p′（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>均为正</p></div></details></li><li><p class="exam-q">在放大镜的成像光路中，物距为：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>小于焦距</p></div></details></li><li><p class="exam-q">在照相机的成像光路中，物距为：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>大于两倍焦距</p></div></details></li><li><p class="exam-q">透镜两表面在其主轴上的间隔与球面的曲率半径相比不能忽略，称为厚透镜；若可以略去不计，则称为薄透镜。实验室中常用的透镜大多为薄透镜。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>正确</p></div></details></li></ol></section></template>
+<template id="physlab-exam-exit"><section class="physlab-exam physlab-exam-exit" id="exam-exit" aria-labelledby="exam-exit-title"><div class="exam-head"><h2 id="exam-exit-title">出门测</h2><span class="exam-count">共 8 题</span></div><p class="exam-lead">做完实验再来自测。题目整理自往届出门测题库，点 ▶ 查看答案；答案仅供参考，以考试系统为准。</p><ol class="exam-list"><li><p class="exam-q">在自准直法测凹透镜焦距的过程中，元件的摆放顺序一般为：1 字屏、凸透镜、凹透镜、平面反射镜。正确的说法有：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>如果凸透镜所成像的像距不合适，可能无法实现自准直成像。</p></div></details></li><li><p class="exam-q">在测凹透镜焦距的过程中，以下说法正确的有：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><ul><li>用凸透镜辅助成像时，凸透镜所成的像应当小一些。</li><li>凹透镜无法直接在像屏上成像。</li></ul></div></details></li><li><p class="exam-q">在调节光路共轴的过程中，说法错误的是：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>直接利用透镜成像调节光路共轴即可，粗调环节可有可无。</p></div></details></li><li><p class="exam-q">在调节光路共轴的过程中，说法正确的是：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><ul><li>光路中加入新的元件后，只需调节它的光轴与原系统的光轴一致即可。</li><li>需要先粗调所有光学元件的光心等高，再利用透镜成像进行细调。</li><li>观察小像，调像屏；观察大像，调透镜；使大小像的中心都与像屏中的标记点重合。</li></ul></div></details></li><li><p class="exam-q">在利用物像距法（公式法）测量凸透镜焦距的过程中，如果发现所成的像太大难以进行测量，此时可以：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>增加凸透镜和 1 字屏之间的距离，减小像屏和 1 字屏之间的距离。</p></div></details></li><li><p class="exam-q">在位移法测凸透镜焦距的过程中，正确的说法和做法有：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><ul><li>1 字屏和像屏之间的距离必须大于 4 倍焦距。</li><li>如果发现所成大像很大、小像很小，应当减小 1 字屏和像屏之间的距离。</li></ul></div></details></li><li><p class="exam-q">在自准直法测凸透镜焦距的过程中，正确的说法有：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><ul><li>此方法的原理与调整分光计望远镜筒对平行光聚焦的原理相同。</li><li>调节完成后应在 1 字屏上成清晰等大倒立的实像。</li></ul></div></details></li><li><p class="exam-q">通过公式法测凸透镜焦距，固定物屏在透镜 1 倍焦距外，移动像屏找到成像最清晰的位置，使用卷尺测量出成像清晰时候的物距和像距，分别测量 6 次，当我们计算不确定度时，像距的测量模型中应该包括：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><ul><li>卷尺直接读出的长度</li><li>卷尺的仪器允差</li><li>主观判断成像最清晰的位置造成的影响</li><li>使用卷尺测量时难以完全对齐对结果造成的影响</li></ul></div></details></li></ol></section></template>
+<style id="physlab-exam-style">
+.physlab-exam { margin: 22px 0 28px; padding: 18px clamp(14px, 3vw, 24px) 20px; border: 1px solid var(--lab-line, #d6dce1); border-radius: 12px; background: var(--lab-panel, #fff); color: var(--lab-ink, #141b21); font: 15px/1.75 var(--lab-font, system-ui, 'Microsoft YaHei', sans-serif); }
+.physlab-exam-entry { border-top: 4px solid var(--lab-signal, #875200); }
+.physlab-exam-exit { border-bottom: 4px solid var(--lab-signal, #875200); }
+.physlab-exam .exam-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.physlab-exam h2 { margin: 0; font-size: 1.35rem; }
+.physlab-exam h3 { margin: 18px 0 4px; font-size: 1rem; color: var(--lab-muted, #46525d); }
+.physlab-exam .exam-count { color: var(--lab-muted, #46525d); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-lead { margin: 6px 0 4px; color: var(--lab-muted, #46525d); font-size: .92rem; }
+.physlab-exam .exam-list { margin: 8px 0 0; padding-inline-start: 1.9em; }
+.physlab-exam .exam-list > li { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-list > li:last-child { border-bottom: 0; }
+.physlab-exam .exam-list > li::marker { color: var(--lab-muted, #46525d); font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-q, .physlab-exam .exam-options { margin: 0; padding: 0; border: 0; }
+.physlab-exam .exam-options { margin-top: 4px; padding-left: .2em; color: var(--lab-ink, #141b21); }
+.physlab-exam .exam-figure { margin: 8px 0 2px; }
+.physlab-exam .exam-figure img { display: block; max-width: min(100%, 520px); height: auto; border-radius: 6px; background: #fff; border: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-answer { margin-top: 6px; padding: 0; border: 0; background: none; }
+.physlab-exam .exam-answer > summary { display: inline-flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; user-select: none; padding: 2px 10px 2px 8px; border-radius: 999px; border: 1px solid var(--lab-line, #d6dce1); color: var(--lab-signal, #875200); font-size: .88rem; font-weight: 600; }
+.physlab-exam .exam-answer > summary::-webkit-details-marker { display: none; }
+.physlab-exam .exam-answer > summary::marker { content: ''; }
+.physlab-exam .exam-answer > summary::before { content: '▶'; display: inline-block; font-size: .72em; transition: transform .15s ease; }
+.physlab-exam .exam-answer[open] > summary::before { transform: rotate(90deg); }
+.physlab-exam .exam-answer > summary:focus-visible { outline: 2px solid var(--lab-signal, #875200); outline-offset: 2px; }
+.physlab-exam .exam-answer-body { margin-top: 8px; padding: 8px 12px; border-left: 3px solid var(--lab-signal, #875200); background: var(--lab-signal-soft, #f8eed8); border-radius: 0 8px 8px 0; }
+.physlab-exam .exam-answer-body p, .physlab-exam .exam-answer-body ul { margin: 0; }
+.physlab-exam .exam-answer-body ul { padding-inline-start: 1.2em; }
+.physlab-exam .exam-note { margin-top: 6px !important; color: var(--lab-muted, #46525d); font-size: .88rem; }
+.exam-jump { margin: 8px 0 0; font-size: .92rem; }
+.exam-jump a { color: var(--lab-signal, #875200); margin-right: 14px; }
+@media (prefers-reduced-motion: reduce) { .physlab-exam .exam-answer > summary::before { transition: none; } }
+@media print { .physlab-exam .exam-answer > div { display: block; } }
+</style>
+<script id="physlab-exam">(function placeExams() {
+  // 原有的实验台检查题不再显示
+  document.querySelectorAll('.rig-question').forEach(node => node.remove());
+  const take = id => { const t = document.getElementById(id); return t ? t.content.firstElementChild : null; };
+  const entry = take('physlab-exam-entry'), exit = take('physlab-exam-exit');
+  if (!entry && !exit) return;
+  const article = document.querySelector('.unit-content > .lesson, main > article.lesson');
+  if (article) {
+    const hero = article.querySelector(':scope > header.hero');
+    if (entry) (hero ? hero.after(entry) : article.prepend(entry));
+    if (exit) article.append(exit);
+    if (hero) {
+      const jump = document.createElement('p');
+      jump.className = 'exam-jump';
+      jump.innerHTML = (entry ? '<a href="#exam-entry">↓ 入门测</a>' : '') + (exit ? '<a href="#exam-exit">↓ 出门测</a>' : '');
+      hero.append(jump);
+    }
+    return;
+  }
+  const frame = document.getElementById('codex-visualization');
+  const first = document.querySelector('.physlab-handout') || frame || document.body.firstElementChild;
+  const wrap = node => { const box = document.createElement('div'); box.className = 'physlab-exam-wrap'; box.style.cssText = 'max-width:980px;margin:0 auto;padding:0 clamp(12px,3vw,24px)'; box.append(node); return box; };
+  if (entry) first.before(wrap(entry));
+  if (exit) (frame || document.body.lastElementChild).after(wrap(exit));
+})();</script>
 </body>
 </html>

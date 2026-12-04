@@ -3323,6 +3323,64 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
   window.addEventListener('hashchange',followFragment);
   mark(steps[0]);
   followFragment();
-})([["先判断元件是否随温度变化",[["比较 NTC 与 PTC 的升温趋势","part:1","预判两只元件升温后的阻值方向。记住 PTC 在居里温度附近的快速跃升。"],["用欧姆挡做室温和加热初检","details:has([data-t13-heat-test]) > summary","展开检查，分别接入 NTC、PTC。先读约 25 ℃ 的阻值，再点「靠近热源再读」，比较升温前后的读数。"]]],["在室温把惠斯通电桥调平衡",[["选小电流，等水浴达到设定值","[data-t13-current]","用 0.20 mA 小电流，设到约 25 ℃ 后点「等待恒温」。较大电流会使 NTC 自热，影响测得阻值。"],["找零点并比较正反各一格","[data-t13-balance]","微调标准电阻到检流计指零。再展开灵敏度检查，分别点「正偏一格」「负偏一格」，用每侧的电阻变化求格/Ω 后取平均。"]]],["分段升温，记录两只探头",[["按教材间隔设置水浴温度","[data-t13-temperature]","从 15 ℃ 起到 45 ℃ 每 2 ℃ 一点，随后每 1 ℃ 一点到 95 ℃。用「下一教材温度」推进。"],["每个温度重新调桥并保存","[data-t13-record]","每档先等待探头与水浴同温，再把检流计调到零。一次保存水浴温度、桥上 NTC 阻值和欧姆挡 PTC 阻值。"]]],["用曲线求材料参数",[["拟合 NTC 的 B 并比较 50 ℃ 温度系数","[data-t13-plot-mode]","从 R–t 切到 ln R–1/T，看读数区的拟合 B。手算时将图中按 1000/T 作图的斜率乘 1000 得到 B，再用 49、50、51 ℃ 的差分核对 −B/T²。"],["补测 PTC 居里跃升区与 80 ℃ 附近","[data-t13-result]","用 PTC 的 R–t 曲线找升阻支上阻值达到两倍最低值的温度。再用 79、80、81 ℃ 的差分与 75–85 ℃ 的对数斜率比较温度系数。"],["解释升温以后电桥为何失衡","quiz","保持电桥电流设置和电阻箱读数，回想升温时探头阻值的变化。比较两支路中点的电势。"]]]],[1,3,5,7,9]);</script>
+})([["先判断元件是否随温度变化",[["比较 NTC 与 PTC 的升温趋势","part:1","预判两只元件升温后的阻值方向。记住 PTC 在居里温度附近的快速跃升。"],["用欧姆挡做室温和加热初检","details:has([data-t13-heat-test]) > summary","展开检查，分别接入 NTC、PTC。先读约 25 ℃ 的阻值，再点「靠近热源再读」，比较升温前后的读数。"]]],["在室温把惠斯通电桥调平衡",[["选小电流，等水浴达到设定值","[data-t13-current]","用 0.20 mA 小电流，设到约 25 ℃ 后点「等待恒温」。较大电流会使 NTC 自热，影响测得阻值。"],["找零点并比较正反各一格","[data-t13-balance]","微调标准电阻到检流计指零。再展开灵敏度检查，分别点「正偏一格」「负偏一格」，用每侧的电阻变化求格/Ω 后取平均。"]]],["分段升温，记录两只探头",[["按教材间隔设置水浴温度","[data-t13-temperature]","从 15 ℃ 起到 45 ℃ 每 2 ℃ 一点，随后每 1 ℃ 一点到 95 ℃。用「下一教材温度」推进。"],["每个温度重新调桥并保存","[data-t13-record]","每档先等待探头与水浴同温，再把检流计调到零。一次保存水浴温度、桥上 NTC 阻值和欧姆挡 PTC 阻值。"]]],["用曲线求材料参数",[["拟合 NTC 的 B 并比较 50 ℃ 温度系数","[data-t13-plot-mode]","从 R–t 切到 ln R–1/T，看读数区的拟合 B。手算时将图中按 1000/T 作图的斜率乘 1000 得到 B，再用 49、50、51 ℃ 的差分核对 −B/T²。"],["补测 PTC 居里跃升区与 80 ℃ 附近","[data-t13-result]","用 PTC 的 R–t 曲线找升阻支上阻值达到两倍最低值的温度。再用 79、80、81 ℃ 的差分与 75–85 ℃ 的对数斜率比较温度系数。"]]]],[1,3,5,7,8]);</script>
+<style id="physlab-exam-style">
+.physlab-exam { margin: 22px 0 28px; padding: 18px clamp(14px, 3vw, 24px) 20px; border: 1px solid var(--lab-line, #d6dce1); border-radius: 12px; background: var(--lab-panel, #fff); color: var(--lab-ink, #141b21); font: 15px/1.75 var(--lab-font, system-ui, 'Microsoft YaHei', sans-serif); }
+.physlab-exam-entry { border-top: 4px solid var(--lab-signal, #875200); }
+.physlab-exam-exit { border-bottom: 4px solid var(--lab-signal, #875200); }
+.physlab-exam .exam-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.physlab-exam h2 { margin: 0; font-size: 1.35rem; }
+.physlab-exam h3 { margin: 18px 0 4px; font-size: 1rem; color: var(--lab-muted, #46525d); }
+.physlab-exam .exam-count { color: var(--lab-muted, #46525d); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-lead { margin: 6px 0 4px; color: var(--lab-muted, #46525d); font-size: .92rem; }
+.physlab-exam .exam-list { margin: 8px 0 0; padding-inline-start: 1.9em; }
+.physlab-exam .exam-list > li { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-list > li:last-child { border-bottom: 0; }
+.physlab-exam .exam-list > li::marker { color: var(--lab-muted, #46525d); font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-q, .physlab-exam .exam-options { margin: 0; padding: 0; border: 0; }
+.physlab-exam .exam-options { margin-top: 4px; padding-left: .2em; color: var(--lab-ink, #141b21); }
+.physlab-exam .exam-figure { margin: 8px 0 2px; }
+.physlab-exam .exam-figure img { display: block; max-width: min(100%, 520px); height: auto; border-radius: 6px; background: #fff; border: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-answer { margin-top: 6px; padding: 0; border: 0; background: none; }
+.physlab-exam .exam-answer > summary { display: inline-flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; user-select: none; padding: 2px 10px 2px 8px; border-radius: 999px; border: 1px solid var(--lab-line, #d6dce1); color: var(--lab-signal, #875200); font-size: .88rem; font-weight: 600; }
+.physlab-exam .exam-answer > summary::-webkit-details-marker { display: none; }
+.physlab-exam .exam-answer > summary::marker { content: ''; }
+.physlab-exam .exam-answer > summary::before { content: '▶'; display: inline-block; font-size: .72em; transition: transform .15s ease; }
+.physlab-exam .exam-answer[open] > summary::before { transform: rotate(90deg); }
+.physlab-exam .exam-answer > summary:focus-visible { outline: 2px solid var(--lab-signal, #875200); outline-offset: 2px; }
+.physlab-exam .exam-answer-body { margin-top: 8px; padding: 8px 12px; border-left: 3px solid var(--lab-signal, #875200); background: var(--lab-signal-soft, #f8eed8); border-radius: 0 8px 8px 0; }
+.physlab-exam .exam-answer-body p, .physlab-exam .exam-answer-body ul { margin: 0; }
+.physlab-exam .exam-answer-body ul { padding-inline-start: 1.2em; }
+.physlab-exam .exam-note { margin-top: 6px !important; color: var(--lab-muted, #46525d); font-size: .88rem; }
+.exam-jump { margin: 8px 0 0; font-size: .92rem; }
+.exam-jump a { color: var(--lab-signal, #875200); margin-right: 14px; }
+@media (prefers-reduced-motion: reduce) { .physlab-exam .exam-answer > summary::before { transition: none; } }
+@media print { .physlab-exam .exam-answer > div { display: block; } }
+</style>
+<script id="physlab-exam">(function placeExams() {
+  // 原有的实验台检查题不再显示
+  document.querySelectorAll('.rig-question').forEach(node => node.remove());
+  const take = id => { const t = document.getElementById(id); return t ? t.content.firstElementChild : null; };
+  const entry = take('physlab-exam-entry'), exit = take('physlab-exam-exit');
+  if (!entry && !exit) return;
+  const article = document.querySelector('.unit-content > .lesson, main > article.lesson');
+  if (article) {
+    const hero = article.querySelector(':scope > header.hero');
+    if (entry) (hero ? hero.after(entry) : article.prepend(entry));
+    if (exit) article.append(exit);
+    if (hero) {
+      const jump = document.createElement('p');
+      jump.className = 'exam-jump';
+      jump.innerHTML = (entry ? '<a href="#exam-entry">↓ 入门测</a>' : '') + (exit ? '<a href="#exam-exit">↓ 出门测</a>' : '');
+      hero.append(jump);
+    }
+    return;
+  }
+  const frame = document.getElementById('codex-visualization');
+  const first = document.querySelector('.physlab-handout') || frame || document.body.firstElementChild;
+  const wrap = node => { const box = document.createElement('div'); box.className = 'physlab-exam-wrap'; box.style.cssText = 'max-width:980px;margin:0 auto;padding:0 clamp(12px,3vw,24px)'; box.append(node); return box; };
+  if (entry) first.before(wrap(entry));
+  if (exit) (frame || document.body.lastElementChild).after(wrap(exit));
+})();</script>
 </body>
 </html>

@@ -3402,6 +3402,64 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
   window.addEventListener('hashchange',followFragment);
   mark(steps[0]);
   followFragment();
-})([["读清气路和压力基准",[["辨认进气阀 C₁ 与放气阀 C₂","part:1","沿储气瓶两条气路区分通往打气筒的 C₁ 和通往外界的 C₂。记清压力传感器读的是哪一侧的压力。"],["开 C₂ 测大气压 p₀ 和室温","[data-g-record]","让储气瓶与大气连通，等待读数稳定后点「记录 p₀」，同时记下室温。算压强比时始终使用绝对压强。"]]],["加压并读状态 I",[["关 C₂，开 C₁ 打气","[data-g-pump]","关闭放气阀，打开进气阀，打气约 2–5 次。打气时看罐内压强和温度怎样变化。"],["关 C₁，回到室温后读 p₁","[data-g-wait]","两阀都关，等罐内气体回到室温，再记录状态 I 的 p₁。注意它与 p₀ 的温度相同，压强较高。"]]],["快速放气并读状态 III",[["开 C₂ 放气，到 p₀ 立即关阀","[data-g-vent]","将关阀时机设为「压强到 p₀ 即关」，再打开 C₂。仿真提示气流刚停止时再次点 C₂ 关闭，此刻是已经降温的状态 II。"],["封闭回温，读稳定压强 p₂","[data-g-record]","保持两阀关闭，等温度恢复到室温，记录状态 III 的 p₂。用 p₀、p₁、p₂ 和曲线确认三个读数对应的状态。"]]],["用三次压强求比热容比",[["在过程曲线上认出降温和回温","svg.g-graph","放气时压强与温度同时下降，封闭后温度和压强再逐渐回升。对照虚线代表的室温，检查 p₂ 是否记在回温完成处。"],["计算 γ 并比较关阀时机","[data-g-compare]","用 γ = ln(p₁/p₀) / ln(p₁/p₂) 求比热容比。保留正常记录，分别重复提前和过晚关阀的完整测量，比较 γ 与空气参考值 1.402。"],["诊断 p₂ 提前读会怎样","quiz","设想回温还没完成就读 p₂，先判断读数偏高还是偏低，再代入公式判断 γ 的变化方向。"]]]],[1,2,3,8,9]);</script>
+})([["读清气路和压力基准",[["辨认进气阀 C₁ 与放气阀 C₂","part:1","沿储气瓶两条气路区分通往打气筒的 C₁ 和通往外界的 C₂。记清压力传感器读的是哪一侧的压力。"],["开 C₂ 测大气压 p₀ 和室温","[data-g-record]","让储气瓶与大气连通，等待读数稳定后点「记录 p₀」，同时记下室温。算压强比时始终使用绝对压强。"]]],["加压并读状态 I",[["关 C₂，开 C₁ 打气","[data-g-pump]","关闭放气阀，打开进气阀，打气约 2–5 次。打气时看罐内压强和温度怎样变化。"],["关 C₁，回到室温后读 p₁","[data-g-wait]","两阀都关，等罐内气体回到室温，再记录状态 I 的 p₁。注意它与 p₀ 的温度相同，压强较高。"]]],["快速放气并读状态 III",[["开 C₂ 放气，到 p₀ 立即关阀","[data-g-vent]","将关阀时机设为「压强到 p₀ 即关」，再打开 C₂。仿真提示气流刚停止时再次点 C₂ 关闭，此刻是已经降温的状态 II。"],["封闭回温，读稳定压强 p₂","[data-g-record]","保持两阀关闭，等温度恢复到室温，记录状态 III 的 p₂。用 p₀、p₁、p₂ 和曲线确认三个读数对应的状态。"]]],["用三次压强求比热容比",[["在过程曲线上认出降温和回温","svg.g-graph","放气时压强与温度同时下降，封闭后温度和压强再逐渐回升。对照虚线代表的室温，检查 p₂ 是否记在回温完成处。"],["计算 γ 并比较关阀时机","[data-g-compare]","用 γ = ln(p₁/p₀) / ln(p₁/p₂) 求比热容比。保留正常记录，分别重复提前和过晚关阀的完整测量，比较 γ 与空气参考值 1.402。"]]]],[1,2,3,8,8]);</script>
+<style id="physlab-exam-style">
+.physlab-exam { margin: 22px 0 28px; padding: 18px clamp(14px, 3vw, 24px) 20px; border: 1px solid var(--lab-line, #d6dce1); border-radius: 12px; background: var(--lab-panel, #fff); color: var(--lab-ink, #141b21); font: 15px/1.75 var(--lab-font, system-ui, 'Microsoft YaHei', sans-serif); }
+.physlab-exam-entry { border-top: 4px solid var(--lab-signal, #875200); }
+.physlab-exam-exit { border-bottom: 4px solid var(--lab-signal, #875200); }
+.physlab-exam .exam-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.physlab-exam h2 { margin: 0; font-size: 1.35rem; }
+.physlab-exam h3 { margin: 18px 0 4px; font-size: 1rem; color: var(--lab-muted, #46525d); }
+.physlab-exam .exam-count { color: var(--lab-muted, #46525d); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-lead { margin: 6px 0 4px; color: var(--lab-muted, #46525d); font-size: .92rem; }
+.physlab-exam .exam-list { margin: 8px 0 0; padding-inline-start: 1.9em; }
+.physlab-exam .exam-list > li { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-list > li:last-child { border-bottom: 0; }
+.physlab-exam .exam-list > li::marker { color: var(--lab-muted, #46525d); font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-q, .physlab-exam .exam-options { margin: 0; padding: 0; border: 0; }
+.physlab-exam .exam-options { margin-top: 4px; padding-left: .2em; color: var(--lab-ink, #141b21); }
+.physlab-exam .exam-figure { margin: 8px 0 2px; }
+.physlab-exam .exam-figure img { display: block; max-width: min(100%, 520px); height: auto; border-radius: 6px; background: #fff; border: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-answer { margin-top: 6px; padding: 0; border: 0; background: none; }
+.physlab-exam .exam-answer > summary { display: inline-flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; user-select: none; padding: 2px 10px 2px 8px; border-radius: 999px; border: 1px solid var(--lab-line, #d6dce1); color: var(--lab-signal, #875200); font-size: .88rem; font-weight: 600; }
+.physlab-exam .exam-answer > summary::-webkit-details-marker { display: none; }
+.physlab-exam .exam-answer > summary::marker { content: ''; }
+.physlab-exam .exam-answer > summary::before { content: '▶'; display: inline-block; font-size: .72em; transition: transform .15s ease; }
+.physlab-exam .exam-answer[open] > summary::before { transform: rotate(90deg); }
+.physlab-exam .exam-answer > summary:focus-visible { outline: 2px solid var(--lab-signal, #875200); outline-offset: 2px; }
+.physlab-exam .exam-answer-body { margin-top: 8px; padding: 8px 12px; border-left: 3px solid var(--lab-signal, #875200); background: var(--lab-signal-soft, #f8eed8); border-radius: 0 8px 8px 0; }
+.physlab-exam .exam-answer-body p, .physlab-exam .exam-answer-body ul { margin: 0; }
+.physlab-exam .exam-answer-body ul { padding-inline-start: 1.2em; }
+.physlab-exam .exam-note { margin-top: 6px !important; color: var(--lab-muted, #46525d); font-size: .88rem; }
+.exam-jump { margin: 8px 0 0; font-size: .92rem; }
+.exam-jump a { color: var(--lab-signal, #875200); margin-right: 14px; }
+@media (prefers-reduced-motion: reduce) { .physlab-exam .exam-answer > summary::before { transition: none; } }
+@media print { .physlab-exam .exam-answer > div { display: block; } }
+</style>
+<script id="physlab-exam">(function placeExams() {
+  // 原有的实验台检查题不再显示
+  document.querySelectorAll('.rig-question').forEach(node => node.remove());
+  const take = id => { const t = document.getElementById(id); return t ? t.content.firstElementChild : null; };
+  const entry = take('physlab-exam-entry'), exit = take('physlab-exam-exit');
+  if (!entry && !exit) return;
+  const article = document.querySelector('.unit-content > .lesson, main > article.lesson');
+  if (article) {
+    const hero = article.querySelector(':scope > header.hero');
+    if (entry) (hero ? hero.after(entry) : article.prepend(entry));
+    if (exit) article.append(exit);
+    if (hero) {
+      const jump = document.createElement('p');
+      jump.className = 'exam-jump';
+      jump.innerHTML = (entry ? '<a href="#exam-entry">↓ 入门测</a>' : '') + (exit ? '<a href="#exam-exit">↓ 出门测</a>' : '');
+      hero.append(jump);
+    }
+    return;
+  }
+  const frame = document.getElementById('codex-visualization');
+  const first = document.querySelector('.physlab-handout') || frame || document.body.firstElementChild;
+  const wrap = node => { const box = document.createElement('div'); box.className = 'physlab-exam-wrap'; box.style.cssText = 'max-width:980px;margin:0 auto;padding:0 clamp(12px,3vw,24px)'; box.append(node); return box; };
+  if (entry) first.before(wrap(entry));
+  if (exit) (frame || document.body.lastElementChild).after(wrap(exit));
+})();</script>
 </body>
 </html>

@@ -3702,6 +3702,66 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
   window.addEventListener('hashchange',followFragment);
   mark(steps[0]);
   followFragment();
-})([["用单色 LED 测阈值",[["分辨 LED 支路和屏上观测位置","part:1","找到三种 LED、其供电支路、接收光的屏和测照度的探头。通电读伏安数据时先只打开一个颜色通道。"],["单色模式记录红、绿、蓝的伏安点","[data-cc-mode]","切到「单灯伏安与光强」，依次测红、绿、蓝。每种颜色都在导通区取至少三个相隔较大的工作点，例如 30、60、90 mA。"],["外推正向阈值，估算发光波长","[data-cc-result]","用同一颜色录下的正向伏安数据外推到 I = 0，求 U₀，再用 λ ≈ 1240/U₀ 估算波长，比较红、绿、蓝的估算结果。"]]],["分开测电流和距离对照度的影响",[["固定屏距，逐级增加单色 LED 电流","[data-cc-graph]","让光源朝向探头并保持距离，记录不同电流下的相对光强。在「单灯 I → 相对光强」图上比较各点，用相同条件重测其他颜色。"],["固定电流，改变探头与光源距离","[data-cc-dist]","保持颜色和电流不变，改变距离，记录读数并切换到「距离 → 相对光强」图。教材中的照度计校准见原理页，仿真读数用于比较相对变化。"]]],["让光束重合，再做滤光比较",[["切换混色并让三个光斑重合","[data-cc-mode]","开启混色，先观察光斑错开，再调到中心重合。把重叠区和边缘的颜色分开观察。"],["两束光叠加，记录红加绿的颜色","[data-cc-g]","拖动红、绿两只电流旋钮，让它们各为 60 mA，把蓝路调到 0，观察重叠区。再单独微调一路，比较同一组合在强弱不同下的颜色。"],["调三路相对亮度得到近白光","[data-cc-b]","保持红、绿两路在 60 mA，拖动蓝灯电流旋钮至 60 mA，观察近白光。再单独升降蓝路，让屏上白光偏冷或偏暖。实物需按三色亮度实际匹配。"],["换滤光片，对比入射和透射颜色","[data-cc-filter]","先用混出的白光作为入射光，插入品红滤光片并观察绿分量。再换成单色入射，比较同一滤片透过的光。"],["预测品红滤片后的色光","quiz","把入射白光分成三路，想想理想品红滤片会削弱哪一路，再选择屏上还能看到的两路。"]]],["对照本校讲义",[["读“本校讲义”一节","part:6","对照本校讲义核对任务分级、仪器参数、提交要求和思考题。与前面各节不一致的地方，以这一节为准。"]]]],[1,2,4,6,10,11]);</script>
+})([["用单色 LED 测阈值",[["分辨 LED 支路和屏上观测位置","part:1","找到三种 LED、其供电支路、接收光的屏和测照度的探头。通电读伏安数据时先只打开一个颜色通道。"],["单色模式记录红、绿、蓝的伏安点","[data-cc-mode]","切到「单灯伏安与光强」，依次测红、绿、蓝。每种颜色都在导通区取至少三个相隔较大的工作点，例如 30、60、90 mA。"],["外推正向阈值，估算发光波长","[data-cc-result]","用同一颜色录下的正向伏安数据外推到 I = 0，求 U₀，再用 λ ≈ 1240/U₀ 估算波长，比较红、绿、蓝的估算结果。"]]],["分开测电流和距离对照度的影响",[["固定屏距，逐级增加单色 LED 电流","[data-cc-graph]","让光源朝向探头并保持距离，记录不同电流下的相对光强。在「单灯 I → 相对光强」图上比较各点，用相同条件重测其他颜色。"],["固定电流，改变探头与光源距离","[data-cc-dist]","保持颜色和电流不变，改变距离，记录读数并切换到「距离 → 相对光强」图。教材中的照度计校准见原理页，仿真读数用于比较相对变化。"]]],["让光束重合，再做滤光比较",[["切换混色并让三个光斑重合","[data-cc-mode]","开启混色，先观察光斑错开，再调到中心重合。把重叠区和边缘的颜色分开观察。"],["两束光叠加，记录红加绿的颜色","[data-cc-g]","拖动红、绿两只电流旋钮，让它们各为 60 mA，把蓝路调到 0，观察重叠区。再单独微调一路，比较同一组合在强弱不同下的颜色。"],["调三路相对亮度得到近白光","[data-cc-b]","保持红、绿两路在 60 mA，拖动蓝灯电流旋钮至 60 mA，观察近白光。再单独升降蓝路，让屏上白光偏冷或偏暖。实物需按三色亮度实际匹配。"],["换滤光片，对比入射和透射颜色","[data-cc-filter]","先用混出的白光作为入射光，插入品红滤光片并观察绿分量。再换成单色入射，比较同一滤片透过的光。"]]],["对照本校讲义",[["读“本校讲义”一节","part:6","对照本校讲义核对任务分级、仪器参数、提交要求和思考题。与前面各节不一致的地方，以这一节为准。"]]]],[1,2,4,6,9,10]);</script>
+<template id="physlab-exam-entry"><section class="physlab-exam physlab-exam-entry" id="exam-entry" aria-labelledby="exam-entry-title"><div class="exam-head"><h2 id="exam-entry-title">入门测</h2><span class="exam-count">共 8 题</span></div><p class="exam-lead">进实验室之前先做一遍。题目整理自往届入门测（预习测）题库，点 ▶ 查看答案；答案仅供参考，以考试系统为准。</p><ol class="exam-list"><li><p class="exam-q">基色光之间的比例，直接决定混合色的（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>色调</p></div></details></li><li><p class="exam-q">国际照明委员会（CIE）规定标准三基色光波长为（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>700 nm，546.1 nm，435.8 nm</p></div></details></li><li><p class="exam-q">相加混色法的三基色光是：（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>红绿蓝</p></div></details></li><li><p class="exam-q">颜色是（　　）刺激人的眼睛引起除形象以外的一种视觉特征。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>光</p></div></details></li><li><p class="exam-q">发光二极管具有：（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>正向导通</p></div></details></li><li><p class="exam-q">发光二极管的工作电压一般在（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>1.5～3.5 V</p></div></details></li><li><p class="exam-q">发光二极管是指在（　　）两端施加正向偏压，电子与空穴在结区复合，释放能量发光。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>PN 结</p></div></details></li><li><p class="exam-q">自然界的日光，以及人造光源白光灯、白炽灯、钨灯的辐射光都是（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>复色光</p></div></details></li></ol></section></template>
+<template id="physlab-exam-exit"><section class="physlab-exam physlab-exam-exit" id="exam-exit" aria-labelledby="exam-exit-title"><div class="exam-head"><h2 id="exam-exit-title">出门测</h2><span class="exam-count">共 6 题</span></div><p class="exam-lead">做完实验再来自测。题目整理自往届出门测题库，点 ▶ 查看答案；答案仅供参考，以考试系统为准。</p><ol class="exam-list"><li><p class="exam-q">测量发光二极管的正向伏安特性时，可以采用电流表内接法。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>错误</p></div></details></li><li><p class="exam-q">利用 RGB 光源配色时，需要关闭室内照明光源并且测量背景光强。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>正确</p></div></details></li><li><p class="exam-q">简答题：发光二极管是如何调制为准平行光源的？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>利用透镜把点光源发出的光变为平行光束。</p><p class="exam-note">注：简答题答案仅供参考。</p></div></details></li><li><p class="exam-q">发光二极管的发光峰值波长如何得到？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>测量伏安特性曲线，得到导通阈值电压，计算出发光中心波长。</p></div></details></li><li><p class="exam-q">本实验中发光二极管的相对光强是如何测量的？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>利用硅光电池，测量得到相对光照强度。</p></div></details></li><li><p class="exam-q">配色实验中采用了哪种类型的光源？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>LED 准平行光</p></div></details></li></ol></section></template>
+<style id="physlab-exam-style">
+.physlab-exam { margin: 22px 0 28px; padding: 18px clamp(14px, 3vw, 24px) 20px; border: 1px solid var(--lab-line, #d6dce1); border-radius: 12px; background: var(--lab-panel, #fff); color: var(--lab-ink, #141b21); font: 15px/1.75 var(--lab-font, system-ui, 'Microsoft YaHei', sans-serif); }
+.physlab-exam-entry { border-top: 4px solid var(--lab-signal, #875200); }
+.physlab-exam-exit { border-bottom: 4px solid var(--lab-signal, #875200); }
+.physlab-exam .exam-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.physlab-exam h2 { margin: 0; font-size: 1.35rem; }
+.physlab-exam h3 { margin: 18px 0 4px; font-size: 1rem; color: var(--lab-muted, #46525d); }
+.physlab-exam .exam-count { color: var(--lab-muted, #46525d); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-lead { margin: 6px 0 4px; color: var(--lab-muted, #46525d); font-size: .92rem; }
+.physlab-exam .exam-list { margin: 8px 0 0; padding-inline-start: 1.9em; }
+.physlab-exam .exam-list > li { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-list > li:last-child { border-bottom: 0; }
+.physlab-exam .exam-list > li::marker { color: var(--lab-muted, #46525d); font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-q, .physlab-exam .exam-options { margin: 0; padding: 0; border: 0; }
+.physlab-exam .exam-options { margin-top: 4px; padding-left: .2em; color: var(--lab-ink, #141b21); }
+.physlab-exam .exam-figure { margin: 8px 0 2px; }
+.physlab-exam .exam-figure img { display: block; max-width: min(100%, 520px); height: auto; border-radius: 6px; background: #fff; border: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-answer { margin-top: 6px; padding: 0; border: 0; background: none; }
+.physlab-exam .exam-answer > summary { display: inline-flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; user-select: none; padding: 2px 10px 2px 8px; border-radius: 999px; border: 1px solid var(--lab-line, #d6dce1); color: var(--lab-signal, #875200); font-size: .88rem; font-weight: 600; }
+.physlab-exam .exam-answer > summary::-webkit-details-marker { display: none; }
+.physlab-exam .exam-answer > summary::marker { content: ''; }
+.physlab-exam .exam-answer > summary::before { content: '▶'; display: inline-block; font-size: .72em; transition: transform .15s ease; }
+.physlab-exam .exam-answer[open] > summary::before { transform: rotate(90deg); }
+.physlab-exam .exam-answer > summary:focus-visible { outline: 2px solid var(--lab-signal, #875200); outline-offset: 2px; }
+.physlab-exam .exam-answer-body { margin-top: 8px; padding: 8px 12px; border-left: 3px solid var(--lab-signal, #875200); background: var(--lab-signal-soft, #f8eed8); border-radius: 0 8px 8px 0; }
+.physlab-exam .exam-answer-body p, .physlab-exam .exam-answer-body ul { margin: 0; }
+.physlab-exam .exam-answer-body ul { padding-inline-start: 1.2em; }
+.physlab-exam .exam-note { margin-top: 6px !important; color: var(--lab-muted, #46525d); font-size: .88rem; }
+.exam-jump { margin: 8px 0 0; font-size: .92rem; }
+.exam-jump a { color: var(--lab-signal, #875200); margin-right: 14px; }
+@media (prefers-reduced-motion: reduce) { .physlab-exam .exam-answer > summary::before { transition: none; } }
+@media print { .physlab-exam .exam-answer > div { display: block; } }
+</style>
+<script id="physlab-exam">(function placeExams() {
+  // 原有的实验台检查题不再显示
+  document.querySelectorAll('.rig-question').forEach(node => node.remove());
+  const take = id => { const t = document.getElementById(id); return t ? t.content.firstElementChild : null; };
+  const entry = take('physlab-exam-entry'), exit = take('physlab-exam-exit');
+  if (!entry && !exit) return;
+  const article = document.querySelector('.unit-content > .lesson, main > article.lesson');
+  if (article) {
+    const hero = article.querySelector(':scope > header.hero');
+    if (entry) (hero ? hero.after(entry) : article.prepend(entry));
+    if (exit) article.append(exit);
+    if (hero) {
+      const jump = document.createElement('p');
+      jump.className = 'exam-jump';
+      jump.innerHTML = (entry ? '<a href="#exam-entry">↓ 入门测</a>' : '') + (exit ? '<a href="#exam-exit">↓ 出门测</a>' : '');
+      hero.append(jump);
+    }
+    return;
+  }
+  const frame = document.getElementById('codex-visualization');
+  const first = document.querySelector('.physlab-handout') || frame || document.body.firstElementChild;
+  const wrap = node => { const box = document.createElement('div'); box.className = 'physlab-exam-wrap'; box.style.cssText = 'max-width:980px;margin:0 auto;padding:0 clamp(12px,3vw,24px)'; box.append(node); return box; };
+  if (entry) first.before(wrap(entry));
+  if (exit) (frame || document.body.lastElementChild).after(wrap(exit));
+})();</script>
 </body>
 </html>

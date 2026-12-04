@@ -3687,6 +3687,64 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
   window.addEventListener('hashchange',followFragment);
   mark(steps[0]);
   followFragment();
-})([["让滑块在气垫上自由运动",[["开气源，检查滑块有无单向滑移","[data-air]","先给导轨送气，放上滑块并观察是否持续滑向一端。按教材先调纵向再调横向，做碰撞时保留水平状态。"],["分清挡光片的边距和下滑距离","part:2","沿滑动方向找出 S2 挡光片两条触发前沿。速度用两前沿间距 Δs 除以计时 Δt，位移 s 量到两次触发位置的中点。"]]],["测斜轨加速度与重力加速度",[["给导轨一端加垫块","[data-height]","选斜轨测加速度模式，设置垫高量 h 并记下支点间距 L。本组测量中保持倾角不变。"],["从静止释放，读第一次速度","[data-run]","确认起点在光电门上游，释放时给滑块零初速。通过光电门后读取 Δt 和速度。"],["换起点并记录五组 s、v","[data-start]","逐次移动起点，每次从静止释放并登记数据。按教材至少取五组不同下滑距离。"],["由 v²–2s 图线求 a 和 g",".table-wrap","记录不同下滑距离的数据后，读表下的拟合斜率 a，再由 g=aL/h 换算重力加速度。若截距明显偏离零，回查起点、计时与零初速。"]]],["在水平轨道上比较碰撞",[["切到双滑块，规定速度正方向","[data-mode]","选择水平碰撞。约定向右为正，整理碰前碰后速度时把向左的读数记为负。"],["更换连接件，观察反弹和粘连","[data-coupling]","分别运行钢环、部分非弹性和粘连碰撞，观察 A、B 两个滑块碰前与碰后如何运动。"],["逐组计算总动量与总动能","[data-record]","碰后记录各滑块速度，按质量逐项求 p 和 K。用同一正方向比较总动量，单独判断总动能减少了多少。"],["复查光电门漏读与调平误差","part:5","把某滑块没有触发光电门与确实静止区分开。若总动量偏差较大，回查调平、外力和速度符号。"],["判断两滑块粘住后哪些量守恒","quiz","用整个双滑块系统判断外力冲量，分别比较碰撞前后的总动量和总动能。"]]],["对照本校讲义",[["读“本校讲义”一节","part:7","对照本校讲义核对任务分级、仪器参数、提交要求和思考题。与前面各节不一致的地方，以这一节为准。"]]]],[1,2,7,3,10,11,12]);</script>
+})([["让滑块在气垫上自由运动",[["开气源，检查滑块有无单向滑移","[data-air]","先给导轨送气，放上滑块并观察是否持续滑向一端。按教材先调纵向再调横向，做碰撞时保留水平状态。"],["分清挡光片的边距和下滑距离","part:2","沿滑动方向找出 S2 挡光片两条触发前沿。速度用两前沿间距 Δs 除以计时 Δt，位移 s 量到两次触发位置的中点。"]]],["测斜轨加速度与重力加速度",[["给导轨一端加垫块","[data-height]","选斜轨测加速度模式，设置垫高量 h 并记下支点间距 L。本组测量中保持倾角不变。"],["从静止释放，读第一次速度","[data-run]","确认起点在光电门上游，释放时给滑块零初速。通过光电门后读取 Δt 和速度。"],["换起点并记录五组 s、v","[data-start]","逐次移动起点，每次从静止释放并登记数据。按教材至少取五组不同下滑距离。"],["由 v²–2s 图线求 a 和 g",".table-wrap","记录不同下滑距离的数据后，读表下的拟合斜率 a，再由 g=aL/h 换算重力加速度。若截距明显偏离零，回查起点、计时与零初速。"]]],["在水平轨道上比较碰撞",[["切到双滑块，规定速度正方向","[data-mode]","选择水平碰撞。约定向右为正，整理碰前碰后速度时把向左的读数记为负。"],["更换连接件，观察反弹和粘连","[data-coupling]","分别运行钢环、部分非弹性和粘连碰撞，观察 A、B 两个滑块碰前与碰后如何运动。"],["逐组计算总动量与总动能","[data-record]","碰后记录各滑块速度，按质量逐项求 p 和 K。用同一正方向比较总动量，单独判断总动能减少了多少。"],["复查光电门漏读与调平误差","part:5","把某滑块没有触发光电门与确实静止区分开。若总动量偏差较大，回查调平、外力和速度符号。"]]],["对照本校讲义",[["读“本校讲义”一节","part:7","对照本校讲义核对任务分级、仪器参数、提交要求和思考题。与前面各节不一致的地方，以这一节为准。"]]]],[1,2,7,3,10,10,11]);</script>
+<style id="physlab-exam-style">
+.physlab-exam { margin: 22px 0 28px; padding: 18px clamp(14px, 3vw, 24px) 20px; border: 1px solid var(--lab-line, #d6dce1); border-radius: 12px; background: var(--lab-panel, #fff); color: var(--lab-ink, #141b21); font: 15px/1.75 var(--lab-font, system-ui, 'Microsoft YaHei', sans-serif); }
+.physlab-exam-entry { border-top: 4px solid var(--lab-signal, #875200); }
+.physlab-exam-exit { border-bottom: 4px solid var(--lab-signal, #875200); }
+.physlab-exam .exam-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.physlab-exam h2 { margin: 0; font-size: 1.35rem; }
+.physlab-exam h3 { margin: 18px 0 4px; font-size: 1rem; color: var(--lab-muted, #46525d); }
+.physlab-exam .exam-count { color: var(--lab-muted, #46525d); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-lead { margin: 6px 0 4px; color: var(--lab-muted, #46525d); font-size: .92rem; }
+.physlab-exam .exam-list { margin: 8px 0 0; padding-inline-start: 1.9em; }
+.physlab-exam .exam-list > li { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-list > li:last-child { border-bottom: 0; }
+.physlab-exam .exam-list > li::marker { color: var(--lab-muted, #46525d); font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-q, .physlab-exam .exam-options { margin: 0; padding: 0; border: 0; }
+.physlab-exam .exam-options { margin-top: 4px; padding-left: .2em; color: var(--lab-ink, #141b21); }
+.physlab-exam .exam-figure { margin: 8px 0 2px; }
+.physlab-exam .exam-figure img { display: block; max-width: min(100%, 520px); height: auto; border-radius: 6px; background: #fff; border: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-answer { margin-top: 6px; padding: 0; border: 0; background: none; }
+.physlab-exam .exam-answer > summary { display: inline-flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; user-select: none; padding: 2px 10px 2px 8px; border-radius: 999px; border: 1px solid var(--lab-line, #d6dce1); color: var(--lab-signal, #875200); font-size: .88rem; font-weight: 600; }
+.physlab-exam .exam-answer > summary::-webkit-details-marker { display: none; }
+.physlab-exam .exam-answer > summary::marker { content: ''; }
+.physlab-exam .exam-answer > summary::before { content: '▶'; display: inline-block; font-size: .72em; transition: transform .15s ease; }
+.physlab-exam .exam-answer[open] > summary::before { transform: rotate(90deg); }
+.physlab-exam .exam-answer > summary:focus-visible { outline: 2px solid var(--lab-signal, #875200); outline-offset: 2px; }
+.physlab-exam .exam-answer-body { margin-top: 8px; padding: 8px 12px; border-left: 3px solid var(--lab-signal, #875200); background: var(--lab-signal-soft, #f8eed8); border-radius: 0 8px 8px 0; }
+.physlab-exam .exam-answer-body p, .physlab-exam .exam-answer-body ul { margin: 0; }
+.physlab-exam .exam-answer-body ul { padding-inline-start: 1.2em; }
+.physlab-exam .exam-note { margin-top: 6px !important; color: var(--lab-muted, #46525d); font-size: .88rem; }
+.exam-jump { margin: 8px 0 0; font-size: .92rem; }
+.exam-jump a { color: var(--lab-signal, #875200); margin-right: 14px; }
+@media (prefers-reduced-motion: reduce) { .physlab-exam .exam-answer > summary::before { transition: none; } }
+@media print { .physlab-exam .exam-answer > div { display: block; } }
+</style>
+<script id="physlab-exam">(function placeExams() {
+  // 原有的实验台检查题不再显示
+  document.querySelectorAll('.rig-question').forEach(node => node.remove());
+  const take = id => { const t = document.getElementById(id); return t ? t.content.firstElementChild : null; };
+  const entry = take('physlab-exam-entry'), exit = take('physlab-exam-exit');
+  if (!entry && !exit) return;
+  const article = document.querySelector('.unit-content > .lesson, main > article.lesson');
+  if (article) {
+    const hero = article.querySelector(':scope > header.hero');
+    if (entry) (hero ? hero.after(entry) : article.prepend(entry));
+    if (exit) article.append(exit);
+    if (hero) {
+      const jump = document.createElement('p');
+      jump.className = 'exam-jump';
+      jump.innerHTML = (entry ? '<a href="#exam-entry">↓ 入门测</a>' : '') + (exit ? '<a href="#exam-exit">↓ 出门测</a>' : '');
+      hero.append(jump);
+    }
+    return;
+  }
+  const frame = document.getElementById('codex-visualization');
+  const first = document.querySelector('.physlab-handout') || frame || document.body.firstElementChild;
+  const wrap = node => { const box = document.createElement('div'); box.className = 'physlab-exam-wrap'; box.style.cssText = 'max-width:980px;margin:0 auto;padding:0 clamp(12px,3vw,24px)'; box.append(node); return box; };
+  if (entry) first.before(wrap(entry));
+  if (exit) (frame || document.body.lastElementChild).after(wrap(exit));
+})();</script>
 </body>
 </html>

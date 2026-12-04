@@ -3378,6 +3378,66 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
   window.addEventListener('hashchange',followFragment);
   mark(steps[0]);
   followFragment();
-})([["用同一只 NTC 设计电桥",[["从阻温曲线查 20 ℃ 与 70 ℃ 对应电阻","part:2","用上个实验标定的同一探头查 Rₜ₁、Rₜ₂。让 R₁＝R₂，并按 70 ℃ 时需达到 50 μA 的条件计算比例臂。"],["核对桥臂、接线与量程开关","part:3","根据图 14-4、14-5 查桥臂和微安表的位置。焊接、检线及独立复测桥臂时，开关置 1 挡断开。"]]],["先设零点，再设满量程",[["合闸并用 20 ℃ 等效阻值调零","[data-t14-zero]","合上电源，选择「NTC 温度计」。在 3 挡把电阻箱设为 20 ℃ 的等效值，调 R₃ 使表针归零。"],["保持 R₃，用 70 ℃ 等效阻值调满度","[data-t14-span]","保持刚确定的 R₃。把电阻箱换成 70 ℃ 对应的阻值，调串联 R 直到微安表指向 50 μA。"],["用 2 挡设置机内满度参考","[data-t14-check]","切到 2 挡，调 R₄ 使表针也满偏。使用前可借这只内置电阻复核满度。"]]],["刻表盘，用恒温水浴检验",[["标定 20–70 ℃ 的 21 个刻度","[data-t14-calibrate]","在 3 挡用电阻箱替代探头，从 20 ℃ 到 70 ℃ 每 5 ℃ 取得一组温度和微安表读数。展开标定表查看刻度疏密。"],["换回设计时的那只 NTC","[data-t14-probe]","标定完成后把电阻箱换回原探头。改变水浴温度，观察表针和温度示值一起变化。"],["测 32 ℃ 和 58 ℃，比较示值误差","[data-t14-temperature]","依次设定两个恒温点，点「保存本次测温」。核对表中的示值减去浴温所得的温差，以及温差的绝对值占浴温的比例。"],["解释为什么要逐点标定表盘","quiz","先想同样大小的温升在不同温区是否产生相同的电流改变量，再判断如何为表盘标温度。"]]],["用 PTC 设报警门槛",[["在 60 ℃ 调单温报警","[data-t14-mode]","选「单温报警」。把水浴调到 60 ℃，点「60 ℃ 调 R₃」，再比较略低和略高于门槛时的红灯。"],["让红灯和蓝灯先后触发","[data-t14-mode]","选「双温报警」，按 60 ℃ 重新调试。分别在低于 60 ℃、60–90 ℃、高于 90 ℃ 的温度记录两灯状态。"]]],["对照本校讲义",[["读“本校讲义”一节","part:7","对照本校讲义核对任务分级、仪器参数、提交要求和思考题。与前面各节不一致的地方，以这一节为准。"]]]],[1,1,2,6,10,9,12]);</script>
+})([["用同一只 NTC 设计电桥",[["从阻温曲线查 20 ℃ 与 70 ℃ 对应电阻","part:2","用上个实验标定的同一探头查 Rₜ₁、Rₜ₂。让 R₁＝R₂，并按 70 ℃ 时需达到 50 μA 的条件计算比例臂。"],["核对桥臂、接线与量程开关","part:3","根据图 14-4、14-5 查桥臂和微安表的位置。焊接、检线及独立复测桥臂时，开关置 1 挡断开。"]]],["先设零点，再设满量程",[["合闸并用 20 ℃ 等效阻值调零","[data-t14-zero]","合上电源，选择「NTC 温度计」。在 3 挡把电阻箱设为 20 ℃ 的等效值，调 R₃ 使表针归零。"],["保持 R₃，用 70 ℃ 等效阻值调满度","[data-t14-span]","保持刚确定的 R₃。把电阻箱换成 70 ℃ 对应的阻值，调串联 R 直到微安表指向 50 μA。"],["用 2 挡设置机内满度参考","[data-t14-check]","切到 2 挡，调 R₄ 使表针也满偏。使用前可借这只内置电阻复核满度。"]]],["刻表盘，用恒温水浴检验",[["标定 20–70 ℃ 的 21 个刻度","[data-t14-calibrate]","在 3 挡用电阻箱替代探头，从 20 ℃ 到 70 ℃ 每 5 ℃ 取得一组温度和微安表读数。展开标定表查看刻度疏密。"],["换回设计时的那只 NTC","[data-t14-probe]","标定完成后把电阻箱换回原探头。改变水浴温度，观察表针和温度示值一起变化。"],["测 32 ℃ 和 58 ℃，比较示值误差","[data-t14-temperature]","依次设定两个恒温点，点「保存本次测温」。核对表中的示值减去浴温所得的温差，以及温差的绝对值占浴温的比例。"]]],["用 PTC 设报警门槛",[["在 60 ℃ 调单温报警","[data-t14-mode]","选「单温报警」。把水浴调到 60 ℃，点「60 ℃ 调 R₃」，再比较略低和略高于门槛时的红灯。"],["让红灯和蓝灯先后触发","[data-t14-mode]","选「双温报警」，按 60 ℃ 重新调试。分别在低于 60 ℃、60–90 ℃、高于 90 ℃ 的温度记录两灯状态。"]]],["对照本校讲义",[["读“本校讲义”一节","part:7","对照本校讲义核对任务分级、仪器参数、提交要求和思考题。与前面各节不一致的地方，以这一节为准。"]]]],[1,1,2,6,9,8,11]);</script>
+<template id="physlab-exam-entry"><section class="physlab-exam physlab-exam-entry" id="exam-entry" aria-labelledby="exam-entry-title"><div class="exam-head"><h2 id="exam-entry-title">入门测</h2><span class="exam-count">共 8 题</span></div><p class="exam-lead">进实验室之前先做一遍。题目整理自往届入门测（预习测）题库，点 ▶ 查看答案；答案仅供参考，以考试系统为准。</p><ol class="exam-list"><li><p class="exam-q">使用半导体温度计测量温度时，应使得热敏电阻工作在其伏安特性曲线的哪个区域？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>小电流线性区。</p></div></details></li><li><p class="exam-q">温度对实验中使用的热敏电阻的电阻值有很大影响，下列说法不正确的是：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>随着温度的升高，原子热运动的加剧会阻碍电子的运动，所以温度上升会使热敏电阻的电阻值增大。</p></div></details></li><li><p class="exam-q">在焊接电路的过程中，以下说法正确的是：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>使用电烙铁时，要注意不要让烙铁头触碰身体或其他仪器的导线。</p></div></details></li><li><p class="exam-q">本实验中使用下面哪种元器件为温度传感器？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>负温度系数半导体热敏电阻。</p></div></details></li><li><p class="exam-q">半导体温度计测量温度，指针稳定不动时，电桥平衡。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>错误</p></div></details></li><li><p class="exam-q">焊接电路时，开关应置于 1 档，电流表的“+”极应最后与 E 点连接。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>正确</p></div></details></li><li><p class="exam-q">通常情况下，半导体电阻对温度变化的反应不如金属电阻明显。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>错误</p></div></details></li><li><p class="exam-q">本实验使用的热敏电阻，电阻随温度的增加而线性下降。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>错误</p></div></details></li></ol></section></template>
+<template id="physlab-exam-exit"><section class="physlab-exam physlab-exam-exit" id="exam-exit" aria-labelledby="exam-exit-title"><div class="exam-head"><h2 id="exam-exit-title">出门测</h2><span class="exam-count">共 6 题</span></div><p class="exam-lead">做完实验再来自测。题目整理自往届出门测题库，点 ▶ 查看答案；答案仅供参考，以考试系统为准。</p><ol class="exam-list"><li><p class="exam-q">关于温度计测试内容，下列说法正确的是：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>恒温水浴箱的温度应由水银温度计读出，不能使用水浴箱设置的温度。</p></div></details></li><li><p class="exam-q">可变电阻器 R 的主要作用是：（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>调节 V<sub>CD</sub></p></div></details></li><li><p class="exam-q">若一个已经标定好的半导体温度计使用一段时间后，将开关打到 2 挡，发现指针偏离了满刻度位置，此时需要（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>调节 R</p></div></details></li><li><p class="exam-q">在标定好的微安计表盘上，温度值有什么特征？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>低温处稀疏、高温处密集。</p></div></details></li><li><p class="exam-q">可调电阻 R₁、R₂ 的调节方式应选择先粗调，再细调。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>正确</p></div></details></li><li><p class="exam-q">使用半导体温度计测量温度时，若 R₁、R₂ 的值不小心改变了，可直接用万用表重新测量并调节 R₁ 和 R₂。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>错误</p></div></details></li></ol></section></template>
+<style id="physlab-exam-style">
+.physlab-exam { margin: 22px 0 28px; padding: 18px clamp(14px, 3vw, 24px) 20px; border: 1px solid var(--lab-line, #d6dce1); border-radius: 12px; background: var(--lab-panel, #fff); color: var(--lab-ink, #141b21); font: 15px/1.75 var(--lab-font, system-ui, 'Microsoft YaHei', sans-serif); }
+.physlab-exam-entry { border-top: 4px solid var(--lab-signal, #875200); }
+.physlab-exam-exit { border-bottom: 4px solid var(--lab-signal, #875200); }
+.physlab-exam .exam-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.physlab-exam h2 { margin: 0; font-size: 1.35rem; }
+.physlab-exam h3 { margin: 18px 0 4px; font-size: 1rem; color: var(--lab-muted, #46525d); }
+.physlab-exam .exam-count { color: var(--lab-muted, #46525d); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-lead { margin: 6px 0 4px; color: var(--lab-muted, #46525d); font-size: .92rem; }
+.physlab-exam .exam-list { margin: 8px 0 0; padding-inline-start: 1.9em; }
+.physlab-exam .exam-list > li { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-list > li:last-child { border-bottom: 0; }
+.physlab-exam .exam-list > li::marker { color: var(--lab-muted, #46525d); font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-q, .physlab-exam .exam-options { margin: 0; padding: 0; border: 0; }
+.physlab-exam .exam-options { margin-top: 4px; padding-left: .2em; color: var(--lab-ink, #141b21); }
+.physlab-exam .exam-figure { margin: 8px 0 2px; }
+.physlab-exam .exam-figure img { display: block; max-width: min(100%, 520px); height: auto; border-radius: 6px; background: #fff; border: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-answer { margin-top: 6px; padding: 0; border: 0; background: none; }
+.physlab-exam .exam-answer > summary { display: inline-flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; user-select: none; padding: 2px 10px 2px 8px; border-radius: 999px; border: 1px solid var(--lab-line, #d6dce1); color: var(--lab-signal, #875200); font-size: .88rem; font-weight: 600; }
+.physlab-exam .exam-answer > summary::-webkit-details-marker { display: none; }
+.physlab-exam .exam-answer > summary::marker { content: ''; }
+.physlab-exam .exam-answer > summary::before { content: '▶'; display: inline-block; font-size: .72em; transition: transform .15s ease; }
+.physlab-exam .exam-answer[open] > summary::before { transform: rotate(90deg); }
+.physlab-exam .exam-answer > summary:focus-visible { outline: 2px solid var(--lab-signal, #875200); outline-offset: 2px; }
+.physlab-exam .exam-answer-body { margin-top: 8px; padding: 8px 12px; border-left: 3px solid var(--lab-signal, #875200); background: var(--lab-signal-soft, #f8eed8); border-radius: 0 8px 8px 0; }
+.physlab-exam .exam-answer-body p, .physlab-exam .exam-answer-body ul { margin: 0; }
+.physlab-exam .exam-answer-body ul { padding-inline-start: 1.2em; }
+.physlab-exam .exam-note { margin-top: 6px !important; color: var(--lab-muted, #46525d); font-size: .88rem; }
+.exam-jump { margin: 8px 0 0; font-size: .92rem; }
+.exam-jump a { color: var(--lab-signal, #875200); margin-right: 14px; }
+@media (prefers-reduced-motion: reduce) { .physlab-exam .exam-answer > summary::before { transition: none; } }
+@media print { .physlab-exam .exam-answer > div { display: block; } }
+</style>
+<script id="physlab-exam">(function placeExams() {
+  // 原有的实验台检查题不再显示
+  document.querySelectorAll('.rig-question').forEach(node => node.remove());
+  const take = id => { const t = document.getElementById(id); return t ? t.content.firstElementChild : null; };
+  const entry = take('physlab-exam-entry'), exit = take('physlab-exam-exit');
+  if (!entry && !exit) return;
+  const article = document.querySelector('.unit-content > .lesson, main > article.lesson');
+  if (article) {
+    const hero = article.querySelector(':scope > header.hero');
+    if (entry) (hero ? hero.after(entry) : article.prepend(entry));
+    if (exit) article.append(exit);
+    if (hero) {
+      const jump = document.createElement('p');
+      jump.className = 'exam-jump';
+      jump.innerHTML = (entry ? '<a href="#exam-entry">↓ 入门测</a>' : '') + (exit ? '<a href="#exam-exit">↓ 出门测</a>' : '');
+      hero.append(jump);
+    }
+    return;
+  }
+  const frame = document.getElementById('codex-visualization');
+  const first = document.querySelector('.physlab-handout') || frame || document.body.firstElementChild;
+  const wrap = node => { const box = document.createElement('div'); box.className = 'physlab-exam-wrap'; box.style.cssText = 'max-width:980px;margin:0 auto;padding:0 clamp(12px,3vw,24px)'; box.append(node); return box; };
+  if (entry) first.before(wrap(entry));
+  if (exit) (frame || document.body.lastElementChild).after(wrap(exit));
+})();</script>
 </body>
 </html>

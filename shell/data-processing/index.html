@@ -58,11 +58,9 @@
             <div class="results-heading">
               <h3 id="result-title" tabindex="-1">计算结果</h3>
               <div class="result-actions">
-                <button class="btn btn-ghost" type="button" id="copy-result" hidden>复制结果</button>
-                <button class="btn" type="button" id="export-report" aria-haspopup="dialog" hidden>导出报告</button>
+                <button class="btn btn-ghost" type="button" id="copy-result" hidden>复制结果</button>
               </div>
-            </div>
-            <p class="message" id="export-status" role="status" hidden></p>
+            </div>
             <div id="result-summary" class="result-summary" aria-live="polite"></div>
             <div id="chart" class="chart" hidden></div>
             <div id="result-detail" class="result-detail"></div>
@@ -77,25 +75,7 @@
       <div id="study-content"></div>
     </div>
     <noscript><p class="message">请启用 JavaScript 使用计算工具。<a href="./study.html">打开教材详解</a></p></noscript>
-  </main>
-  <dialog class="report-dialog" id="report-dialog" aria-labelledby="report-dialog-title" aria-describedby="report-form-hint">
-    <h2 id="report-dialog-title">填写报告信息</h2>
-    <p id="report-form-hint">姓名、学号和班级可保存在此浏览器。各项也可留空，稍后在 Word 中补填。</p>
-    <form id="report-form" method="dialog" autocomplete="off">
-      <div class="fields">
-        <label class="field">姓名<input name="name" autofocus></label>
-        <label class="field">学号<input name="studentId" spellcheck="false"></label>
-        <label class="field">班级<input name="className"></label>
-        <label class="field">实验日期<input name="experimentDate" type="date"></label>
-        <label class="field check full"><span>在此浏览器记住资料</span><input id="remember-report-student" type="checkbox" checked></label>
-      </div>
-      <p class="message" id="report-form-status" role="status" hidden></p>
-      <div class="report-actions">
-        <button class="btn btn-ghost" id="cancel-report" type="button">取消</button>
-        <button class="btn calculate" id="download-report" type="submit">下载 Word</button>
-      </div>
-    </form>
-  </dialog>
-  <script type="module" src="./app/app.mjs?v=remember-report"></script>
+  </main>
+  <script type="module" src="./app/app.mjs?v=20261205"></script>
 </body>
 </html>

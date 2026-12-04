@@ -3400,6 +3400,66 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
   window.addEventListener('hashchange',followFragment);
   mark(steps[0]);
   followFragment();
-})([["辨认电源与表头",[["区分电池、检流计与微安表","part:1","先辨认待测电池盒、参考供电盒和电阻箱。检流计用来找零差，100 μA 表头用来读电流。"],["认清制流与分压的接线","part:3","对照图 12-6、12-7 找到滑片 C。制流串入电阻，分压从 B、C 取输出。合闸前先把输出调小。"]]],["测表头内阻，改装 2 V 档",[["给表头内阻测量供电","[data-dc-power]","打开参考电源，把测量接法切到「量表头内阻」。观察比较支路的偏转和电压差。"],["调电阻箱至零并记录内阻","[data-dc-resistance]","调整电阻箱，使检流计从两侧逼近零位，按「记录读数」。读出 Rᵍ，计算改装到 2.00 V 所需的串联电阻。"]]],["用补偿法测开路电压",[["找标准支路的平衡点","[data-dc-target]","切回「补偿法测开路电压」，在「标准 Eₛ」支路调箱值，指零后记录 Rₛ。"],["切换待测支路重找零点","[data-dc-record]","保持参考主回路条件，切到「待测 Eₓ」，再次调到零并记录 Rₓ。两次比较共用同一个参考电流。"],["用两次平衡阻值求电动势","[data-dc-result]","在读数区核对 Eₓ＝EₛRₓ/Rₛ。解释检流计指零时为何可以近似得到电池的开路电压。"]]],["观察负载，再检验改装表",[["多档负载描出 U–I 曲线","[data-dc-mode]","切到「负载与等效短路」，改变负载电阻并记录相应的端电压和电流。观察串联二极管怎样影响曲线形状。"],["读仿真的等效短路电流","[data-dc-resistance]","在负载模式把设定值逐渐减小，最后调到 0 Ω 并记录等效短路电流。对照已测的非零负载点。"],["校准满度并核查中间点","[data-dc-mode]","切到「校准 2 V 表」。先用 2.0 V 调串联电阻到满偏，再换几个较低标准电压，记录换算示值和偏差。"],["判断补偿法为何要归零再读","quiz","比较检流计偏转和归零时待测支路中的电流。想一想有电流通过电池时，电池内阻如何影响端电压。"]]],["对照本校讲义",[["读“本校讲义”一节","part:7","对照本校讲义核对任务分级、仪器参数、提交要求和思考题。与前面各节不一致的地方，以这一节为准。"]]]],[1,3,2,5,8,11,12]);</script>
+})([["辨认电源与表头",[["区分电池、检流计与微安表","part:1","先辨认待测电池盒、参考供电盒和电阻箱。检流计用来找零差，100 μA 表头用来读电流。"],["认清制流与分压的接线","part:3","对照图 12-6、12-7 找到滑片 C。制流串入电阻，分压从 B、C 取输出。合闸前先把输出调小。"]]],["测表头内阻，改装 2 V 档",[["给表头内阻测量供电","[data-dc-power]","打开参考电源，把测量接法切到「量表头内阻」。观察比较支路的偏转和电压差。"],["调电阻箱至零并记录内阻","[data-dc-resistance]","调整电阻箱，使检流计从两侧逼近零位，按「记录读数」。读出 Rᵍ，计算改装到 2.00 V 所需的串联电阻。"]]],["用补偿法测开路电压",[["找标准支路的平衡点","[data-dc-target]","切回「补偿法测开路电压」，在「标准 Eₛ」支路调箱值，指零后记录 Rₛ。"],["切换待测支路重找零点","[data-dc-record]","保持参考主回路条件，切到「待测 Eₓ」，再次调到零并记录 Rₓ。两次比较共用同一个参考电流。"],["用两次平衡阻值求电动势","[data-dc-result]","在读数区核对 Eₓ＝EₛRₓ/Rₛ。解释检流计指零时为何可以近似得到电池的开路电压。"]]],["观察负载，再检验改装表",[["多档负载描出 U–I 曲线","[data-dc-mode]","切到「负载与等效短路」，改变负载电阻并记录相应的端电压和电流。观察串联二极管怎样影响曲线形状。"],["读仿真的等效短路电流","[data-dc-resistance]","在负载模式把设定值逐渐减小，最后调到 0 Ω 并记录等效短路电流。对照已测的非零负载点。"],["校准满度并核查中间点","[data-dc-mode]","切到「校准 2 V 表」。先用 2.0 V 调串联电阻到满偏，再换几个较低标准电压，记录换算示值和偏差。"]]],["对照本校讲义",[["读“本校讲义”一节","part:7","对照本校讲义核对任务分级、仪器参数、提交要求和思考题。与前面各节不一致的地方，以这一节为准。"]]]],[1,3,2,5,8,10,11]);</script>
+<template id="physlab-exam-entry"><section class="physlab-exam physlab-exam-entry" id="exam-entry" aria-labelledby="exam-entry-title"><div class="exam-head"><h2 id="exam-entry-title">入门测</h2><span class="exam-count">共 5 题</span></div><p class="exam-lead">进实验室之前先做一遍。题目整理自往届入门测（预习测）题库，点 ▶ 查看答案；答案仅供参考，以考试系统为准。</p><ol class="exam-list"><li><p class="exam-q">正弦交流信号经全波整流电路后的信号，其纹波系数大约为：（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>> 50%</p></div></details></li><li><p class="exam-q">以下对直流电描述不正确的是：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>白炽灯只能用直流电才能工作。</p></div></details></li><li><p class="exam-q">直接用电压表测量电源的开路电压，理论上测量值比实际值（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>小</p></div></details></li><li><p class="exam-q">整流滤波电路中，同样电容大小和信号源情况下，纹波系数和负载的关系：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>纹波系数随着负载的增大而减小。</p></div></details></li><li><p class="exam-q">不能用电流表直接测量电源的短路电流，以下原因中不正确的是：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>电流表量程不够大；电流测量精度不够。</p></div></details></li></ol></section></template>
+<template id="physlab-exam-exit"><section class="physlab-exam physlab-exam-exit" id="exam-exit" aria-labelledby="exam-exit-title"><div class="exam-head"><h2 id="exam-exit-title">出门测</h2><span class="exam-count">共 5 题</span></div><p class="exam-lead">做完实验再来自测。题目整理自往届出门测题库，点 ▶ 查看答案；答案仅供参考，以考试系统为准。</p><ol class="exam-list"><li><p class="exam-q">是否可以用 U–I 曲线外推法测量干电池的开路电压和短路电流，为什么？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>不可以，因为电池是非线性内阻电源。</p></div></details></li><li><p class="exam-q">同样信号源和整流滤波电路下负载功率和纹波系数与负载大小的关系：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>负载在某一值时，功率最大；负载越大，纹波系数越小。</p></div></details></li><li><p class="exam-q">保持信号源参数不变情况下，电容对输出功率是否有影响？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>有，电容大的可以有更大的输出功率。</p></div></details></li><li><p class="exam-q">大电容是否有更好的输出特性，是否电容越大越好？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>是；否</p></div></details></li><li><p class="exam-q">在精度要求不高的情况下，为了快速获知电源的开路电压，是否可以直接用万用表进行测量？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>可以</p></div></details></li></ol></section></template>
+<style id="physlab-exam-style">
+.physlab-exam { margin: 22px 0 28px; padding: 18px clamp(14px, 3vw, 24px) 20px; border: 1px solid var(--lab-line, #d6dce1); border-radius: 12px; background: var(--lab-panel, #fff); color: var(--lab-ink, #141b21); font: 15px/1.75 var(--lab-font, system-ui, 'Microsoft YaHei', sans-serif); }
+.physlab-exam-entry { border-top: 4px solid var(--lab-signal, #875200); }
+.physlab-exam-exit { border-bottom: 4px solid var(--lab-signal, #875200); }
+.physlab-exam .exam-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.physlab-exam h2 { margin: 0; font-size: 1.35rem; }
+.physlab-exam h3 { margin: 18px 0 4px; font-size: 1rem; color: var(--lab-muted, #46525d); }
+.physlab-exam .exam-count { color: var(--lab-muted, #46525d); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-lead { margin: 6px 0 4px; color: var(--lab-muted, #46525d); font-size: .92rem; }
+.physlab-exam .exam-list { margin: 8px 0 0; padding-inline-start: 1.9em; }
+.physlab-exam .exam-list > li { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-list > li:last-child { border-bottom: 0; }
+.physlab-exam .exam-list > li::marker { color: var(--lab-muted, #46525d); font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-q, .physlab-exam .exam-options { margin: 0; padding: 0; border: 0; }
+.physlab-exam .exam-options { margin-top: 4px; padding-left: .2em; color: var(--lab-ink, #141b21); }
+.physlab-exam .exam-figure { margin: 8px 0 2px; }
+.physlab-exam .exam-figure img { display: block; max-width: min(100%, 520px); height: auto; border-radius: 6px; background: #fff; border: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-answer { margin-top: 6px; padding: 0; border: 0; background: none; }
+.physlab-exam .exam-answer > summary { display: inline-flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; user-select: none; padding: 2px 10px 2px 8px; border-radius: 999px; border: 1px solid var(--lab-line, #d6dce1); color: var(--lab-signal, #875200); font-size: .88rem; font-weight: 600; }
+.physlab-exam .exam-answer > summary::-webkit-details-marker { display: none; }
+.physlab-exam .exam-answer > summary::marker { content: ''; }
+.physlab-exam .exam-answer > summary::before { content: '▶'; display: inline-block; font-size: .72em; transition: transform .15s ease; }
+.physlab-exam .exam-answer[open] > summary::before { transform: rotate(90deg); }
+.physlab-exam .exam-answer > summary:focus-visible { outline: 2px solid var(--lab-signal, #875200); outline-offset: 2px; }
+.physlab-exam .exam-answer-body { margin-top: 8px; padding: 8px 12px; border-left: 3px solid var(--lab-signal, #875200); background: var(--lab-signal-soft, #f8eed8); border-radius: 0 8px 8px 0; }
+.physlab-exam .exam-answer-body p, .physlab-exam .exam-answer-body ul { margin: 0; }
+.physlab-exam .exam-answer-body ul { padding-inline-start: 1.2em; }
+.physlab-exam .exam-note { margin-top: 6px !important; color: var(--lab-muted, #46525d); font-size: .88rem; }
+.exam-jump { margin: 8px 0 0; font-size: .92rem; }
+.exam-jump a { color: var(--lab-signal, #875200); margin-right: 14px; }
+@media (prefers-reduced-motion: reduce) { .physlab-exam .exam-answer > summary::before { transition: none; } }
+@media print { .physlab-exam .exam-answer > div { display: block; } }
+</style>
+<script id="physlab-exam">(function placeExams() {
+  // 原有的实验台检查题不再显示
+  document.querySelectorAll('.rig-question').forEach(node => node.remove());
+  const take = id => { const t = document.getElementById(id); return t ? t.content.firstElementChild : null; };
+  const entry = take('physlab-exam-entry'), exit = take('physlab-exam-exit');
+  if (!entry && !exit) return;
+  const article = document.querySelector('.unit-content > .lesson, main > article.lesson');
+  if (article) {
+    const hero = article.querySelector(':scope > header.hero');
+    if (entry) (hero ? hero.after(entry) : article.prepend(entry));
+    if (exit) article.append(exit);
+    if (hero) {
+      const jump = document.createElement('p');
+      jump.className = 'exam-jump';
+      jump.innerHTML = (entry ? '<a href="#exam-entry">↓ 入门测</a>' : '') + (exit ? '<a href="#exam-exit">↓ 出门测</a>' : '');
+      hero.append(jump);
+    }
+    return;
+  }
+  const frame = document.getElementById('codex-visualization');
+  const first = document.querySelector('.physlab-handout') || frame || document.body.firstElementChild;
+  const wrap = node => { const box = document.createElement('div'); box.className = 'physlab-exam-wrap'; box.style.cssText = 'max-width:980px;margin:0 auto;padding:0 clamp(12px,3vw,24px)'; box.append(node); return box; };
+  if (entry) first.before(wrap(entry));
+  if (exit) (frame || document.body.lastElementChild).after(wrap(exit));
+})();</script>
 </body>
 </html>
