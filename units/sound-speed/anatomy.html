@@ -3754,6 +3754,66 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
   window.addEventListener('hashchange',followFragment);
   mark(steps[0]);
   followFragment();
-})([["接线并找到换能器的工作频率",[["认出压电发射、接收与示波器通道","part:1","按教材图追踪信号发生器到发射换能器、接收换能器到示波器的线路，区分距离标尺与示波器电压读数。"],["两面平行，固定距离后扫频","[data-audio-f]","开机并选空气驻波模式，让两换能器的面正对。在约 5 cm 处固定接收端，在 34–38 kHz 范围扫频，取接收振幅最大时的频率。"]]],["用空气驻波测一遍声速",[["移动接收端，标出第一个振幅最大点","[data-audio-x]","固定频率，只移动接收端。接近最大点后用微调从两侧逼近，在振幅峰值处记下小车坐标。"],["沿同向找后续峰值并逐项记录","[data-log]","边移动边记录连续极大值。教材要求多点读数，空气驻波可逐个记录 12 个峰，避免把途中谷值当成同类点。"],["由峰位拟合求波长、声速与不确定度","part:5","给各峰编号，拟合峰位对序号的直线。斜率为 λ/2，用它算声速与 95% 置信水平的不确定度，再与记录气温对应的理论值比较。"]]],["用相位法复测并区分液体装置",[["把示波器切为 X–Y，观察李萨如图形","[data-audio-mode]","选择相位法，移动接收端观察椭圆变成直线。给直线斜率标上正负，作为下一步的相位判据。"],["按斜率正负交替记录 12 个相位点","[data-audio-next]","逐个微调到直线并记坐标。相邻正、负斜率直线间隔 λ/2，同斜率的下一条直线间隔 λ。"],["核对教材中水或酒精的十个相位点","part:4","找到液体相位法的布置图，确认介质、浸没状态和换能器位置。按教材的相位判据整理十个坐标，并用液体中的波长计算。"]]],["用两根固体棒消去固定延迟",[["切到时差法，读两根同材棒的传播时间","[data-audio-mode]","在时差法里选择同一材质的两根不同长度棒。标出发射与接收脉冲的同一特征位置，读取各自的时间差。"],["用长度差与时差求固体声速","part:3","把两组棒长与时间填共同的对照表，计算 v=(L₂−L₁)/(t₂−t₁)。说明差分怎样消去仪器固定延迟。"],["用一对驻波峰位反推波长","quiz","取两次连续最大信号之间的坐标差，判断需要把这个间距乘几才能得到波长。"]]],["对照本校讲义",[["读“本校讲义”一节","part:7","对照本校讲义核对任务分级、仪器参数、提交要求和思考题。与前面各节不一致的地方，以这一节为准。"]]]],[1,2,10,8,5,11,12]);</script>
+})([["接线并找到换能器的工作频率",[["认出压电发射、接收与示波器通道","part:1","按教材图追踪信号发生器到发射换能器、接收换能器到示波器的线路，区分距离标尺与示波器电压读数。"],["两面平行，固定距离后扫频","[data-audio-f]","开机并选空气驻波模式，让两换能器的面正对。在约 5 cm 处固定接收端，在 34–38 kHz 范围扫频，取接收振幅最大时的频率。"]]],["用空气驻波测一遍声速",[["移动接收端，标出第一个振幅最大点","[data-audio-x]","固定频率，只移动接收端。接近最大点后用微调从两侧逼近，在振幅峰值处记下小车坐标。"],["沿同向找后续峰值并逐项记录","[data-log]","边移动边记录连续极大值。教材要求多点读数，空气驻波可逐个记录 12 个峰，避免把途中谷值当成同类点。"],["由峰位拟合求波长、声速与不确定度","part:5","给各峰编号，拟合峰位对序号的直线。斜率为 λ/2，用它算声速与 95% 置信水平的不确定度，再与记录气温对应的理论值比较。"]]],["用相位法复测并区分液体装置",[["把示波器切为 X–Y，观察李萨如图形","[data-audio-mode]","选择相位法，移动接收端观察椭圆变成直线。给直线斜率标上正负，作为下一步的相位判据。"],["按斜率正负交替记录 12 个相位点","[data-audio-next]","逐个微调到直线并记坐标。相邻正、负斜率直线间隔 λ/2，同斜率的下一条直线间隔 λ。"],["核对教材中水或酒精的十个相位点","part:4","找到液体相位法的布置图，确认介质、浸没状态和换能器位置。按教材的相位判据整理十个坐标，并用液体中的波长计算。"]]],["用两根固体棒消去固定延迟",[["切到时差法，读两根同材棒的传播时间","[data-audio-mode]","在时差法里选择同一材质的两根不同长度棒。标出发射与接收脉冲的同一特征位置，读取各自的时间差。"],["用长度差与时差求固体声速","part:3","把两组棒长与时间填共同的对照表，计算 v=(L₂−L₁)/(t₂−t₁)。说明差分怎样消去仪器固定延迟。"]]],["对照本校讲义",[["读“本校讲义”一节","part:7","对照本校讲义核对任务分级、仪器参数、提交要求和思考题。与前面各节不一致的地方，以这一节为准。"]]]],[1,2,10,8,5,10,11]);</script>
+<template id="physlab-exam-entry"><section class="physlab-exam physlab-exam-entry" id="exam-entry" aria-labelledby="exam-entry-title"><div class="exam-head"><h2 id="exam-entry-title">入门测</h2><span class="exam-count">共 11 题</span></div><p class="exam-lead">进实验室之前先做一遍。题目整理自往届入门测（预习测）题库，点 ▶ 查看答案；答案仅供参考，以考试系统为准。</p><ol class="exam-list"><li><p class="exam-q">采用共振法和相位法测声速时，相邻两次测量的位置差值为声波的半个波长，这样有利于换能器在有限的移动范围内，测得多个数据进行处理，从而减少测量误差。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>正确</p></div></details></li><li><p class="exam-q">采用共振法和相位法测声速时，相邻两次测量的位置差值为声波的一个波长，这样有利于换能器在有限的移动范围内，测得多个数据进行处理，从而减少测量误差。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>错误</p></div></details></li><li><p class="exam-q">声速在气体中传播的速度与温度、比热容、摩尔质量、气体的成分、相对湿度等参数相关。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>正确</p></div></details></li><li><p class="exam-q">声速在气体中传播的速度与温度、比热容、摩尔质量、气体的成分、相对湿度等参数无关。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>错误</p></div></details></li><li><p class="exam-q">声速测量仪中，作为超声波发生器的压电陶瓷换能器利用的是：（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>逆压电效应</p></div></details></li><li><p class="exam-q">声速测量仪中，作为超声波接收器的压电陶瓷换能器利用的是：（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>正压电效应</p></div></details></li><li><p class="exam-q">下列选项中，哪个不是超声波的特点？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>超声波在传播过程中易发散</p></div></details></li><li><p class="exam-q">下列选项中，哪个是超声波的特点？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>超声波的频率比较高</p></div></details></li><li><p class="exam-q">形成驻波的条件是两个波的频率、传播速度、传播方向？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>相同，相同，不同</p></div></details></li><li><p class="exam-q">声速实验中采用相位比较法测量波长时，可以通过观察李萨如图形判断相位差。李萨如图形一般是稳定的椭圆。当相位差为（　　）时，可以观察到二、四象限的直线。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>π</p></div></details></li><li><p class="exam-q">声速实验中采用相位比较法测量波长时，可以通过观察李萨如图形判断相位差。李萨如图形一般是稳定的椭圆。当相位差为（　　）时，可以观察到一、三象限的直线。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>0</p></div></details></li></ol></section></template>
+<template id="physlab-exam-exit"><section class="physlab-exam physlab-exam-exit" id="exam-exit" aria-labelledby="exam-exit-title"><div class="exam-head"><h2 id="exam-exit-title">出门测</h2><span class="exam-count">共 8 题</span></div><p class="exam-lead">做完实验再来自测。题目整理自往届出门测题库，点 ▶ 查看答案；答案仅供参考，以考试系统为准。</p><ol class="exam-list"><li><p class="exam-q">相位比较法中，李萨如图形从一三象限的直线变换到二四象限的直线时，换能器之间的距离改变了：（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>二分之一个波长</p></div></details></li><li><p class="exam-q">声速测量仪中，作为超声波接收器的压电陶瓷换能器利用的是：（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>正压电效应</p></div></details></li><li><p class="exam-q">声速测量仪中，作为超声波发射器的压电陶瓷换能器利用的是：（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>逆压电效应</p></div></details></li><li><p class="exam-q">干涉法测量波长实验中，以下关于接收换能器上的信号说法正确的是：（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>位移最小，声压最大</p></div></details></li><li><p class="exam-q">驻波法测波长寻找最大振幅时，如果鼓轮转动使得示波器上的图像恰好刚刚超过最大振幅位置，需要小心把鼓轮调回再次寻找最大值，读出位置读数。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>错误</p></div></details></li><li><p class="exam-q">相同条件下，声音在气体中的速度随温度的升高而增大。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>正确</p></div></details></li><li><p class="exam-q">相同条件下，声音在气体中的速度随温度的升高而减小。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>错误</p></div></details></li><li><p class="exam-q">声速测量中，下列说法正确的是（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>在行波法测声速时，李萨如图形为椭圆时不可记录测量数据。</p></div></details></li></ol></section></template>
+<style id="physlab-exam-style">
+.physlab-exam { margin: 22px 0 28px; padding: 18px clamp(14px, 3vw, 24px) 20px; border: 1px solid var(--lab-line, #d6dce1); border-radius: 12px; background: var(--lab-panel, #fff); color: var(--lab-ink, #141b21); font: 15px/1.75 var(--lab-font, system-ui, 'Microsoft YaHei', sans-serif); }
+.physlab-exam-entry { border-top: 4px solid var(--lab-signal, #875200); }
+.physlab-exam-exit { border-bottom: 4px solid var(--lab-signal, #875200); }
+.physlab-exam .exam-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.physlab-exam h2 { margin: 0; font-size: 1.35rem; }
+.physlab-exam h3 { margin: 18px 0 4px; font-size: 1rem; color: var(--lab-muted, #46525d); }
+.physlab-exam .exam-count { color: var(--lab-muted, #46525d); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-lead { margin: 6px 0 4px; color: var(--lab-muted, #46525d); font-size: .92rem; }
+.physlab-exam .exam-list { margin: 8px 0 0; padding-inline-start: 1.9em; }
+.physlab-exam .exam-list > li { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-list > li:last-child { border-bottom: 0; }
+.physlab-exam .exam-list > li::marker { color: var(--lab-muted, #46525d); font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-q, .physlab-exam .exam-options { margin: 0; padding: 0; border: 0; }
+.physlab-exam .exam-options { margin-top: 4px; padding-left: .2em; color: var(--lab-ink, #141b21); }
+.physlab-exam .exam-figure { margin: 8px 0 2px; }
+.physlab-exam .exam-figure img { display: block; max-width: min(100%, 520px); height: auto; border-radius: 6px; background: #fff; border: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-answer { margin-top: 6px; padding: 0; border: 0; background: none; }
+.physlab-exam .exam-answer > summary { display: inline-flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; user-select: none; padding: 2px 10px 2px 8px; border-radius: 999px; border: 1px solid var(--lab-line, #d6dce1); color: var(--lab-signal, #875200); font-size: .88rem; font-weight: 600; }
+.physlab-exam .exam-answer > summary::-webkit-details-marker { display: none; }
+.physlab-exam .exam-answer > summary::marker { content: ''; }
+.physlab-exam .exam-answer > summary::before { content: '▶'; display: inline-block; font-size: .72em; transition: transform .15s ease; }
+.physlab-exam .exam-answer[open] > summary::before { transform: rotate(90deg); }
+.physlab-exam .exam-answer > summary:focus-visible { outline: 2px solid var(--lab-signal, #875200); outline-offset: 2px; }
+.physlab-exam .exam-answer-body { margin-top: 8px; padding: 8px 12px; border-left: 3px solid var(--lab-signal, #875200); background: var(--lab-signal-soft, #f8eed8); border-radius: 0 8px 8px 0; }
+.physlab-exam .exam-answer-body p, .physlab-exam .exam-answer-body ul { margin: 0; }
+.physlab-exam .exam-answer-body ul { padding-inline-start: 1.2em; }
+.physlab-exam .exam-note { margin-top: 6px !important; color: var(--lab-muted, #46525d); font-size: .88rem; }
+.exam-jump { margin: 8px 0 0; font-size: .92rem; }
+.exam-jump a { color: var(--lab-signal, #875200); margin-right: 14px; }
+@media (prefers-reduced-motion: reduce) { .physlab-exam .exam-answer > summary::before { transition: none; } }
+@media print { .physlab-exam .exam-answer > div { display: block; } }
+</style>
+<script id="physlab-exam">(function placeExams() {
+  // 原有的实验台检查题不再显示
+  document.querySelectorAll('.rig-question').forEach(node => node.remove());
+  const take = id => { const t = document.getElementById(id); return t ? t.content.firstElementChild : null; };
+  const entry = take('physlab-exam-entry'), exit = take('physlab-exam-exit');
+  if (!entry && !exit) return;
+  const article = document.querySelector('.unit-content > .lesson, main > article.lesson');
+  if (article) {
+    const hero = article.querySelector(':scope > header.hero');
+    if (entry) (hero ? hero.after(entry) : article.prepend(entry));
+    if (exit) article.append(exit);
+    if (hero) {
+      const jump = document.createElement('p');
+      jump.className = 'exam-jump';
+      jump.innerHTML = (entry ? '<a href="#exam-entry">↓ 入门测</a>' : '') + (exit ? '<a href="#exam-exit">↓ 出门测</a>' : '');
+      hero.append(jump);
+    }
+    return;
+  }
+  const frame = document.getElementById('codex-visualization');
+  const first = document.querySelector('.physlab-handout') || frame || document.body.firstElementChild;
+  const wrap = node => { const box = document.createElement('div'); box.className = 'physlab-exam-wrap'; box.style.cssText = 'max-width:980px;margin:0 auto;padding:0 clamp(12px,3vw,24px)'; box.append(node); return box; };
+  if (entry) first.before(wrap(entry));
+  if (exit) (frame || document.body.lastElementChild).after(wrap(exit));
+})();</script>
 </body>
 </html>

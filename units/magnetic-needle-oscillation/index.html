@@ -3593,6 +3593,66 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
   window.addEventListener('hashchange',followFragment);
   mark(steps[0]);
   followFragment();
-})([["定针向并标定线圈产生的磁场",[["辨认磁力摆、探头和亥姆霍兹线圈","part:1","按图 17-4 找到同轴的双线圈和悬挂磁针。相同摆动状态重复一次对应一个完整周期。"],["按断电时的针向调整线圈轴","[data-m17-align]","点「对准地磁」，让线圈轴平行于地磁水平分量。这样才可在同一轴上比较线圈场与地磁场。"],["测中心磁场随电流变化","[data-m17-mode]","选「线圈磁场」，把探头移到中点。记录 I＝0 的底值及至少两档非零电流，检查扣除底值后中心场随带符号电流的斜率。"]]],["小角度计时，外推地磁分量",[["辨认同向、反向并选可测电流","[data-m17-sign]","切回「测地磁」，用小电流比较同向、反向的周期。选反向的若干档，留在磁针原平衡方向且远离抵消点。"],["每档计满五周期再记录","[data-m17-release]","以同样的小角度释放，等计时结束再点「记录读数」。可用反向 1.00、1.50、2.00 mA 做三组。"],["从 1/T² 直线的横截距求 B₀","[data-m17-result]","拟合带符号电流与 1/T²，取 1/T²＝0 对应的电流大小。用中心磁场标定斜率乘该电流，得到地磁水平分量。"]]],["改变转动惯量，分开求磁矩",[["记下无配重和有配重的周期","[data-m17-mode]","选「加配重」。先测裸针，再装上两个对称螺帽，保持同一磁场，分别释放并记录。"],["由已知配重算磁矩与转动惯量","part:4","把螺帽视为质点，先算转动惯量增量 ΔJ，再用两次周期的平方差求磁矩和裸针的转动惯量。"]]],["拓展到双针与非简谐振动",[["比较同相、反相和只拨一针","[data-m17-mode]","选「双针耦合」。同一针间距各试三种初态，再改变针间距，观察两种简正频率和能量轮流转移形成的拍。"],["改变释放角，再比较三种阻尼","[data-m17-mode]","选「大角度与阻尼」，先在近似无阻尼下比较 5° 内外的偏角曲线。回到小角度，比较欠阻尼、临界阻尼和过阻尼的回零过程。"],["用合场解释周期为何变长","quiz","固定磁针和释放角，比较反向线圈场变强前后。用回复力矩的大小判断周期变化。"]]],["对照本校讲义",[["读“本校讲义”一节","part:8","对照本校讲义核对任务分级、仪器参数、提交要求和思考题。与前面各节不一致的地方，以这一节为准。"]]]],[1,4,3,8,9,11,11,12]);</script>
+})([["定针向并标定线圈产生的磁场",[["辨认磁力摆、探头和亥姆霍兹线圈","part:1","按图 17-4 找到同轴的双线圈和悬挂磁针。相同摆动状态重复一次对应一个完整周期。"],["按断电时的针向调整线圈轴","[data-m17-align]","点「对准地磁」，让线圈轴平行于地磁水平分量。这样才可在同一轴上比较线圈场与地磁场。"],["测中心磁场随电流变化","[data-m17-mode]","选「线圈磁场」，把探头移到中点。记录 I＝0 的底值及至少两档非零电流，检查扣除底值后中心场随带符号电流的斜率。"]]],["小角度计时，外推地磁分量",[["辨认同向、反向并选可测电流","[data-m17-sign]","切回「测地磁」，用小电流比较同向、反向的周期。选反向的若干档，留在磁针原平衡方向且远离抵消点。"],["每档计满五周期再记录","[data-m17-release]","以同样的小角度释放，等计时结束再点「记录读数」。可用反向 1.00、1.50、2.00 mA 做三组。"],["从 1/T² 直线的横截距求 B₀","[data-m17-result]","拟合带符号电流与 1/T²，取 1/T²＝0 对应的电流大小。用中心磁场标定斜率乘该电流，得到地磁水平分量。"]]],["改变转动惯量，分开求磁矩",[["记下无配重和有配重的周期","[data-m17-mode]","选「加配重」。先测裸针，再装上两个对称螺帽，保持同一磁场，分别释放并记录。"],["由已知配重算磁矩与转动惯量","part:4","把螺帽视为质点，先算转动惯量增量 ΔJ，再用两次周期的平方差求磁矩和裸针的转动惯量。"]]],["拓展到双针与非简谐振动",[["比较同相、反相和只拨一针","[data-m17-mode]","选「双针耦合」。同一针间距各试三种初态，再改变针间距，观察两种简正频率和能量轮流转移形成的拍。"],["改变释放角，再比较三种阻尼","[data-m17-mode]","选「大角度与阻尼」，先在近似无阻尼下比较 5° 内外的偏角曲线。回到小角度，比较欠阻尼、临界阻尼和过阻尼的回零过程。"]]],["对照本校讲义",[["读“本校讲义”一节","part:8","对照本校讲义核对任务分级、仪器参数、提交要求和思考题。与前面各节不一致的地方，以这一节为准。"]]]],[1,4,3,8,9,10,10,11]);</script>
+<template id="physlab-exam-entry"><section class="physlab-exam physlab-exam-entry" id="exam-entry" aria-labelledby="exam-entry-title"><div class="exam-head"><h2 id="exam-entry-title">入门测</h2><span class="exam-count">共 9 题</span></div><p class="exam-lead">进实验室之前先做一遍。题目整理自往届入门测（预习测）题库，点 ▶ 查看答案；答案仅供参考，以考试系统为准。</p><ol class="exam-list"><li><p class="exam-q">亥姆霍兹线圈的等效半径 R 和线圈之间的距离 d 满足什么条件时，两线圈轴线中点的磁场有较好的均匀度，是一个近似的均匀磁场？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>R = d</p></div></details></li><li><p class="exam-q">当两个小磁针构成一个耦合振动系统，由于耦合的存在，磁针的运动形式将更加丰富，下列说法错误的是：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>同相运动的圆频率与小磁针单独运动的圆频率相同</p></div></details></li><li><p class="exam-q">下列说法正确的是：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>亥姆霍兹线圈的两组线圈内的电流大小相等、方向相同</p></div></details></li><li><p class="exam-q">如何处理 αM²/L<sup>β</sup> = |ω² − ω*²|/2，使其可以进行线性拟合以求得 α 和 β？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>等号两侧同时取自然对数</p></div></details></li><li><p class="exam-q">实验中，提供单个磁针摆动的回复力矩为：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>磁力矩</p></div></details></li><li><p class="exam-q">亥姆霍兹线圈的磁场方向应为：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>平行于地磁场水平分量</p><p class="exam-note">注：原题库注明第 6～9 题中有一题与系统答案不符，请自行甄别。</p></div></details></li><li><p class="exam-q">亥姆霍兹线圈两线圈轴线中点处的磁感应强度和电流是什么关系？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>线性关系</p><p class="exam-note">注：原题库注明第 6～9 题中有一题与系统答案不符，请自行甄别。</p></div></details></li><li><p class="exam-q">将两个质量均为 m 的螺母对称地放置在距离磁力摆中心距离 r 的位置上，磁力摆的转动惯量会增加：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>2mr²</p><p class="exam-note">注：原题库注明第 6～9 题中有一题与系统答案不符，请自行甄别。</p></div></details></li><li><p class="exam-q">其它条件不变的情况下，随着转动惯量增加，磁针振动周期？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>变大</p><p class="exam-note">注：原题库注明第 6～9 题中有一题与系统答案不符，请自行甄别。</p></div></details></li></ol></section></template>
+<template id="physlab-exam-exit"><section class="physlab-exam physlab-exam-exit" id="exam-exit" aria-labelledby="exam-exit-title"><div class="exam-head"><h2 id="exam-exit-title">出门测</h2><span class="exam-count">共 5 题</span></div><p class="exam-lead">做完实验再来自测。题目整理自往届出门测题库，点 ▶ 查看答案；答案仅供参考，以考试系统为准。</p><ol class="exam-list"><li><p class="exam-q">拍频随着两个小磁针距离 L 的增加如何变化？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>变小</p></div></details></li><li><p class="exam-q">小磁针的两个螺丝，以及改变转动惯量时拧上去的两个螺母，需要满足：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>螺丝可以被磁铁吸引，螺母不可被磁铁吸引。</p></div></details></li><li><p class="exam-q">本实验中，配重螺母不能是什么材料？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>铁</p></div></details></li><li><p class="exam-q">观察小磁针的耦合运动可以得到什么结论？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>ω₁ > ω₂ > ω₀</p></div></details></li><li><p class="exam-q">测量两个小磁针距离 L 应该：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>测量两磁针质心间的距离</p></div></details></li></ol></section></template>
+<style id="physlab-exam-style">
+.physlab-exam { margin: 22px 0 28px; padding: 18px clamp(14px, 3vw, 24px) 20px; border: 1px solid var(--lab-line, #d6dce1); border-radius: 12px; background: var(--lab-panel, #fff); color: var(--lab-ink, #141b21); font: 15px/1.75 var(--lab-font, system-ui, 'Microsoft YaHei', sans-serif); }
+.physlab-exam-entry { border-top: 4px solid var(--lab-signal, #875200); }
+.physlab-exam-exit { border-bottom: 4px solid var(--lab-signal, #875200); }
+.physlab-exam .exam-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.physlab-exam h2 { margin: 0; font-size: 1.35rem; }
+.physlab-exam h3 { margin: 18px 0 4px; font-size: 1rem; color: var(--lab-muted, #46525d); }
+.physlab-exam .exam-count { color: var(--lab-muted, #46525d); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-lead { margin: 6px 0 4px; color: var(--lab-muted, #46525d); font-size: .92rem; }
+.physlab-exam .exam-list { margin: 8px 0 0; padding-inline-start: 1.9em; }
+.physlab-exam .exam-list > li { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-list > li:last-child { border-bottom: 0; }
+.physlab-exam .exam-list > li::marker { color: var(--lab-muted, #46525d); font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-q, .physlab-exam .exam-options { margin: 0; padding: 0; border: 0; }
+.physlab-exam .exam-options { margin-top: 4px; padding-left: .2em; color: var(--lab-ink, #141b21); }
+.physlab-exam .exam-figure { margin: 8px 0 2px; }
+.physlab-exam .exam-figure img { display: block; max-width: min(100%, 520px); height: auto; border-radius: 6px; background: #fff; border: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-answer { margin-top: 6px; padding: 0; border: 0; background: none; }
+.physlab-exam .exam-answer > summary { display: inline-flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; user-select: none; padding: 2px 10px 2px 8px; border-radius: 999px; border: 1px solid var(--lab-line, #d6dce1); color: var(--lab-signal, #875200); font-size: .88rem; font-weight: 600; }
+.physlab-exam .exam-answer > summary::-webkit-details-marker { display: none; }
+.physlab-exam .exam-answer > summary::marker { content: ''; }
+.physlab-exam .exam-answer > summary::before { content: '▶'; display: inline-block; font-size: .72em; transition: transform .15s ease; }
+.physlab-exam .exam-answer[open] > summary::before { transform: rotate(90deg); }
+.physlab-exam .exam-answer > summary:focus-visible { outline: 2px solid var(--lab-signal, #875200); outline-offset: 2px; }
+.physlab-exam .exam-answer-body { margin-top: 8px; padding: 8px 12px; border-left: 3px solid var(--lab-signal, #875200); background: var(--lab-signal-soft, #f8eed8); border-radius: 0 8px 8px 0; }
+.physlab-exam .exam-answer-body p, .physlab-exam .exam-answer-body ul { margin: 0; }
+.physlab-exam .exam-answer-body ul { padding-inline-start: 1.2em; }
+.physlab-exam .exam-note { margin-top: 6px !important; color: var(--lab-muted, #46525d); font-size: .88rem; }
+.exam-jump { margin: 8px 0 0; font-size: .92rem; }
+.exam-jump a { color: var(--lab-signal, #875200); margin-right: 14px; }
+@media (prefers-reduced-motion: reduce) { .physlab-exam .exam-answer > summary::before { transition: none; } }
+@media print { .physlab-exam .exam-answer > div { display: block; } }
+</style>
+<script id="physlab-exam">(function placeExams() {
+  // 原有的实验台检查题不再显示
+  document.querySelectorAll('.rig-question').forEach(node => node.remove());
+  const take = id => { const t = document.getElementById(id); return t ? t.content.firstElementChild : null; };
+  const entry = take('physlab-exam-entry'), exit = take('physlab-exam-exit');
+  if (!entry && !exit) return;
+  const article = document.querySelector('.unit-content > .lesson, main > article.lesson');
+  if (article) {
+    const hero = article.querySelector(':scope > header.hero');
+    if (entry) (hero ? hero.after(entry) : article.prepend(entry));
+    if (exit) article.append(exit);
+    if (hero) {
+      const jump = document.createElement('p');
+      jump.className = 'exam-jump';
+      jump.innerHTML = (entry ? '<a href="#exam-entry">↓ 入门测</a>' : '') + (exit ? '<a href="#exam-exit">↓ 出门测</a>' : '');
+      hero.append(jump);
+    }
+    return;
+  }
+  const frame = document.getElementById('codex-visualization');
+  const first = document.querySelector('.physlab-handout') || frame || document.body.firstElementChild;
+  const wrap = node => { const box = document.createElement('div'); box.className = 'physlab-exam-wrap'; box.style.cssText = 'max-width:980px;margin:0 auto;padding:0 clamp(12px,3vw,24px)'; box.append(node); return box; };
+  if (entry) first.before(wrap(entry));
+  if (exit) (frame || document.body.lastElementChild).after(wrap(exit));
+})();</script>
 </body>
 </html>

@@ -1,6 +1,5 @@
 import { tools, defaultToolId, advancedMethods, runAdvancedTool } from './tools.mjs';
 import { mountExperimentImport } from './import-view.mjs';
-import { createReportFile, downloadReport } from './report-download.mjs?v=report-info';
 import { validExperimentSlug } from './experiment-readings.mjs';
 
 const byId = id => document.getElementById(id);
@@ -16,15 +15,6 @@ const chart = byId('chart');
 const error = byId('form-error');
 const copy = byId('copy-result');
 const copyStatus = byId('copy-status');
-const exportButton = byId('export-report');
-const exportStatus = byId('export-status');
-const reportDialog = byId('report-dialog');
-const reportForm = byId('report-form');
-const reportFormStatus = byId('report-form-status');
-const reportSubmit = byId('download-report');
-const reportRemember = byId('remember-report-student');
-const reportStudentKey = 'physlab:report-student:v1';
-const reportStudentFields = ['name', 'studentId', 'className'];
 const choices = new Map();
 let selected;
 let advancedExample;
@@ -32,8 +22,6 @@ let chartUrl;
 let copyText;
 let studyRequest;
 let dataSource;
-let reportSnapshot;
-let reportRequest;
 let importSelectionPending = false;
 
 function element(tag, value, className) {
@@ -202,9 +190,6 @@ function resetResult() {
   copy.hidden = true;
   copyText = '';
   copyStatus.hidden = true;
-  reportSnapshot = undefined;
-  exportButton.hidden = true;
-  exportStatus.hidden = true;
   error.hidden = true;
   chart.hidden = true;
   chart.replaceChildren();
@@ -212,71 +197,6 @@ function resetResult() {
   chartUrl = undefined;
   summary.replaceChildren();
   detail.replaceChildren();
-}
-
-function reportMessage(message) {
-  exportStatus.textContent = message;
-  exportStatus.hidden = false;
-}
-
-function restoreReportStudent() {
-  let saved;
-  try {
-    saved = JSON.parse(localStorage.getItem(reportStudentKey));
-  } catch {
-    // A missing, corrupt, or unavailable record leaves the fields blank.
-  }
-  for (const field of reportStudentFields) {
-    const value = saved?.[field];
-    reportForm.elements.namedItem(field).value = typeof value === 'string' ? value : '';
-  }
-  reportForm.elements.namedItem('experimentDate').value = '';
-  reportRemember.checked = reportRemember.defaultChecked;
-}
-
-function saveReportStudent(student, remember) {
-  const saved = Object.fromEntries(reportStudentFields.map(field => [field, student[field]]));
-  try {
-    if (remember && Object.values(saved).some(Boolean)) localStorage.setItem(reportStudentKey, JSON.stringify(saved));
-    else localStorage.removeItem(reportStudentKey);
-  } catch {
-    // The report download can still succeed when browser storage is unavailable.
-  }
-}
-
-function invalidateReport(message) {
-  if (!reportSnapshot) return;
-  reportSnapshot = undefined;
-  exportButton.disabled = true;
-  reportMessage(message);
-}
-
-function prepareReport(result, values) {
-  const selectedRecords = dataSource.selection;
-  const advancedTitle = selected === advanced ? advancedMethods.find(method => method.id === values.method)?.title : null;
-  const inputs = [...(selectedRecords?.columnSettings ?? [])];
-  for (const field of selected.fields) {
-    const value = values[field.name];
-    if (value === '' || value === null || value === undefined) continue;
-    const recordedField = field.type === 'textarea' || (selectedRecords?.columnSettings?.length && ['xLabel', 'yLabel'].includes(field.name));
-    if (recordedField && selectedRecords && dataSource.importValues[field.name] === value) continue;
-    const option = field.options?.find(option => option.value === value);
-    inputs.push({ label: field.label, value: option?.label ?? (field.type === 'textarea' ? value : display(value)) });
-  }
-  const primary = (result.primary ?? []).map(metric => ({ ...metric, value: display(metric.value) }));
-  const tables = result.tables ?? [];
-  const calculationDetails = !primary.length && !tables.length && !result.svg && result.raw !== undefined
-    ? JSON.stringify(result.raw, (_, value) => typeof value === 'number' && !Number.isFinite(value) ? display(value) : value, 2)
-    : undefined;
-  return {
-    content: {
-      experiment: selectedRecords?.experiment,
-      method: advancedTitle ?? selected.title, source: dataSource.label,
-      columns: selectedRecords?.columns ?? [], rows: selectedRecords?.rows ?? [], inputs,
-      primary, tables, notes: result.notes ?? [], calculationDetails
-    },
-    svg: result.svg
-  };
 }
 
 function addTable({ title, headers, rows }, open) {
@@ -351,11 +271,6 @@ function calculate() {
     const values = readFields();
     const result = selected.run(values);
     renderResult(result);
-    const pending = dataSource.kind === 'imported' && importSelectionPending;
-    if (!pending) reportSnapshot = prepareReport(result, values);
-    exportButton.hidden = false;
-    exportButton.disabled = pending;
-    if (pending) reportMessage('实验记录选择已修改，重新导入并计算后可导出报告。');
     return true;
   } catch (failure) {
     error.textContent = failure.message;
@@ -376,57 +291,9 @@ byId('example').addEventListener('click', () => {
   calculate();
 });
 form.addEventListener('input', () => {
-  invalidateReport('输入已修改，重新计算后可导出报告。');
   if (dataSource.kind === 'example') setSource({ kind: 'manual', label: '手动输入' });
   else if (dataSource.kind === 'imported' && !dataSource.edited) {
     setSource({ ...dataSource, edited: true, label: dataSource.label + '（已编辑）' });
-  }
-});
-exportButton.addEventListener('click', () => {
-  if (!reportSnapshot) return;
-  reportRequest = undefined;
-  reportFormStatus.hidden = true;
-  reportSubmit.disabled = false;
-  restoreReportStudent();
-  reportDialog.showModal();
-});
-byId('cancel-report').addEventListener('click', () => reportDialog.close());
-reportForm.addEventListener('submit', async event => {
-  event.preventDefault();
-  const requested = reportSnapshot;
-  if (!requested || reportRequest) return;
-
-  const request = {};
-  reportRequest = request;
-  const isCurrent = () => reportDialog.open && reportRequest === request;
-  const student = Object.fromEntries([...new FormData(reportForm)].map(([key, value]) => [key, value.trim()]));
-  const remember = reportRemember.checked;
-  reportSubmit.disabled = true;
-  reportFormStatus.textContent = '正在生成 Word 报告…';
-  reportFormStatus.classList.remove('error');
-  reportFormStatus.hidden = false;
-  try {
-    const report = { ...requested.content, student, createdAt: new Date() };
-    const { file, name } = await createReportFile(report, requested.svg, experimentSlug);
-    if (!isCurrent()) return;
-    if (reportSnapshot !== requested) {
-      reportDialog.close();
-      return;
-    }
-    downloadReport(file, name);
-    saveReportStudent(student, remember);
-    reportDialog.close();
-    reportMessage('Word 报告已生成。');
-  } catch (failure) {
-    if (isCurrent()) {
-      reportFormStatus.textContent = failure.message || '生成报告失败，请重试。';
-      reportFormStatus.classList.add('error');
-    }
-  } finally {
-    if (reportRequest === request) {
-      reportRequest = undefined;
-      reportSubmit.disabled = false;
-    }
   }
 });
 copy.addEventListener('click', async () => {
@@ -451,7 +318,6 @@ const hasExperiment = mountExperimentImport(importPanel, experimentSlug, (method
 }, () => {
   if (dataSource?.kind === 'imported') {
     importSelectionPending = true;
-    invalidateReport('实验记录选择已修改，重新导入并计算后可导出报告。');
   }
 });
 function loadStudy() {

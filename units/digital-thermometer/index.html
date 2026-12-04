@@ -3281,6 +3281,66 @@ registerBench('28', {
   window.addEventListener('hashchange',followFragment);
   mark(steps[0]);
   followFragment();
-})([["认识仪器和测量思路",[["看清仪器和四条注意事项","part:1","记住：调平衡时不开加热；水温不超过 60 ℃；结束后把设定温度调回 17 ℃。"],["了解温标和电测法的三段","part:2","分清传感器、测量电路、测量装置各是哪一件仪器。"],["推一遍电桥的输出公式","part:3","从两路分压之差写出 U，再代入 K 和 δ，看清非线性来自哪一项。"]]],["基础：平衡、灵敏度和线性",[["在起始温度预调平衡","[data-p28-balance]","水温 25 ℃，R₁ = R₂ = 1000 Ω，点“调 R₃ 到平衡”，读出此时的 Rx。"],["改变 R₃ 一点，看灵敏度","[data-p28-r3]","把 R₃ 增加 1 Ω，看输出变了多少毫伏；再把 E 加倍比较。记完把 R₃ 调回平衡值。"],["升温并逐点记录 U–t","[data-p28-record]","把水温依次调到 30、35、40、45、50 ℃，每到一点点“记录本点”。"]]],["提升：做成体温计",[["读实验内容的分级要求","part:4","体温计的量程是 30.00–45.00 ℃；还要测 α 和 0 ℃ 阻值。"],["看 U–t 图，判断线性","[data-p28-plot]","看拟合的斜率和最大残差。残差随温度单向增大，就是电桥非线性的痕迹。"],["整理数据处理方法","part:5","在几个温度下分别调平衡再记录，读出 Rx–t 拟合给出的 R(0 ℃) 和 α。"]]],["进阶与回顾",[["让毫伏数等于摄氏度数","[data-p28-e]","把 R₃ 设成 0 ℃ 时的平衡值，再调 E，使 37.0 ℃ 时读数为 37.00 mV。读数区会显示读数与温度数值之差。"],["做思考题","part:6","先自己回答，再展开答案对照。"],["解释失衡输出从哪里来","quiz","比较电桥两条支路的分压。"]]]],[1,2,3,7,9,11]);</script>
+})([["认识仪器和测量思路",[["看清仪器和四条注意事项","part:1","记住：调平衡时不开加热；水温不超过 60 ℃；结束后把设定温度调回 17 ℃。"],["了解温标和电测法的三段","part:2","分清传感器、测量电路、测量装置各是哪一件仪器。"],["推一遍电桥的输出公式","part:3","从两路分压之差写出 U，再代入 K 和 δ，看清非线性来自哪一项。"]]],["基础：平衡、灵敏度和线性",[["在起始温度预调平衡","[data-p28-balance]","水温 25 ℃，R₁ = R₂ = 1000 Ω，点“调 R₃ 到平衡”，读出此时的 Rx。"],["改变 R₃ 一点，看灵敏度","[data-p28-r3]","把 R₃ 增加 1 Ω，看输出变了多少毫伏；再把 E 加倍比较。记完把 R₃ 调回平衡值。"],["升温并逐点记录 U–t","[data-p28-record]","把水温依次调到 30、35、40、45、50 ℃，每到一点点“记录本点”。"]]],["提升：做成体温计",[["读实验内容的分级要求","part:4","体温计的量程是 30.00–45.00 ℃；还要测 α 和 0 ℃ 阻值。"],["看 U–t 图，判断线性","[data-p28-plot]","看拟合的斜率和最大残差。残差随温度单向增大，就是电桥非线性的痕迹。"],["整理数据处理方法","part:5","在几个温度下分别调平衡再记录，读出 Rx–t 拟合给出的 R(0 ℃) 和 α。"]]],["进阶与回顾",[["让毫伏数等于摄氏度数","[data-p28-e]","把 R₃ 设成 0 ℃ 时的平衡值，再调 E，使 37.0 ℃ 时读数为 37.00 mV。读数区会显示读数与温度数值之差。"],["做思考题","part:6","先自己回答，再展开答案对照。"]]]],[1,2,3,7,9,11]);</script>
+<template id="physlab-exam-entry"><section class="physlab-exam physlab-exam-entry" id="exam-entry" aria-labelledby="exam-entry-title"><div class="exam-head"><h2 id="exam-entry-title">入门测</h2><span class="exam-count">共 5 题</span></div><p class="exam-lead">进实验室之前先做一遍。题目整理自往届入门测（预习测）题库，点 ▶ 查看答案；答案仅供参考，以考试系统为准。</p><ol class="exam-list"><li><p class="exam-q">此实验是通过传感器的（　　）随温度变化，将温度这个热学量的测量转化为电学量的测量。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>电阻</p></div></details></li><li><p class="exam-q">要制定一种经验温标，需要三个要素，下列不属于三要素的是：（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>可变电阻箱</p></div></details></li><li><p class="exam-q">调节电桥平衡，以下合适的做法是：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>先将电阻都调到 1 kΩ 左右，打开直流电源，再调节至电桥平衡。</p></div></details></li><li><p class="exam-q">当待测桥臂的电阻相对变化很小，即 δ ≪ 1 时，可以认为非平衡电桥的输出电压 U 与 R<sub>x</sub> 成什么关系？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>线性关系</p></div></details></li><li><p class="exam-q">在需要测量的温度范围内，ΔR<sub>x</sub>/R<sub>x</sub>（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>远小于 1</p></div></details></li></ol></section></template>
+<template id="physlab-exam-exit"><section class="physlab-exam physlab-exam-exit" id="exam-exit" aria-labelledby="exam-exit-title"><div class="exam-head"><h2 id="exam-exit-title">出门测</h2><span class="exam-count">共 5 题</span></div><p class="exam-lead">做完实验再来自测。题目整理自往届出门测题库，点 ▶ 查看答案；答案仅供参考，以考试系统为准。</p><ol class="exam-list"><li><p class="exam-q">下列做法错误的是：（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>测完数据直接关闭水浴加热功能</p><p class="exam-note">注：讲义要求实验结束后把磁力搅拌器设定温度调至 17.00 ℃。</p></div></details></li><li><p class="exam-q">如果电源电压比设定电压偏小，且数据处理中使用设定电压来计算，对实验的影响是：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>温度系数 α 偏小。</p></div></details></li><li><p class="exam-q">数据记录中温度计的读数应精确到哪一位？（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>0.01 摄氏度</p></div></details></li><li><p class="exam-q">以下操作不影响实验准确性的是：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>温度计触碰到 PT1000 热敏电阻。</p></div></details></li><li><p class="exam-q">下列实验操作有误的是：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><ul><li>为了使得水的温度分布更均匀，搅拌的速度要尽可能地快。</li><li>电路接好后，应先打开电源，再调节电阻箱的阻值。</li></ul></div></details></li></ol></section></template>
+<style id="physlab-exam-style">
+.physlab-exam { margin: 22px 0 28px; padding: 18px clamp(14px, 3vw, 24px) 20px; border: 1px solid var(--lab-line, #d6dce1); border-radius: 12px; background: var(--lab-panel, #fff); color: var(--lab-ink, #141b21); font: 15px/1.75 var(--lab-font, system-ui, 'Microsoft YaHei', sans-serif); }
+.physlab-exam-entry { border-top: 4px solid var(--lab-signal, #875200); }
+.physlab-exam-exit { border-bottom: 4px solid var(--lab-signal, #875200); }
+.physlab-exam .exam-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.physlab-exam h2 { margin: 0; font-size: 1.35rem; }
+.physlab-exam h3 { margin: 18px 0 4px; font-size: 1rem; color: var(--lab-muted, #46525d); }
+.physlab-exam .exam-count { color: var(--lab-muted, #46525d); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-lead { margin: 6px 0 4px; color: var(--lab-muted, #46525d); font-size: .92rem; }
+.physlab-exam .exam-list { margin: 8px 0 0; padding-inline-start: 1.9em; }
+.physlab-exam .exam-list > li { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-list > li:last-child { border-bottom: 0; }
+.physlab-exam .exam-list > li::marker { color: var(--lab-muted, #46525d); font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-q, .physlab-exam .exam-options { margin: 0; padding: 0; border: 0; }
+.physlab-exam .exam-options { margin-top: 4px; padding-left: .2em; color: var(--lab-ink, #141b21); }
+.physlab-exam .exam-figure { margin: 8px 0 2px; }
+.physlab-exam .exam-figure img { display: block; max-width: min(100%, 520px); height: auto; border-radius: 6px; background: #fff; border: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-answer { margin-top: 6px; padding: 0; border: 0; background: none; }
+.physlab-exam .exam-answer > summary { display: inline-flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; user-select: none; padding: 2px 10px 2px 8px; border-radius: 999px; border: 1px solid var(--lab-line, #d6dce1); color: var(--lab-signal, #875200); font-size: .88rem; font-weight: 600; }
+.physlab-exam .exam-answer > summary::-webkit-details-marker { display: none; }
+.physlab-exam .exam-answer > summary::marker { content: ''; }
+.physlab-exam .exam-answer > summary::before { content: '▶'; display: inline-block; font-size: .72em; transition: transform .15s ease; }
+.physlab-exam .exam-answer[open] > summary::before { transform: rotate(90deg); }
+.physlab-exam .exam-answer > summary:focus-visible { outline: 2px solid var(--lab-signal, #875200); outline-offset: 2px; }
+.physlab-exam .exam-answer-body { margin-top: 8px; padding: 8px 12px; border-left: 3px solid var(--lab-signal, #875200); background: var(--lab-signal-soft, #f8eed8); border-radius: 0 8px 8px 0; }
+.physlab-exam .exam-answer-body p, .physlab-exam .exam-answer-body ul { margin: 0; }
+.physlab-exam .exam-answer-body ul { padding-inline-start: 1.2em; }
+.physlab-exam .exam-note { margin-top: 6px !important; color: var(--lab-muted, #46525d); font-size: .88rem; }
+.exam-jump { margin: 8px 0 0; font-size: .92rem; }
+.exam-jump a { color: var(--lab-signal, #875200); margin-right: 14px; }
+@media (prefers-reduced-motion: reduce) { .physlab-exam .exam-answer > summary::before { transition: none; } }
+@media print { .physlab-exam .exam-answer > div { display: block; } }
+</style>
+<script id="physlab-exam">(function placeExams() {
+  // 原有的实验台检查题不再显示
+  document.querySelectorAll('.rig-question').forEach(node => node.remove());
+  const take = id => { const t = document.getElementById(id); return t ? t.content.firstElementChild : null; };
+  const entry = take('physlab-exam-entry'), exit = take('physlab-exam-exit');
+  if (!entry && !exit) return;
+  const article = document.querySelector('.unit-content > .lesson, main > article.lesson');
+  if (article) {
+    const hero = article.querySelector(':scope > header.hero');
+    if (entry) (hero ? hero.after(entry) : article.prepend(entry));
+    if (exit) article.append(exit);
+    if (hero) {
+      const jump = document.createElement('p');
+      jump.className = 'exam-jump';
+      jump.innerHTML = (entry ? '<a href="#exam-entry">↓ 入门测</a>' : '') + (exit ? '<a href="#exam-exit">↓ 出门测</a>' : '');
+      hero.append(jump);
+    }
+    return;
+  }
+  const frame = document.getElementById('codex-visualization');
+  const first = document.querySelector('.physlab-handout') || frame || document.body.firstElementChild;
+  const wrap = node => { const box = document.createElement('div'); box.className = 'physlab-exam-wrap'; box.style.cssText = 'max-width:980px;margin:0 auto;padding:0 clamp(12px,3vw,24px)'; box.append(node); return box; };
+  if (entry) first.before(wrap(entry));
+  if (exit) (frame || document.body.lastElementChild).after(wrap(exit));
+})();</script>
 </body>
 </html>

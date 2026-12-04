@@ -2081,15 +2081,6 @@ window.addEventListener(&#x27;openai:set_globals&#x27;,e=&gt;{if(e.detail?.globa
       &lt;button type=&quot;button&quot; class=&quot;btn&quot; data-starter-scene=&quot;probe&quot;&gt;练探头补偿&lt;/button&gt;
       &lt;button type=&quot;button&quot; class=&quot;btn&quot; data-starter-scene=&quot;measure&quot;&gt;练用游标读周期&lt;/button&gt;
     &lt;/div&gt;
-    &lt;fieldset class=&quot;scope-diagnosis&quot;&gt;
-      &lt;legend&gt;自测 · 一周期跨 5 格，时基是 0.2 ms/格，周期多长？&lt;/legend&gt;
-      &lt;div class=&quot;ds-buttons&quot;&gt;
-        &lt;button type=&quot;button&quot; class=&quot;btn&quot; data-starter-answer=&quot;divide&quot; aria-pressed=&quot;false&quot;&gt;0.04 ms&lt;/button&gt;
-        &lt;button type=&quot;button&quot; class=&quot;btn&quot; data-starter-answer=&quot;multiply&quot; aria-pressed=&quot;false&quot;&gt;1.0 ms&lt;/button&gt;
-        &lt;button type=&quot;button&quot; class=&quot;btn&quot; data-starter-answer=&quot;count&quot; aria-pressed=&quot;false&quot;&gt;5.0 ms&lt;/button&gt;
-      &lt;/div&gt;
-      &lt;p data-starter-feedback aria-live=&quot;polite&quot;&gt;&lt;/p&gt;
-    &lt;/fieldset&gt;
     &lt;p class=&quot;text-small text-muted&quot;&gt;数字部分原有的 PDF 第 1–11 页对应教材第 148–158 页。完成基础读数后，打开「教材实验导航」，在「实验场景」中选李萨如图形、脉冲或电缆回波继续练习。&lt;/p&gt;
   &lt;/div&gt;
 &lt;/details&gt;
@@ -5316,5 +5307,65 @@ function mountPartControls(host, groups, {scene = &#x27;.rig-scene svg&#x27;} = 
   delete frame.dataset.srcdoc;
 })();
 </script>
+<template id="physlab-exam-entry"><section class="physlab-exam physlab-exam-entry" id="exam-entry" aria-labelledby="exam-entry-title"><div class="exam-head"><h2 id="exam-entry-title">入门测</h2><span class="exam-count">共 9 题</span></div><p class="exam-lead">进实验室之前先做一遍。题目整理自往届入门测（预习测）题库，点 ▶ 查看答案；答案仅供参考，以考试系统为准。</p><ol class="exam-list"><li><p class="exam-q">下列有关模拟示波器和数字示波器的说法，不正确的是：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>两者都是在信号进入示波器后立即将模拟信号采样，存储其数字信号。</p></div></details></li><li><p class="exam-q">根据 Nyquist 定理，只有采样频率（　　）被测信号频率（　　）时，才能在显示端理想地复现该信号。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><ul><li>大于</li><li>两倍</li></ul></div></details></li><li><p class="exam-q">请选择示波器正确的英文名称：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>Oscilloscope</p></div></details></li><li><p class="exam-q">以下有关数字示波器信号触发功能的说法，不正确的是：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>触发源和触发电平的设置不影响示波器显示图像的稳定性。</p></div></details></li><li><p class="exam-q">常见的触发方式有（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>单次触发，自动触发，正常触发</p></div></details></li><li><p class="exam-q">示波器直接测量的物理量是（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>时间，电压</p></div></details></li><li><p class="exam-q">示波器的采样是等间隔的。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>正确</p></div></details></li><li><p class="exam-q">示波器进行李萨如图形的测量中，水平切点与垂直切点之比 = f<sub>y</sub>/f<sub>x</sub>。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>正确</p></div></details></li><li><p class="exam-q">观察李萨如图形时，在示波器显示屏上，纵轴是电压，横轴是时间。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>错误</p></div></details></li></ol></section></template>
+<template id="physlab-exam-exit"><section class="physlab-exam physlab-exam-exit" id="exam-exit" aria-labelledby="exam-exit-title"><div class="exam-head"><h2 id="exam-exit-title">出门测</h2><span class="exam-count">共 7 题</span></div><p class="exam-lead">做完实验再来自测。题目整理自往届出门测题库，点 ▶ 查看答案；答案仅供参考，以考试系统为准。</p><ol class="exam-list"><li><p class="exam-q">观察李萨如图形时，如果发现李萨如图形一直转动，可能的原因是：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>CH1 和 CH2 两个信号的周期之间不是整数倍的关系。</p></div></details></li><li><p class="exam-q">观察李萨如图形时，水平方向（x 轴）代表：（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>电压</p></div></details></li><li><p class="exam-q">实验中使用的示波器采样率为（　　）。</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>1 GS/s</p></div></details></li><li><p class="exam-q">在数字示波器中若两输入信号的频率分别为 f<sub>x</sub> = 1200 Hz，f<sub>y</sub> = 800 Hz，则此时示波器中的李萨如图形应是：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>见下图（水平方向 2 个切点、竖直方向 3 个切点）</p><figure class="exam-figure"><img src="data:image/jpeg;base64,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" alt="题图" loading="lazy"></figure></div></details></li><li><p class="exam-q">下列关于数字示波器使用的说法，正确的是：（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>数字示波器可以对两个输入信号进行加减操作。</p></div></details></li><li><p class="exam-q">示波器可以对两个输入信号进行加操作，不能进行减操作。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>错误</p></div></details></li><li><p class="exam-q">在数字示波器中，用 x 轴的时基测信号的时间参数时，调节时基，使得面板里显示的波形越密，用 measure 菜单测出的周期越精确。（　　）</p><details class="exam-answer"><summary>查看答案</summary><div class="exam-answer-body"><p>错误</p></div></details></li></ol></section></template>
+<style id="physlab-exam-style">
+.physlab-exam { margin: 22px 0 28px; padding: 18px clamp(14px, 3vw, 24px) 20px; border: 1px solid var(--lab-line, #d6dce1); border-radius: 12px; background: var(--lab-panel, #fff); color: var(--lab-ink, #141b21); font: 15px/1.75 var(--lab-font, system-ui, 'Microsoft YaHei', sans-serif); }
+.physlab-exam-entry { border-top: 4px solid var(--lab-signal, #875200); }
+.physlab-exam-exit { border-bottom: 4px solid var(--lab-signal, #875200); }
+.physlab-exam .exam-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.physlab-exam h2 { margin: 0; font-size: 1.35rem; }
+.physlab-exam h3 { margin: 18px 0 4px; font-size: 1rem; color: var(--lab-muted, #46525d); }
+.physlab-exam .exam-count { color: var(--lab-muted, #46525d); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-lead { margin: 6px 0 4px; color: var(--lab-muted, #46525d); font-size: .92rem; }
+.physlab-exam .exam-list { margin: 8px 0 0; padding-inline-start: 1.9em; }
+.physlab-exam .exam-list > li { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-list > li:last-child { border-bottom: 0; }
+.physlab-exam .exam-list > li::marker { color: var(--lab-muted, #46525d); font-variant-numeric: tabular-nums; }
+.physlab-exam .exam-q, .physlab-exam .exam-options { margin: 0; padding: 0; border: 0; }
+.physlab-exam .exam-options { margin-top: 4px; padding-left: .2em; color: var(--lab-ink, #141b21); }
+.physlab-exam .exam-figure { margin: 8px 0 2px; }
+.physlab-exam .exam-figure img { display: block; max-width: min(100%, 520px); height: auto; border-radius: 6px; background: #fff; border: 1px solid var(--lab-line, #d6dce1); }
+.physlab-exam .exam-answer { margin-top: 6px; padding: 0; border: 0; background: none; }
+.physlab-exam .exam-answer > summary { display: inline-flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; user-select: none; padding: 2px 10px 2px 8px; border-radius: 999px; border: 1px solid var(--lab-line, #d6dce1); color: var(--lab-signal, #875200); font-size: .88rem; font-weight: 600; }
+.physlab-exam .exam-answer > summary::-webkit-details-marker { display: none; }
+.physlab-exam .exam-answer > summary::marker { content: ''; }
+.physlab-exam .exam-answer > summary::before { content: '▶'; display: inline-block; font-size: .72em; transition: transform .15s ease; }
+.physlab-exam .exam-answer[open] > summary::before { transform: rotate(90deg); }
+.physlab-exam .exam-answer > summary:focus-visible { outline: 2px solid var(--lab-signal, #875200); outline-offset: 2px; }
+.physlab-exam .exam-answer-body { margin-top: 8px; padding: 8px 12px; border-left: 3px solid var(--lab-signal, #875200); background: var(--lab-signal-soft, #f8eed8); border-radius: 0 8px 8px 0; }
+.physlab-exam .exam-answer-body p, .physlab-exam .exam-answer-body ul { margin: 0; }
+.physlab-exam .exam-answer-body ul { padding-inline-start: 1.2em; }
+.physlab-exam .exam-note { margin-top: 6px !important; color: var(--lab-muted, #46525d); font-size: .88rem; }
+.exam-jump { margin: 8px 0 0; font-size: .92rem; }
+.exam-jump a { color: var(--lab-signal, #875200); margin-right: 14px; }
+@media (prefers-reduced-motion: reduce) { .physlab-exam .exam-answer > summary::before { transition: none; } }
+@media print { .physlab-exam .exam-answer > div { display: block; } }
+</style>
+<script id="physlab-exam">(function placeExams() {
+  // 原有的实验台检查题不再显示
+  document.querySelectorAll('.rig-question').forEach(node => node.remove());
+  const take = id => { const t = document.getElementById(id); return t ? t.content.firstElementChild : null; };
+  const entry = take('physlab-exam-entry'), exit = take('physlab-exam-exit');
+  if (!entry && !exit) return;
+  const article = document.querySelector('.unit-content > .lesson, main > article.lesson');
+  if (article) {
+    const hero = article.querySelector(':scope > header.hero');
+    if (entry) (hero ? hero.after(entry) : article.prepend(entry));
+    if (exit) article.append(exit);
+    if (hero) {
+      const jump = document.createElement('p');
+      jump.className = 'exam-jump';
+      jump.innerHTML = (entry ? '<a href="#exam-entry">↓ 入门测</a>' : '') + (exit ? '<a href="#exam-exit">↓ 出门测</a>' : '');
+      hero.append(jump);
+    }
+    return;
+  }
+  const frame = document.getElementById('codex-visualization');
+  const first = document.querySelector('.physlab-handout') || frame || document.body.firstElementChild;
+  const wrap = node => { const box = document.createElement('div'); box.className = 'physlab-exam-wrap'; box.style.cssText = 'max-width:980px;margin:0 auto;padding:0 clamp(12px,3vw,24px)'; box.append(node); return box; };
+  if (entry) first.before(wrap(entry));
+  if (exit) (frame || document.body.lastElementChild).after(wrap(exit));
+})();</script>
 </body>
 </html>
