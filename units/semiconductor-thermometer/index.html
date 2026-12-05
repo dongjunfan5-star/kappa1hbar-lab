@@ -3351,7 +3351,6 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
   }
 
   placeBench();
-  docked.addEventListener('change',()=>{ placeBench(active); if (active?.usesBench) scrollDock(resolveTarget(active)); });
 
   let active;
   let targetHighlight;
@@ -3425,20 +3424,53 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
   task.addEventListener('toggle',()=>{ if (!desktop.matches && task.open) guide.open = false; });
 
   let scheduled = false;
+  let appliedDocked = docked.matches;
+  let pendingReadingStep;
+
+  function stepAtReadingLine() {
+    const readingLine = desktop.matches ? 92 : rail.getBoundingClientRect().height + 24;
+    const atEnd = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    return atEnd ? steps.at(-1) : steps.findLast(step=>step.node.getBoundingClientRect().top <= readingLine) || steps[0];
+  }
+
+  function isHeldScroll() {
+    return heldScroll !== undefined && Math.abs(window.scrollY - heldScroll) < 12;
+  }
+
   function track() {
     if (scheduled) return;
     scheduled = true;
     requestAnimationFrame(()=>{
       scheduled = false;
-      if (heldScroll !== undefined && Math.abs(window.scrollY - heldScroll) < 12) return;
+      const scrolledStep = pendingReadingStep;
+      pendingReadingStep = undefined;
+
+      if (appliedDocked !== docked.matches) {
+        appliedDocked = docked.matches;
+        const step = scrolledStep || active;
+        placeBench(step);
+        mark(step);
+        if (appliedDocked && step?.usesBench) {
+          const target = resolveTarget(step);
+          highlight(target,false);
+          scrollDock(target);
+        }
+        // Reflow can shift the reading line as the same bench moves between columns.
+        if (step && stepAtReadingLine() !== step) scrollToTarget(step.node,false);
+        return;
+      }
+
+      if (isHeldScroll()) return;
       heldScroll = undefined;
-      const readingLine = desktop.matches ? 92 : rail.getBoundingClientRect().height + 24;
-      const atEnd = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-      mark(atEnd ? steps.at(-1) : steps.findLast(step=>step.node.getBoundingClientRect().top <= readingLine) || steps[0]);
+      mark(scrolledStep || stepAtReadingLine());
     });
   }
 
-  window.addEventListener('scroll',track,{passive:true});
+  docked.addEventListener('change',track);
+  window.addEventListener('scroll',()=>{
+    if (docked.matches === appliedDocked && !isHeldScroll()) pendingReadingStep = stepAtReadingLine();
+    track();
+  },{passive:true});
   window.addEventListener('resize',track);
   desktop.addEventListener('change',()=>{guide.open = task.open = desktop.matches;track();});
   const followFragment = () => {
