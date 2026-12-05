@@ -3339,21 +3339,25 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
     if (!step) return;
     if (docked.matches) { benchStep = step; return; }
     if (step===benchStep && lab.parentElement===step.benchSlot) return;
-    if (benchStep) benchStep.openBench.textContent = '打开仿真实验台';
+    if (benchStep?.openBench) benchStep.openBench.textContent = '打开仿真实验台';
     // An instrument can serve multiple steps. Move its mounted node and keep its measurements.
+    if (!step.benchSlot) {
+      step.benchSlot = make('div','lesson-bench-slot');
+      step.node.append(step.benchSlot);
+    }
     step.benchSlot.append(lab);
-    step.openBench.textContent = '定位本步操作';
+    if (step.openBench) step.openBench.textContent = '定位本步操作';
     benchStep = step;
   }
 
   // 宽屏：实验台固定在右栏；窄屏：放回当前步骤里
-  function placeBench() {
+  function placeBench(readingStep) {
     if (!lab) return;
     if (docked.matches) {
       if (lab.parentElement !== dock) dock.append(lab);
       for (const step of steps) if (step.openBench) step.openBench.textContent = '→ 在右侧实验台中定位';
     } else {
-      const step = benchStep || steps.find(item=>item.usesBench);
+      const step = readingStep || benchStep || steps.find(item=>item.usesBench);
       for (const item of steps) if (item.openBench) item.openBench.textContent = '打开仿真实验台';
       benchStep = null;
       moveBench(step);
@@ -3369,7 +3373,7 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
   }
 
   placeBench();
-  docked.addEventListener('change',()=>{ placeBench(); if (active?.usesBench) scrollDock(resolveTarget(active)); });
+  docked.addEventListener('change',()=>{ placeBench(active); if (active?.usesBench) scrollDock(resolveTarget(active)); });
 
   let active;
   let targetHighlight;
