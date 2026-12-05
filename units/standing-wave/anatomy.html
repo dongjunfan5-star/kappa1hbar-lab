@@ -513,6 +513,36 @@ body { font-family: var(--lab-font); }
 @media (max-width: 899px) {
   .unit-content .lesson-task-pager button { min-block-size: 44px; }
 }
+
+/* physlab-bench-dock */
+.lesson-bench-dock { display: none; }
+@media (min-width: 1100px) {
+  .unit-content-with-guide:has(.has-bench-dock), body:has(.has-bench-dock) > .unit-return { max-width: 1720px; }
+  .lesson-workspace.has-bench-dock { grid-template-columns: clamp(168px, 13vw, 212px) minmax(0, 1fr) minmax(440px, 46%); }
+  .lesson-bench-dock {
+    display: block;
+    position: sticky;
+    inset-block-start: 12px;
+    align-self: start;
+    min-width: 0;
+    max-block-size: calc(100dvh - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 0 14px 14px;
+    border: 1px solid var(--lab-line);
+    border-radius: var(--lab-radius);
+    background: var(--lab-panel);
+  }
+  .unit-content .lesson-bench-dock > .rig-lab { margin: 0; }
+  .lesson-bench-dock .rig-head { padding-block-start: 12px; }
+  .lesson-bench-dock .rig-head h2 { font-size: 1.12rem; }
+  .lesson-bench-dock .rig-head p { font-size: .9rem; }
+  .lesson-bench-dock .lesson-step-target { outline-offset: 2px; }
+  .has-bench-dock .lesson-bench-slot:empty { display: none; }
+  .unit-content .has-bench-dock .lesson-open-bench { min-block-size: 0; padding: 3px 10px; border-radius: 999px; font-size: .86rem; color: var(--lab-signal); background: transparent; }
+}
+/* /physlab-bench-dock */
 </style>
 </head>
 <body>
@@ -3487,6 +3517,8 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
   if (!nav) return;
 
   const desktop = matchMedia('(min-width: 900px)');
+  const docked = matchMedia('(min-width: 1100px)');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
   function make(tag, className='', text='') {
     const element = document.createElement(tag);
     element.className = className;
@@ -3572,6 +3604,9 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
   guide.append(summary,nav);
   rail.append(guide,task);
   workspace.append(rail,body);
+  const dock = make('aside','lesson-bench-dock');
+  dock.setAttribute('aria-label','仿真实验台（固定在右侧）');
+  if (lab) { workspace.append(dock); workspace.classList.add('has-bench-dock'); }
   article.parentElement.classList.add('unit-content-with-guide');
 
   const supplemental = Array.from(body.children).filter(child=>child!==lab && !lessonParts.includes(child));
@@ -3626,7 +3661,9 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
 
   let benchStep;
   function moveBench(step) {
-    if (step===benchStep) return;
+    if (!step) return;
+    if (docked.matches) { benchStep = step; return; }
+    if (step===benchStep && lab.parentElement===step.benchSlot) return;
     if (benchStep) benchStep.openBench.textContent = '打开仿真实验台';
     // An instrument can serve multiple steps. Move its mounted node and keep its measurements.
     step.benchSlot.append(lab);
@@ -3634,7 +3671,30 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
     benchStep = step;
   }
 
-  moveBench(steps.find(step=>step.usesBench));
+  // 宽屏：实验台固定在右栏；窄屏：放回当前步骤里
+  function placeBench() {
+    if (!lab) return;
+    if (docked.matches) {
+      if (lab.parentElement !== dock) dock.append(lab);
+      for (const step of steps) if (step.openBench) step.openBench.textContent = '→ 在右侧实验台中定位';
+    } else {
+      const step = benchStep || steps.find(item=>item.usesBench);
+      for (const item of steps) if (item.openBench) item.openBench.textContent = '打开仿真实验台';
+      benchStep = null;
+      moveBench(step);
+    }
+  }
+
+  function scrollDock(target) {
+    if (!docked.matches || !target || !dock.contains(target)) return;
+    // 让目标落在右栏中间，周围的仪器和读数也看得到
+    const box = target.getBoundingClientRect(), frame = dock.getBoundingClientRect();
+    const top = target === lab ? 0 : box.top - frame.top + dock.scrollTop - Math.max(12, (dock.clientHeight - box.height) / 2);
+    dock.scrollTo({top:Math.max(0,top),behavior:calm.matches ? 'auto' : 'smooth'});
+  }
+
+  placeBench();
+  docked.addEventListener('change',()=>{ placeBench(); if (active?.usesBench) scrollDock(resolveTarget(active)); });
 
   let active;
   let targetHighlight;
@@ -3649,6 +3709,11 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
     taskTitle.textContent = step.title;
     taskText.textContent = step.instructions;
     previous.disabled = step.index === 0;
+    if (docked.matches && step.usesBench && !dock.matches(':hover') && !dock.contains(document.activeElement)) {
+      const target = resolveTarget(step);
+      highlight(target,false);
+      scrollDock(target);
+    }
     next.disabled = step.index === steps.length - 1;
     if (guide.open) {
       const row = step.anchor.getBoundingClientRect();
@@ -3671,6 +3736,11 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
 
   function scrollToTarget(target, focus) {
     if (!target) return;
+    if (docked.matches && dock.contains(target)) {
+      if (focus) highlight(target,true);
+      scrollDock(target);
+      return;
+    }
     if (target === quiz) quiz.open = true;
     if (focus) highlight(target,true);
     const offset = desktop.matches ? 44 : rail.getBoundingClientRect().height + 20;
@@ -3687,6 +3757,7 @@ function mountPartControls(host, groups, {scene = '.rig-scene svg'} = {}) {
     if (step.usesBench) moveBench(step);
     if (step.target === 'quiz') quiz.open = true;
     highlight(resolveTarget(step),false);
+    if (step.usesBench) scrollDock(resolveTarget(step));
     if (writeHistory) step.heading.focus({preventScroll:true});
     scrollToTarget(step.node,false);
   }
